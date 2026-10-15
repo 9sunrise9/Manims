@@ -40,8 +40,16 @@ class MeanVarianceDemo(Scene):
 
         mean_label = Text("样本均值:").scale(0.5)
         var_label = Text("样本方差:").scale(0.5)
+        mean_tracker = ValueTracker(0)
+        var_tracker = ValueTracker(0)
         mean_value = DecimalNumber(0, num_decimal_places=3).scale(0.6)
         var_value = DecimalNumber(0, num_decimal_places=3).scale(0.6)
+        mean_value.add_updater(
+            lambda number: number.set_value(mean_tracker.get_value())
+        )
+        var_value.add_updater(
+            lambda number: number.set_value(var_tracker.get_value())
+        )
         stats = VGroup(
             VGroup(mean_label, mean_value).arrange(RIGHT, buff=0.3),
             VGroup(var_label, var_value).arrange(RIGHT, buff=0.3),
@@ -76,8 +84,8 @@ class MeanVarianceDemo(Scene):
             updated_chart.change_bar_values(hist.tolist())
             self.play(
                 ReplacementTransform(bar_chart, updated_chart),
-                mean_value.animate.set_value(mean),
-                var_value.animate.set_value(var),
+                mean_tracker.animate.set_value(mean),
+                var_tracker.animate.set_value(var),
                 run_time=0.8,
             )
             bar_chart = updated_chart
