@@ -12,7 +12,7 @@ class MeanVarianceDemo(Scene):
         formula = MathTex(r"\mu=\mathbb{E}[X],\quad \sigma^2=\mathrm{Var}(X)").scale(
             0.8
         )
-        formula.next_to(title_group, DOWN, buff=0.5)
+        formula.next_to(title_group, DOWN, buff=0.2)
 
         self.play(FadeIn(title_group), Write(formula))
 
@@ -33,7 +33,7 @@ class MeanVarianceDemo(Scene):
                 f"{int(bins[i])}~{int(bins[i+1])}" for i in range(len(bins) - 1)
             ],
             y_range=[0, 24, 4],
-            y_length=1.5,
+            y_length=1.0,
             x_length=8,
         )
         bar_chart.next_to(axes, UP, buff=0.2)
