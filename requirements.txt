@@ -1,0 +1,3 @@
+manim>=0.18
+numpy>=1.24
+manim-slides>=5.7  # Manims/lyapunov/Laypnuov.py 的 LyapunovGuidance2DSlide 依赖
