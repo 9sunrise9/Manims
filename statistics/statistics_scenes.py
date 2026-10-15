@@ -72,12 +72,15 @@ class MeanVarianceDemo(Scene):
             mean = float(np.mean(subset))
             var = float(np.var(subset))
 
+            updated_chart = bar_chart.copy()
+            updated_chart.change_bar_values(hist.tolist())
             self.play(
-                bar_chart.animate.change_bar_values(hist.tolist()),
+                ReplacementTransform(bar_chart, updated_chart),
                 mean_value.animate.set_value(mean),
                 var_value.animate.set_value(var),
                 run_time=0.8,
             )
+            bar_chart = updated_chart
 
         self.play(LaggedStartMap(FadeOut, dots, lag_ratio=0.05), run_time=0.6)
         self.wait(0.5)
