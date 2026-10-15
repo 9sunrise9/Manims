@@ -32,7 +32,7 @@ class MeanVarianceDemo(Scene):
             bar_names=[
                 f"{int(bins[i])}~{int(bins[i+1])}" for i in range(len(bins) - 1)
             ],
-            y_range=[0, 24, 4],
+            y_range=[0, 24, 8],
             y_length=1.0,
             x_length=8,
         )
@@ -55,6 +55,7 @@ class MeanVarianceDemo(Scene):
             VGroup(var_label, var_value).arrange(RIGHT, buff=0.3),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         stats.next_to(formula, RIGHT, buff=1)
+        stats.to_edge(RIGHT, buff=0.5)
 
         self.play(Create(axes), FadeIn(bar_chart), FadeIn(stats))
 
