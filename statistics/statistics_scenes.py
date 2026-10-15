@@ -32,7 +32,7 @@ class MeanVarianceDemo(Scene):
             bar_names=[
                 f"{int(bins[i])}~{int(bins[i+1])}" for i in range(len(bins) - 1)
             ],
-            y_range=[0, 12, 2],
+            y_range=[0, 24, 4],
             y_length=3,
             x_length=8,
         )
