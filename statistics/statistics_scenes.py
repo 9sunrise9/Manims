@@ -33,7 +33,7 @@ class MeanVarianceDemo(Scene):
                 f"{int(bins[i])}~{int(bins[i+1])}" for i in range(len(bins) - 1)
             ],
             y_range=[0, 24, 4],
-            y_length=3,
+            y_length=1.5,
             x_length=8,
         )
         bar_chart.next_to(axes, UP, buff=0.2)
