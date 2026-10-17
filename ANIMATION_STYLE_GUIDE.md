@@ -18,6 +18,7 @@
 - **状态点实心**；显示局部箭头时从状态点沿真实 f 起始，点覆盖箭杆根部，不以偏移掩盖问题。
 - **若需背景流动**，优先真实弯曲流线与旅行软亮带，而非箭头网格、装饰粒子或平移背景；不要求每个动画都加流场。
 - **先交可审看视频，批准后再嵌入 Slidev**。生成、复制、页面引用、实际播放是不同完成状态。
+- **Slidev 嵌入动画只讲一个知识点**：一个视频只解释一个定义、定理或规律，不拼接并列概念；视频内不放标题、页脚、脚注、说明段落或结论字幕，课程标题与讲解由 Slidev 页面承担。
 
 **当前 Lyapunov 2D 专属**：V 严格为 x₁²+x₂²；仅动态边界，无固定参考圆、固定 V 标签及穿越高亮；边界内外共用同一白底，仅曲外加半透明低饱和阴影（`#A29E96`@0.22），内部底色不染色。不得将这些场景选择泛化为其它数学主题的禁令。
 
@@ -152,7 +153,76 @@ $$
 | 像素阈值先查量纲 | 场景距离转像素应乘比例；旧线宽估计不是实测，测试名不代替量纲核查。 |
 | 帧哈希差异不证明仍在运动 | 有损编码可能引入解码差异；结合时钟与时间点明确的像素差、PSNR/SSIM 判断，本文未执行此项。 |
 
-固定 V=4、1、.25、对应标签与 .4 视频秒高亮、旧“曲外不填色”描述已由动态-only/曲外着色设计替代；不留废弃入口、隐藏对象或第二套规范。
+### Copy-ready visual recipes (2D unless stated)
+
+These are starting patterns grounded in current code, not a universal component or a mandate to share instance values. Choose scene-specific geometry, colors, widths, periods, and exclusions; retain the actual model and coordinate contract.
+
+#### Planar streamlines with a shared model-time clock
+
+Use the shared helper for planar frozen streamlines with traveling bands when its geometry and band behavior fit. It integrates the supplied actual RHS once, then the updater advances only strokes. Import/setup is scene-specific; do not copy or reimplement the helper's integration internals.
+
+```python
+import sys
+from pathlib import Path
+
+shared = next(
+    (parent / "stability_defin atone" / "_shared" for parent in Path(__file__).resolve().parents
+     if (parent / "stability_defin atone" / "_shared" / "stability_flow_field.py").is_file()),
+    None,
+)
+if shared is None:
+    raise RuntimeError("Could not find stability_defin atone/_shared/stability_flow_field.py")
+sys.path.insert(0, str(shared))
+import stability_flow_field as flow
+
+# Assumes this scene source is inside the repository; use a direct path if already available.
+
+frame_rhs, drawable = flow.frame_rhs, flow.drawable
+field_group, field_updater = flow.field_group, flow.field_updater
+
+field_rhs = frame_rhs(axes, rhs)  # rhs(state) returns the actual 2-vector in model coordinates
+may_draw = drawable(
+    clip_half=(clip_x, clip_y),  # frame-space half-width/half-height
+    boxes=label_keepouts, discs=point_keepouts, polylines=trajectory_keepouts,
+)
+field = field_group(
+    field_rhs, clip_half=(clip_x, clip_y), cell=(seed_dx, seed_dy),
+    may_draw=may_draw, period=band_period, band_widths=(min_band, max_band),
+)
+model_time = ValueTracker(0.0)
+field.add_updater(field_updater(model_time))
+```
+
+`rhs` must be the field actually shown, including any coordinate-transform Jacobian where applicable. `frame_rhs` maps it through `axes` and rejects anisotropic screen scaling; ensure x/y units per frame unit match. `clip_half`, seed cell, keep-outs, field bands and period are scene parameters in frame/model units as their APIs specify—derive them from this scene and test coverage/collisions rather than borrowing Lyapunov snapshot values. One tracker must be advanced by the scene's animation timeline; keep all dynamic objects synchronized to it and freeze it for a full-scene hold. The helper's `drawable(clip_half, boxes=(), discs=(), polylines=())`, `field_group(f, clip_half, cell, may_draw, period=..., ..., band_widths=...)`, and `field_updater(tracker)` contracts live in `stability_defin atone/_shared/stability_flow_field.py` (`frame_rhs`, `drawable`, `field_group`, `field_updater`). `stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py` shows actual scene wiring. Do not use this recipe for 3D fields, time-varying fields without a justified adaptation, or when a scene requires different line behavior.
+
+#### Planar axes and labels
+
+```python
+axes = Axes(
+    x_range=[xmin, xmax, xstep], y_range=[ymin, ymax, ystep],
+    x_length=width, y_length=height, tips=True,
+    axis_config={"color": axis_color, "stroke_width": axis_width,
+                 "include_numbers": False, "include_ticks": False},
+)
+x_label = MathTex(r"x_1", color=axis_color).next_to(axes.x_axis.get_end(), RIGHT, buff=label_gap)
+y_label = MathTex(r"x_2", color=axis_color).next_to(axes.y_axis.get_end(), UP, buff=label_gap)
+```
+
+This is a compact planar pattern, not a required palette or dimension. Select ranges, lengths, labels, tick/number policy, tip options and label offsets for the model and composition; check labels against the full moving envelope. See `limit_cycle_attraction/limit_cycle_attraction.py` (`LimitCycleAttraction.construct`) and `Laypnuov_surface/lyapunov_2d_manim.py` (`Lyapunov2D._plane`). The 3D oblique `ThreeDAxes`, camera and fixed-orientation labels in `chaos_lorenz/lorenz_chaos.py` (`LorenzChaos.construct`) are a separate case, not an extension of this 2D recipe.
+
+#### Solid state marker
+
+```python
+state_dot = Dot(axes.c2p(*state), radius=dot_radius, color=state_color, fill_opacity=1.0)
+state_dot.move_to(axes.c2p(*state))  # repeat whenever state changes
+# Optional: add a separately synchronized same-color rim, glow, or trajectory trail.
+```
+
+Keep state in model coordinates and map through `axes.c2p` both at creation and update; do not move by raw state coordinates unless the mapping is explicitly identity. A rim can be the dot's stroke; glow and historical trail are separate objects with their own synchronization/layering. Choose radius and effects per scene—e.g. `LimitCycleAttraction.construct` uses radius `.075`, while `Lyapunov2D._dot_mobject` uses `.107`; neither is a cross-scene default. 3D markers/trails such as `Dot3D` in `chaos_lorenz/lorenz_chaos.py` are a distinct variant.
+
+#### Variants are not defaults
+
+`limit_cycle_attraction/limit_cycle_attraction.py` has a local streamline/profile implementation with density switching and is a documented behavior variant, not the recommended shared-helper recipe above. Preserve it where its behavior is required; do not silently normalize its settings or behavior. Likewise, keep 3D Lorenz axes, markers, camera and trails separate from planar recipes.
 
 ## 6. 新场景填写模板与验收
 
@@ -170,6 +240,7 @@ V / Vdot / 状态值与显示边界 / 区域语义：
 语义色 / 字号 / stroke_width / z 顺序 / 数字槽：
 视频-模型时间映射 / 尾迹窗口单位 / 冻结：
 箭头与零速度 / 流场 / 可选事件（不用则写无）：
+样式配方：复用的指南 recipe / 本场景偏离项及理由：
 成片规格 / 视频-海报-末帧 / 证据：
 嵌入批准状态 / 播放验证状态：
 ```
@@ -199,9 +270,9 @@ V / Vdot / 状态值与显示边界 / 区域语义：
 替代旧规则 ID / 理由 / 失效条件：
 ```
 
-按**登记 → 核证 → 判定范围 → 必要批准 → 最小更新 → 淘汰并链接替代项**执行。调参只改实例；全局规则需数学理由或独立场景证据。明确偏好确认为默认而非定律；缺证据记实验/待核验。
+按**登记 → 核证 → 判定范围 → 必要批准 → 最小更新 → 淘汰并链接替代项**执行。用户明确表达的新偏好应立即登记偏好内容、适用范围及批准/待确认状态，不等待实现或渲染。调参只改实例；全局规则需用户明确指示或独立场景证据，且不得把单场景数值升格为默认。
 
-区分“要求已确认、源码已核对、测试已运行、成片已审核”。模型、映射、渲染器、画幅/播放尺寸改变时重查；同步实例与 README。旧项移出有效正文，日志仅保留来源、淘汰理由、替代指针，不另存权威副本。
+实现改动新增或改变视觉元素后，由 Master 对照已实现代码更新对应配方或实例记录，并记下源码依据与用户批准状态；配方不适用时记录偏离及原因。测试、渲染、帧检或播放证据仅在实际执行后填写，区分要求、源码核对、测试及成片审核。模型、映射、渲染器、画幅/播放尺寸改变时重查；同步实例与 README。旧项移出有效正文，日志仅保留来源、淘汰理由、替代指针，不另存权威副本。
 ### 日志条目
 
 ```text
