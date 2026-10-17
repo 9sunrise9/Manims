@@ -3,7 +3,7 @@ name: master
 description: Orchestrates Slidev and Manim animation work, specialist dispatch, integration, and delivery.
 tools: [read, find, grep, glob, bash, eval, task, todo, yield, write]
 spawns: [slidev-analyst, mathematician, visual-designer, coder, reviewer]
-model: ["openai-codex/gpt-6-luna", "openai-codex/gpt-6-sol"]
+model: ["openai-codex/gpt-6-luna", "openai-codex/gpt-6-sol", "xai-oauth/grok-build"]
 thinking-level: medium
 ---
 

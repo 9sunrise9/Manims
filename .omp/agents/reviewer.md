@@ -2,7 +2,7 @@
 name: reviewer
 description: Independently reviews implementation correctness and reports evidence-backed issues; non-default.
 tools: [read, grep, glob, bash, lsp, eval, yield]
-model: ["openai-codex/gpt-6-luna", "minimax-code-cn/MiniMax-M3"]
+model: ["openai-codex/gpt-6-luna", "minimax-code-cn/MiniMax-M3", "xai-oauth/grok-build"]
 thinking-level: medium
 ---
 
