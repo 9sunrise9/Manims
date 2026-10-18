@@ -10,7 +10,7 @@ from manim import (
 )
 
 def open_rhs(x):
-    """Original vector field for u=0; retained for instantaneous field comparison only."""
+    """Original open-loop vector field, retained as a math-only reference."""
     x1, x2 = float(x[0]), float(x[1])
     return np.array([x2 + x1 * x1, 0.0])
 
@@ -77,12 +77,11 @@ GRID_Y_MIN = Y_MIN - X_MAX ** 2
 PATH_COLOR = "#C026A7"
 GRID_COLOR = "#8C99A6"
 AXES_COLOR = "#6B7A8C"
-OPEN_ARROW_COLOR = "#A09078"
 CLOSED_ARROW_COLOR = "#7890A0"
 T_ESTABLISH = 0.5
 T_PRETRAVEL_HOLD = 0.15
-T_FIELD_CHANGE = 0.5
 T_OPENING = 4.5
+T_PRE_MORPH_HOLD = 0.5
 T_MORPH = 16.0
 T_Z = 4.0
 T_FREEZE = 0.5
@@ -91,7 +90,7 @@ T_MODEL_OPENING = 0.35
 T_MODEL_MORPH = 2.65
 T_MODEL_END = 3.15
 T_LABEL_SWITCH = 0.35
-T_TOTAL = T_ESTABLISH + T_PRETRAVEL_HOLD + T_FIELD_CHANGE + T_OPENING + T_MORPH + T_Z + T_FREEZE
+T_TOTAL = T_ESTABLISH + T_PRETRAVEL_HOLD + T_OPENING + T_PRE_MORPH_HOLD + T_MORPH + T_Z + T_FREEZE
 ARROW_LEN = 0.20
 ARROW_WIDTH = 2.4
 GRID_STEP_X = 0.42
@@ -292,7 +291,6 @@ class FeedbackLinearizationWarp(Scene):
     def construct(self):
         model_time = ValueTracker(T_MODEL_OPENING)
         warp_s = ValueTracker(0.0)
-        feedback_active = ValueTracker(1.0)
         axes = Axes(
             x_range=[X_MIN, X_MAX, 1.0], y_range=[Y_MIN, Y_MAX, 1.0],
             x_length=9.3, y_length=6.6, tips=False,
@@ -320,19 +318,17 @@ class FeedbackLinearizationWarp(Scene):
                           max_tip_length_to_length_ratio=0.32)
 
             def update_arrow(mobject, field_anchor=anchor):
-                open_field = feedback_active.get_value() <= 0.5
-                field = open_rhs(field_anchor) if open_field else closed_rhs(field_anchor)
+                field = closed_rhs(field_anchor)
                 s = warp_s.get_value()
                 pushed = pushforward_field(field_anchor, s, field)
                 norm = np.linalg.norm(pushed)
                 start_point = F_s(field_anchor, s)
-                color = OPEN_ARROW_COLOR if open_field else CLOSED_ARROW_COLOR
                 if norm < 1e-9:
                     end_point = start_point
                     mobject.set_opacity(0.0)
                 else:
                     end_point = start_point + ARROW_LEN * pushed / norm
-                    mobject.set_color(color).set_opacity(0.72)
+                    mobject.set_color(CLOSED_ARROW_COLOR).set_opacity(0.72)
                 mobject.put_start_and_end_on(axes.c2p(*start_point), axes.c2p(*end_point))
                 return mobject
 
@@ -353,20 +349,15 @@ class FeedbackLinearizationWarp(Scene):
                   run_time=T_ESTABLISH, rate_func=linear)
         self.wait(T_PRETRAVEL_HOLD)
 
-        # At frozen states, briefly contrast the honest open field, then restore feedback.
-        feedback_active.set_value(0.0)
-        arrows.update(0)
-        self.wait(T_FIELD_CHANGE / 2)
-        feedback_active.set_value(1.0)
-        arrows.update(0)
-        self.wait(T_FIELD_CHANGE / 2)
-
         # Genuine closed-loop motion reveals and extends the curved x histories.
         self.play(model_time.animate.set_value(T_MODEL_MORPH),
                   run_time=T_OPENING, rate_func=linear)
+        self.play(coordinate_formula.animate.set_opacity(1.0),
+                  run_time=T_PRE_MORPH_HOLD, rate_func=linear)
         # Coordinate homotopy is the longest phase; physical clock remains frozen.
         self.play(warp_s.animate.set_value(1.0),
                   run_time=T_MORPH, rate_func=smooth)
+
         z_x_label, z_y_label = make_z_axis_labels(axes, warp_s)
         # Switch labels during the first part of the existing z-motion interval.
         label_switch_time = T_MODEL_MORPH + (
