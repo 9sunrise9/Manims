@@ -1,16 +1,111 @@
 """Independent math and production-mobject behavior tests for the coordinate-warp scene."""
+import inspect
 import unittest
 import numpy as np
 from numpy.testing import assert_allclose
 from manim import Axes, ValueTracker, VMobject, Transform, config
+import feedback_linearization_warp as scene_module
 from feedback_linearization_warp import (
     open_rhs, closed_rhs, alpha, phi, phi_inv, F_s, DF_s,
     pushforward_field, closed_state, c_from_state, SEEDS,
     build_trajectory_data, make_closed_trajectory_curve, make_closed_dot, make_z_axis_labels,
     make_coordinate_formula, GRID_SOURCES, make_warped_strokes, make_axis_decorations,
     visible_x_axis_endpoint, GRID_COLOR, ARROW_ANCHORS, X_MIN, X_MAX, Y_MIN, Y_MAX,
-    GRID_Y_MIN, T_MODEL_OPENING, T_MODEL_MORPH, T_MODEL_END, T_OPENING,
+    GRID_Y_MIN, T_MODEL_OPENING, T_MODEL_MORPH, T_MODEL_END, T_OPENING, T_MORPH,
+    T_PRE_MORPH_HOLD, ARROW_LEN,
 )
+ 
+ 
+class TestSourceContract(unittest.TestCase):
+    def test_no_switchable_open_field_or_gain_narrative(self):
+        source = inspect.getsource(scene_module)
+        for token in ("feedback_active", "OPEN_ARROW_COLOR", "T_FIELD_CHANGE"):
+            self.assertNotIn(token, source)
+        for token in ("k1", "k_1", "k2", "k_2"):
+            self.assertNotIn(token, source)
+        self.assertNotIn("open_rhs(", inspect.getsource(scene_module.FeedbackLinearizationWarp))
+
+    def test_scene_keeps_closed_field_and_clock_frozen_during_morph(self):
+        from unittest.mock import patch
+        from manim.animation.animation import prepare_animation
+
+        observed = {}
+
+        axes_holder = {}
+
+        def tracked_c2p(axes, *coords, **kwargs):
+            axes_holder["axes"] = axes
+            return original_c2p(axes, *coords, **kwargs)
+
+        original_c2p = scene_module.Axes.c2p
+
+        def arrow_geometry(scene, s):
+            arrows = [mob for mob in scene.get_mobject_family_members()
+                      if isinstance(mob, scene_module.Arrow)]
+            axes = axes_holder["axes"]
+            best = None
+            for anchor in ARROW_ANCHORS:
+                base = F_s(anchor, s)
+                expected_start = axes.c2p(*base)
+                pushed = DF_s(anchor, s) @ closed_rhs(anchor)
+                expected_end = axes.c2p(
+                    *(base + ARROW_LEN * pushed / np.linalg.norm(pushed)))
+                arrow = min(arrows, key=lambda mob: np.linalg.norm(mob.get_start() - expected_start))
+                distance = np.linalg.norm(arrow.get_start() - expected_start)
+                if best is None or distance < best[0]:
+                    best = (distance, arrow, expected_start, expected_end)
+            _, arrow, expected_start, expected_end = best
+            return arrow.get_start(), arrow.get_end(), expected_start, expected_end
+
+        def dry_play(scene, *builders, **kwargs):
+            animations = [prepare_animation(builder) for builder in builders]
+            runtime = kwargs.get("run_time")
+            for animation in animations:
+                animation.begin()
+            if runtime == T_OPENING:
+                observed["model_clock"] = animations[0].mobject
+                for animation in animations:
+                    animation.interpolate(1.0)
+            elif runtime == T_MORPH:
+                observed["warp"] = animations[0].mobject
+                observed["warp_at_morph_start"] = observed["warp"].get_value()
+                for animation in animations:
+                    animation.interpolate(0.5)
+                scene.update_mobjects(0)
+                observed["clock_mid_morph"] = observed["model_clock"].get_value()
+                observed["warp_mid_morph"] = observed["warp"].get_value()
+                observed["arrow_mid"] = arrow_geometry(scene, observed["warp_mid_morph"])
+                for animation in animations:
+                    animation.interpolate(1.0)
+                scene.update_mobjects(0)
+                observed["clock_end_morph"] = observed["model_clock"].get_value()
+                observed["arrow_end"] = arrow_geometry(scene, observed["warp"].get_value())
+            elif runtime == T_PRE_MORPH_HOLD and "model_clock" in observed:
+                for animation in animations:
+                    animation.interpolate(0.5)
+                observed["clock_during_pre_morph_hold"] = observed["model_clock"].get_value()
+                for animation in animations:
+                    animation.interpolate(1.0)
+            else:
+                for animation in animations:
+                    animation.interpolate(1.0)
+            for animation in animations:
+                animation.finish()
+
+        with patch.object(scene_module.Axes, "c2p", tracked_c2p), \
+                patch.object(scene_module.Scene, "play", dry_play), \
+                patch.object(scene_module.Scene, "wait", lambda *args, **kwargs: None):
+            scene_module.FeedbackLinearizationWarp().construct()
+
+        self.assertAlmostEqual(observed["clock_during_pre_morph_hold"], T_MODEL_MORPH)
+        self.assertAlmostEqual(observed["clock_mid_morph"], T_MODEL_MORPH)
+        self.assertAlmostEqual(observed["warp_at_morph_start"], 0.0)
+        self.assertAlmostEqual(observed["warp_mid_morph"], 0.5)
+        self.assertAlmostEqual(observed["clock_end_morph"], T_MODEL_MORPH)
+        for sample in ("arrow_mid", "arrow_end"):
+            actual_start, actual_end, expected_start, expected_end = observed[sample]
+            assert_allclose(actual_start, expected_start, atol=1e-6)
+            assert_allclose(actual_end, expected_end, atol=1e-6)
 
 
 class TestWarpMathAndBehavior(unittest.TestCase):
