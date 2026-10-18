@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venvs/
+
+# Manim render caches (keep root deliverable mp4s)
+**/media/
+**/partial_movie_files/
+
+# Local review dumps / quarantine
+**/review/
+**/evidence/
+**/verification/
+*.FALSE_PREVIEW_COPY
+*_preview*.mp4
