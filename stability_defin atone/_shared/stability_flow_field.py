@@ -2,16 +2,20 @@
 # -*- coding: utf-8 -*-
 """Frozen streamlines of a real planar vector field, with local-speed bands.
 
-Both stability scenes in this folder draw the same background layer, so the layer
-itself lives here exactly once and the two scenes differ only in the right-hand
-side they hand it:
+The helper serves the legacy stability scenes and the newer global Duffing
+scenes.  Each hands it the right-hand side of the field shown in that scene:
 
-    lyapunov_stability_animation  -- the true field of
-                                     x1' = x2, x2' = -x1 - 3 x1^3
-    lyapunov_asymptotic_local     -- the *transformed* screen field
-                                     x' = J(u, v) (u', v')
+    lyapunov_stability_animation       -- conservative Duffing, gamma=0
+    lyapunov_asymptotic_local          -- transformed local model,
+                                           x' = J(u,v) (u',v')
+    global_stability                   -- conservative Duffing, gamma=0
+    global_asymptotic_stability        -- damped Duffing, gamma=1
 
-The contract, which ``test_stability_flow_field.py`` holds this file to:
+The newer scenes share the Duffing model implementation in ``duffing_global``;
+this module remains the single implementation of frozen streamlines and bands.
+``test_stability_flow_field.py`` exercises its geometric contract on the two
+legacy scene fields, while ``test_global_duffing.py`` checks global model
+behavior and contour geometry.
 
 *   The layer is a FLOW field, not a quiver plot.  Every drawn vertex is an
     RK4 step of the right-hand side itself, taken from a seed and then frozen;
@@ -56,8 +60,8 @@ The contract, which ``test_stability_flow_field.py`` holds this file to:
     of the field.
 
 Style tokens are the guide's (ANIMATION_STYLE_GUIDE.md sections 4.2 and 4.4), so
-the two scenes cannot drift apart; a scene may override only the *period*, since
-the travel time of its own model is measured in its own units.
+the four scenes share the same field language; each uses its own right-hand side
+and may override only the *period*, since travel time is measured in model units.
 """
 
 from __future__ import annotations
