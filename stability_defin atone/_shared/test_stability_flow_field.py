@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Contract of the shared background flow layer used by both stability scenes.
+"""Contract tests for the shared background-flow rendering layer.
 
-The layer is what a viewer reads as "this is the real system": frozen
-streamlines of the actual right-hand side, carrying soft bands that run
-downstream at the local speed, drawn once and never translated.
+The shared layer serves four scenes: the legacy conservative Duffing scene,
+the transformed local-asymptotic model, and the new gamma=0/gamma=1 global
+Duffing scenes. These geometry/stroke contract tests retain direct coverage of
+the two legacy fields:
 
-These tests hold the layer to that contract numerically, on real model fields:
+    * conservative Duffing: x1' = x2, x2' = -x1 - 3 x1^3;
+    * transformed local model: x' = J(u,v) (u',v'), with spiraling streamlines.
 
-    * the conservative Duffing field of ``lyapunov_stability_animation``,
-      x1' = x2, x2' = -x1 - 3 x1^3, whose orbits are closed ovals;
-    * the transformed screen field of ``lyapunov_asymptotic_local``,
-      x' = J(u, v) (u', v'), whose orbits spiral and never close.
-
-They never inspect source text and never re-implement the layer: every number
-asserted comes out of the drawn geometry, the stored travel coordinate or the
-strokes the renderer writes.
+The global scenes use the same ``flow.frame_rhs``/``flow.field_group`` helper
+with the respective Duffing gamma values; ``test_global_duffing.py`` covers
+their model behavior and energy-contour geometry. This test suite does not
+inspect source text or mock the layer.
 
 Run from this directory:
 
@@ -25,9 +23,16 @@ Run from this directory:
 from __future__ import annotations
 
 import math
+import sys
 import unittest
+from pathlib import Path
 
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "_shared"))
+sys.path.insert(0, str(ROOT / "asymptotic_local"))
+sys.path.insert(0, str(ROOT / "lyapunov_stability"))
 
 import lyapunov_asymptotic_local as pair
 import lyapunov_stability_animation as single

@@ -38,20 +38,26 @@ explicitly from the scheduled video interval [T_ORBIT_START,
 T_ORBIT_START + T_ORBIT_MOVE].  The 14-second interval displays two full laps at
 7 seconds per lap, and the clock is not advanced during the final hold.
 
-Render (final, 1440x1080 @ 30 fps):
+Render (run from repository root; media is stored beside this topic):
 
     manim render -q h --resolution 1440,1080 --frame_rate 30 \
-        lyapunov_stability_animation.py LyapunovStabilityAnimation
+        --media_dir "stability_defin atone/lyapunov_stability" \
+        "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 
 Quick low-resolution smoke render (identical timing):
 
     LYAPUNOV_SMOKE=1 manim render -ql \
-        lyapunov_stability_animation.py LyapunovStabilityAnimation
+        --media_dir "stability_defin atone/lyapunov_stability" \
+        "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 """
 
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_shared"))
 
 import numpy as np
 

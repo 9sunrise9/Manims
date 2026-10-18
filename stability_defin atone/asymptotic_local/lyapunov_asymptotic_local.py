@@ -56,15 +56,17 @@ A and B are replayed strictly one after the other (only one solid state point
 ever moves), and the state point and the growing trace are driven by a single
 shared parameter, so the point always sits exactly on the trace tip.
 
-Render (final, 1440x1080 @ 30 fps):
+Render (run from the repository root; media stays in this topic folder):
 
     manim render -q h --resolution 1440,1080 --frame_rate 30 \
-        lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
+        --media_dir "stability_defin atone/asymptotic_local" \
+        "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py" LyapunovAsymptoticLocal
 
-Quick low-resolution smoke render (identical timing, 854x480 @ 15 fps):
+Quick low-resolution smoke render:
 
     LYAPUNOV_SMOKE=1 manim render -ql \
-        lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
+        --media_dir "stability_defin atone/asymptotic_local" \
+        "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py" LyapunovAsymptoticLocal
 
 The module-level config already pins the requested format, so a plain
 ``manim -q h`` also produces 1440x1080 @ 30 fps; only ``LYAPUNOV_SMOKE`` shrinks
@@ -75,9 +77,12 @@ from __future__ import annotations
 
 import math
 import os
+import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.integrate import solve_ivp
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_shared"))
 
 from manim import (
     DEFAULT_FONT_SIZE,

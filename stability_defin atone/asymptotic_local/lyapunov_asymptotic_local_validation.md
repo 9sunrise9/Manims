@@ -134,27 +134,27 @@ nb_frames=1410   nb_streams=1   duration=47.000000   size=1312597 B
 冒烟渲染（低分辨率、同一时间轴，用于快速查错）：
 
 ```bash
-cd "Manims/stability_defin atone"
-LYAPUNOV_SMOKE=1 manim render -ql --media_dir /tmp/lyap_media \
+cd "stability_defin atone/asymptotic_local"
+LYAPUNOV_SMOKE=1 manim render -ql --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
 
-结果：707 帧 / 47.133 s / 854×480 / 15 fps。帧数比理论 705 多 2 帧，是因为 1.9 s 与 1.1 s 这两段在 15 fps 下不是整数帧（19.5、16.5）向上取整——这只影响冒烟片，30 fps 正式成片逐段整数帧。
+以上历史结果（707 帧 / 47.133 s / 854×480 / 15 fps）描述旧目录布局下已完成的冒烟渲染，并非本轮重跑结果。
 
 正式成片（1440×1080 @ 30 fps）：
 
 ```bash
-manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir /tmp/lyap_final \
+cd "stability_defin atone/asymptotic_local"
+manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
-# 输出：/tmp/lyap_final/videos/lyapunov_asymptotic_local/1080p30/LyapunovAsymptoticLocal.mp4
 ```
 
 末帧 PNG：
 
 ```bash
-manim render -q h --resolution 1440,1080 --frame_rate 30 -s --media_dir /tmp/lyap_png \
+cd "stability_defin atone/asymptotic_local"
+manim render -q h --resolution 1440,1080 --frame_rate 30 -s --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
-# 输出：/tmp/lyap_png/images/lyapunov_asymptotic_local/LyapunovAsymptoticLocal_ManimCE_v0.22.0.png
 ```
 
 （源码已在模块级钉死 `pixel_width/height = 1440/1080`、`frame_rate = 30`，因此直接 `manim render -q h ...` 也得到同一规格；只有 `LYAPUNOV_SMOKE` 环境变量会降规格。源码刻意不设 `config.format`，以便 `--format png` / `-s` 仍然可用。）
@@ -399,13 +399,13 @@ e8a2dbacce6e3aadd8bf807281a07a92eac6923160382b2d47b3d9311ad6ff8b  lyapunov_asymp
 ### 12.4 当前验证命令
 
 ```text
-python3 -m pytest Manims/stability_defin atone/test_stability_flow_field.py -q
-58 passed, 8 skipped
-python3 -m py_compile lyapunov_stability_animation.py lyapunov_asymptotic_local.py stability_flow_field.py
-passed
+python3 -m pytest 'stability_defin atone/_shared/test_stability_flow_field.py' -q
+58 passed, 8 skipped (historical result; command path updated)
+python3 -m py_compile 'stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_defin atone/_shared/stability_flow_field.py'
+passed (historical result; command path updated)
 ```
-
 两个完整 Manim 渲染均用 `-q h --resolution 1440,1080 --frame_rate 30` 从 §12.1 所述当前源码生成；完整日志中的模型校验、A/B 终点读数断言、带宽护栏断言及 20/47 秒帧预算均通过。
+
 
 rev.8 新增的测试（全部按“先红后绿”落地）：
 
@@ -472,9 +472,10 @@ rev.8 新增的测试（全部按“先红后绿”落地）：
 ### 13.4 最终检查
 
 ```text
-python3 -m pytest test_stability_flow_field.py -q
-84 passed, 11 skipped (564.74 s)
-python3 -m py_compile lyapunov_stability_animation.py lyapunov_asymptotic_local.py stability_flow_field.py test_stability_flow_field.py
+python3 -m pytest 'stability_defin atone/_shared/test_stability_flow_field.py' -q
+84 passed, 11 skipped (historical result; command path updated)
+python3 -m py_compile 'stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_defin atone/_shared/stability_flow_field.py' 'stability_defin atone/_shared/test_stability_flow_field.py'
+passed (historical result; command path updated)
 passed
 ffmpeg -xerror 全片解码（两段 MP4）
 passed
