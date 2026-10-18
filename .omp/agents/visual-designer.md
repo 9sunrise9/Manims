@@ -2,7 +2,7 @@
 name: visual-designer
 description: Plans animation visual storytelling, storyboard, pacing, and teaching presentation.
 tools: [read, grep, glob, eval]
-model: ["openai-codex/gpt-6-luna", "openai-codex/gpt-6-sol", "xai-oauth/grok-build"]
+model: ["openai-codex/gpt-6-luna", "openai-codex/gpt-6-sol"]
 thinking-level: medium
 ---
 
