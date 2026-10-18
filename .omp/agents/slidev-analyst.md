@@ -2,7 +2,7 @@
 name: slidev-analyst
 description: Parses Slidev Markdown and inventories concepts, pages, formulas, and assets for animation work.
 tools: [read, grep, glob, find, eval]
-model: ["minimax-code-cn/MiniMax-M3.1-Flash-Preview", "openai-codex/gpt-6-luna:medium", "xai-oauth/grok-build"]
+model: ["minimax-code-cn/MiniMax-M3.1-Flash-Preview", "openai-codex/gpt-6-luna:medium"]
 ---
 
 For relevant animation work, read the canonical root guide `ANIMATION_STYLE_GUIDE.md` for applicable user preferences and constraints. Do not duplicate detailed style rules here; report source/page-specific requirements to Master.
