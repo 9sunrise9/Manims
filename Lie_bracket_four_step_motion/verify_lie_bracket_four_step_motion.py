@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify exact flow semantics and text-free decoded facts of the final MP4."""
+"""Verify exact flow mathematics and rendered-media facts for the final MP4."""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,8 @@ import lie_bracket_four_step_motion as scene  # noqa: E402
 
 TESSERACT = "/opt/homebrew/bin/tesseract"
 PASS_COUNT = 0
+ORANGE_COLOR = scene.ManimColor(scene.ORANGE)
+MAGENTA_COLOR = scene.ManimColor(scene.MAGENTA)
 
 
 def check(failures: list[str], name: str, ok: bool, detail: str = "") -> None:
@@ -156,14 +158,34 @@ def model_to_pixel(point: tuple[float, float]) -> tuple[int, int]:
     )
 
 
-def count_color_near(frame: np.ndarray, center: tuple[int, int], color: str, radius: int = 3) -> int:
+def count_color_near(
+    frame: np.ndarray, center: tuple[int, int], color: str, radius: int = 4
+) -> int:
     x, y = center
     crop = frame[max(0, y - radius):y + radius + 1, max(0, x - radius):x + radius + 1]
     if color == scene.BLUE:
         mask = (crop[:, :, 2] > 100) & (crop[:, :, 2] > 1.35 * crop[:, :, 0]) & (crop[:, :, 2] > crop[:, :, 1])
+    elif color == scene.MAGENTA:
+        mask = (
+            (crop[:, :, 0] > 140)
+            & (crop[:, :, 2] > 120)
+            & (crop[:, :, 1] < 0.7 * np.minimum(crop[:, :, 0], crop[:, :, 2]))
+        )
+    elif color == scene.AXIS_GREY:
+        mask = (
+            (crop[:, :, 0] > 65) & (crop[:, :, 0] < 150)
+            & (np.abs(crop[:, :, 0].astype(np.int16) - crop[:, :, 1].astype(np.int16)) < 35)
+            & (crop[:, :, 2] > crop[:, :, 0])
+        )
     else:
         mask = (crop[:, :, 0] > 150) & (crop[:, :, 1] > 60) & (crop[:, :, 0] > 1.3 * crop[:, :, 1]) & (crop[:, :, 1] > 1.2 * crop[:, :, 2])
     return int(np.count_nonzero(mask))
+
+
+def pixel_patch(frame: np.ndarray, center: tuple[int, int], radius: int = 12) -> np.ndarray:
+    x, y = center
+    return frame[y - radius:y + radius + 1, x - radius:x + radius + 1].astype(np.int16)
+
 
 
 def count_gold_near(frame: np.ndarray, center: tuple[int, int], radius: int = 4) -> int:
@@ -172,42 +194,59 @@ def count_gold_near(frame: np.ndarray, center: tuple[int, int], radius: int = 4)
     return int(np.count_nonzero(
         (crop[:, :, 0] > 140) & (crop[:, :, 1] > 80) & (crop[:, :, 2] < 70)
     ))
-def count_isolated_orange_tracer_pixels(
-    frame: np.ndarray, *, comparison_panels: bool = False
-) -> int:
-    red, green, blue = (frame[:, :, index] for index in range(3))
-    mask = (
-        (red > 185)
-        & (green > 70)
-        & (blue < 90)
-        & (blue < 0.55 * green)
-        & (red > 1.3 * green)
-    )
-
-    def pixel_x(world_x: float) -> int:
-        return round((world_x + scene.FRAME_WIDTH / 2) * scene.PX_PER_UNIT_X)
-
-    def pixel_y(world_y: float) -> int:
-        return round((scene.FRAME_HEIGHT / 2 - world_y) * scene.PX_PER_UNIT_Y)
-
-    if comparison_panels:
-        for panel_origin in (scene.PART_C_LEFT_ORIGIN, scene.PART_C_RIGHT_ORIGIN):
-            y_top = pixel_y(panel_origin[1] + scene.PART_C_SCALE * 1.7)
-            y_bottom = pixel_y(panel_origin[1] - scene.PART_C_SCALE * 0.1)
-            y_start, y_end = sorted((y_top, y_bottom))
-            for model_x in (0.0, 1.0):
-                world_x = panel_origin[0] + scene.PART_C_SCALE * model_x
-                x = pixel_x(world_x)
-                mask[y_start:y_end, x - 20:x + 21] = False
-    else:
-        path_x, _ = model_to_pixel((1.0, 0.0))
-        mask[:, path_x - 18:path_x + 19] = False
-
-    return int(np.count_nonzero(mask))
 
 
 
 
+
+
+def verify_affine_rig(failures: list[str]) -> None:
+    origin = scene.MAIN_ORIGIN
+    scale = scene.MAIN_SCALE
+    probe = scene.build_local_y_probe("affine", (0.0, 0.0), origin, scale)
+    rig = scene.MovingFlowRig("affine", origin, scale, probe)
+    progress = 0.63
+    for step in range(4):
+        canonical = np.asarray(scene.flow_keyframes("affine", scene.MODEL_STEP_TIME)[step])
+        custom_start = canonical + np.array([0.17, -0.11])
+        tracker = scene.ValueTracker(progress)
+        rig.configure_step("affine", step, tracker, custom_start)
+        expected = scene.flow_segment("affine", step, custom_start,
+                                      scene.MODEL_STEP_TIME * progress)
+        expected_world = scene.map_point(expected, origin, scale)
+        path_end = rig.path_segments[step].get_end()
+        probe_start = probe.get_start()
+        probe_end = probe.get_end()
+        reference_start = expected_world
+        reference_end = reference_start + scale * scene.LOCAL_VELOCITY_ARROW_SCALE * np.array([
+            *scene.field_Y("affine", (0.0, 0.0)), 0.0])
+        tangent_vector = rig.local_velocity_arrow.get_end() - rig.local_velocity_arrow.get_start()
+        difference_start = rig.probe_difference.get_start()
+        difference_end = rig.probe_difference.get_end()
+        reference_ok = (
+            near(rig.translated_probe.get_start(), reference_start)
+            and near(rig.translated_probe.get_end(), reference_end)
+            and near(difference_start, reference_end)
+            and near(difference_end, probe_end)
+        ) if step in (0, 1) else True
+        geometry_ok = (
+            near(rig.dot.get_center(), expected_world)
+            and near(path_end, expected_world)
+            and near(probe_start, expected_world)
+            and near(probe_end - probe_start,
+                     np.array([*(scene.field_Y("affine", expected)
+                                 * scale * scene.LOCAL_VELOCITY_ARROW_SCALE), 0.0]))
+            and np.isfinite(tangent_vector).all()
+            and np.linalg.norm(tangent_vector) > 0
+            and reference_ok
+        )
+        check(failures, f"affine rig custom-start geometry step {step}", geometry_ok,
+              f"dot={rig.dot.get_center()}, expected={expected_world}, "
+              f"path={path_end}, probe={probe_start}->{probe_end}, "
+              f"ref={rig.translated_probe.get_start()}->{rig.translated_probe.get_end()}, "
+              f"expected_ref={reference_start}->{reference_end}, "
+              f"diff={difference_start}->{difference_end}")
+        rig.finish_step()
 
 
 def run() -> int:
@@ -215,215 +254,235 @@ def run() -> int:
     PASS_COUNT = 0
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--video", type=Path, default=HERE / "lie_bracket_four_step_motion.mp4")
+    parser.add_argument("--math-only", action="store_true",
+                        help="run mathematical and runtime-geometry checks without media")
     args = parser.parse_args()
     failures: list[str] = []
-    source_text_violations = text_mobject_source_violations()
-    check(failures, "scene source constructs no Text/MathTex or text helpers",
-          not source_text_violations, repr(source_text_violations))
-    video = args.video
-
-    cases = (
-        ("constant", [(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)], (0, 0)),
-        ("affine", [(0, 0), (1, 0), (1, 1.6), (0, 1.6), (0, 0.6)], (0, 0.6)),
+    verify_affine_rig(failures)
+    cases = ("constant", "affine")
+    for case in cases:
+        for step_time in (0.75, 0.4):
+            actual = scene.flow_keyframes(case, step_time)
+            expected = ((0, 0), (step_time, 0),
+                        (2 * step_time, (1 + step_time) * step_time + step_time**2 / 2)
+                        if case == "affine" else (step_time, step_time),
+                        ((step_time, actual[2][1]) if case == "affine" else (0, step_time)),
+                        (0, step_time**2 if case == "affine" else 0))
+            check(failures, f"{case} exact endpoints at t={step_time}",
+                  all(near(a, b) for a, b in zip(actual, expected)), str(actual))
+            check(failures, f"{case} net displacement at t={step_time}",
+                  near(scene.net_displacement(case, step_time), expected[-1]))
+            derivative_ok = True
+            for step, start in enumerate(actual[:-1]):
+                tau, epsilon = 0.37 * step_time, 1e-6
+                plus = scene.flow_segment(case, step, start, tau + epsilon)
+                minus = scene.flow_segment(case, step, start, tau - epsilon)
+                derivative_ok &= near((plus - minus) / (2 * epsilon),
+                                      scene.flow_velocity(case, step, start, tau))
+            check(failures, f"{case} exact flow derivative equals signed field at t={step_time}", derivative_ok)
+    check(failures, "affine positive and negative exact Y maps include x component",
+          near(scene.flow_segment("affine", 1, (0.3, -0.2), 0.4),
+               (0.7, -0.2 + 1.3 * 0.4 + 0.08))
+          and near(scene.flow_segment("affine", 3, (0.7, 0.4), 0.4),
+                   (0.3, 0.4 - 1.7 * 0.4 + 0.08)))
+    check(failures, "constant Part A uses unit-time closed square",
+          scene.case_step_time("constant") == 1.0
+          and scene.flow_keyframes("constant", scene.case_step_time("constant")) ==
+          ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (0.0, 0.0)))
+    check(failures, "affine model retains three-quarter step time",
+          scene.case_step_time("affine") == 0.75)
+    field_change_ok = True
+    for s in (0.0, 0.2, 0.75):
+        p_s = scene.flow_segment("affine", 0, (0.0, 0.0), s)
+        field_change = scene.field_Y("affine", p_s) - scene.field_Y("affine", (0.0, 0.0))
+        field_change_ok &= near(field_change, (0.0, s))
+        field_change_ok &= near(field_change, s * scene.lie_bracket_at_origin("affine"))
+    check(failures, "affine field difference equals s times bracket", field_change_ok)
+    t = 0.75
+    xy = scene.flow_keyframes("affine", t)[2]
+    yx = scene.flow_segment(
+        "affine", 0,
+        scene.flow_segment("affine", 1, (0.0, 0.0), t),
+        t,
     )
-    for case, endpoints, bracket in cases:
-        actual = scene.flow_keyframes(case, 1.0)
-        check(failures, f"{case} exact endpoints", all(near(a, b) for a, b in zip(actual, endpoints)), str(actual))
-        midpoint = scene.flow_keyframes(case, 0.5)
-        expected_midpoint = (
-            [(0, 0), (0.5, 0), (0.5, 0.5), (0, 0.5), (0, 0)]
-            if case == "constant"
-            else [(0, 0), (0.5, 0), (0.5, 0.65), (0, 0.65), (0, 0.15)]
+    check(failures, "affine XY composition at t=0.75",
+          near(xy, (1.5, 1.59375)), str(xy))
+    check(failures, "affine YX composition at t=0.75",
+          near(yx, (1.5, 1.03125)), str(yx))
+    check(failures, "affine XY minus YX is (0,t^2)",
+          near(np.asarray(xy) - yx, (0.0, t * t)))
+    half = t / 2
+    half_closed = scene.flow_keyframes("affine", half)[-1]
+    check(failures, "four-step half-time closed flow is quarter displacement",
+          near(half_closed, (0.0, t * t / 4))
+          and near(half_closed, np.asarray(scene.net_displacement("affine", t)) / 4),
+          str(half_closed))
+    check(failures, "bracket field is spatially constant",
+          all(near(scene.bracket_field(point), (0.0, 1.0))
+              for point in ((0.0, 0.0), (1.5, -2.0), (-3.25, 4.5))))
+    normalized = np.asarray(scene.net_displacement("affine", t)) / (t * t)
+    check(failures, "normalized four-step displacement equals bracket field",
+          near(normalized, scene.bracket_field((0.37, -1.2))))
+    check(failures, "first-scene boundary remains 14 seconds",
+          scene.PART_BOUNDARIES[1] == 14)
+    check(failures, "affine output duration is 50 to 60 seconds",
+          50 <= scene.T_TOTAL <= 60)
+    check(failures, "final hold is exactly four seconds",
+          scene.PART_BOUNDARIES[-1] - scene.PART_BOUNDARIES[-2] == 4)
+    check(failures, "declared phase boundaries span declared output duration",
+          scene.PART_BOUNDARIES[0] == 0
+          and scene.PART_BOUNDARIES[-1] == scene.T_TOTAL)
+    check(failures, "declared scene phase durations match approved beats",
+          tuple(b - a for a, b in zip(scene.PART_BOUNDARIES, scene.PART_BOUNDARIES[1:]))
+          == (14, 4, 6, 8, 8, 9, 4))
+    # Contract: build_labeled_axes returns Group(x_axis, y_axis, labels...).
+    axis_builder = getattr(scene, "build_labeled_axes", None)
+    check(failures, "labeled axes builder is available", callable(axis_builder))
+    if callable(axis_builder):
+        labeled_axes = axis_builder(scene.MAIN_ORIGIN, scene.MAIN_SCALE)
+        x_axis, y_axis = labeled_axes[0], labeled_axes[1]
+        label_bounds_ok = all(
+            (mob.get_left()[0] - scene.MAIN_ORIGIN[0]) / scene.MAIN_SCALE
+            >= scene.AXIS_X_RANGE[0]
+            and (mob.get_right()[0] - scene.MAIN_ORIGIN[0]) / scene.MAIN_SCALE
+            <= scene.AXIS_X_RANGE[1]
+            and (mob.get_bottom()[1] - scene.MAIN_ORIGIN[1]) / scene.MAIN_SCALE
+            >= scene.AXIS_Y_MIN
+            and (mob.get_top()[1] - scene.MAIN_ORIGIN[1]) / scene.MAIN_SCALE
+            <= scene.AXIS_Y_RANGE[1]
+            for mob in labeled_axes[2:]
         )
-        check(failures, f"{case} exact model-time midpoint", all(near(a, b) for a, b in zip(midpoint, expected_midpoint)), str(midpoint))
-        check(failures, f"{case} bracket at origin", near(scene.lie_bracket_at_origin(case), bracket))
-        check(failures, f"{case} t-squared net displacement", near(scene.net_displacement(case, 0.5), np.asarray(bracket) * 0.25))
-        starts = scene.flow_keyframes(case, 1.0)[:-1]
-        derivative_matches_field = True
-        for step, start in enumerate(starts):
-            tau = 0.37
-            point = scene.flow_segment(case, step, start, tau)
-            expected_velocity = (
-                scene.field_X(point) if step == 0
-                else scene.field_Y(case, point) if step == 1
-                else -scene.field_X(point) if step == 2
-                else -scene.field_Y(case, point)
+        check(failures, "labeled axes return positive x/y arrows and in-range labels",
+              x_axis.get_end()[0] > x_axis.get_start()[0]
+              and abs(x_axis.get_end()[1] - x_axis.get_start()[1]) < 1e-8
+              and y_axis.get_end()[1] > y_axis.get_start()[1]
+              and abs(y_axis.get_end()[0] - y_axis.get_start()[0]) < 1e-8
+              and label_bounds_ok)
+    check(failures, "spatial camera scale is uniform",
+          abs(scene.PX_PER_UNIT_X - scene.PX_PER_UNIT_Y) < 1e-9
+          and near(scene.FRAME_WIDTH / scene.FRAME_HEIGHT, 16 / 9))
+    check(failures, "affine Y field includes its x component",
+          near(scene.field_Y("affine", (-0.5, 0.2)), (1, 0.5))
+          and near(scene.field_Y("affine", (1.5, 0.2)), (1, 2.5))
+          and near(scene.field_Y("constant", (1.5, 0.2)), (0, 1)))
+    check(failures, "bracket remains unit vertical unlike finite displacement",
+          near(scene.lie_bracket_at_origin("affine"), (0, 1))
+          and near(scene.bracket_field((0, 0)), (0, 1))
+          and not near(scene.net_displacement("affine", 0.75), (0, 1)))
+    bases = scene.BRACKET_FIELD_BASES
+    arrows = scene.build_bracket_field(scene.MAIN_ORIGIN, scene.MAIN_SCALE)
+    check(failures, "sparse bracket arrows encode constant (0,1)",
+          bool(bases) and len(arrows) == len(bases)
+          and all(near(scene.bracket_field(point), (0, 1)) for point in bases)
+          and all(arrow.get_end()[1] > arrow.get_start()[1]
+                  and abs(arrow.get_end()[0] - arrow.get_start()[0]) < 1e-8
+                  for arrow in arrows))
+    probes = [scene.build_local_y_probe("affine", (x, 0), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
+              for x in (-0.5, 1.5)]
+    vectors = [arrow.get_end() - arrow.get_start() for arrow in probes]
+    check(failures, "orange probe follows full positive Y vector",
+          all(v[0] > 0 and v[1] > 0 for v in vectors)
+          and vectors[1][0] > 0 and vectors[1][1] > vectors[0][1])
+    tangent = scene.flow_velocity("affine", 1, (0.3, 0.2), 0.25)
+    check(failures, "positive Y tangent carries x and y components",
+          near(tangent, (1, 1.55)))
+    def model_bounds(mob):
+        return (
+            (mob.get_left()[0] - scene.MAIN_ORIGIN[0]) / scene.MAIN_SCALE,
+            (mob.get_right()[0] - scene.MAIN_ORIGIN[0]) / scene.MAIN_SCALE,
+            (mob.get_bottom()[1] - scene.MAIN_ORIGIN[1]) / scene.MAIN_SCALE,
+            (mob.get_top()[1] - scene.MAIN_ORIGIN[1]) / scene.MAIN_SCALE,
+        )
+
+    local_builder = getattr(scene, "build_local_annotation", None)
+    check(failures, "local annotation anchor builder is available", callable(local_builder))
+    if callable(local_builder):
+        annotation = local_builder(r"p_2=(1.5,1.59375)", (1.5, 1.59375),
+                                   (0.1, 0.1), scene.BLUE)
+        check(failures, "local annotation is MathTex at model anchor plus offset",
+              isinstance(annotation, scene.MathTex)
+              and abs((annotation.get_center()[0] - scene.MAIN_ORIGIN[0])
+                      / scene.MAIN_SCALE - 1.6) < 0.05
+              and abs((annotation.get_center()[1] - scene.MAIN_ORIGIN[1])
+                      / scene.MAIN_SCALE - 1.69375) < 0.05)
+    source = (HERE / "lie_bracket_four_step_motion.py").read_text(encoding="utf-8")
+    required_local_relations = (
+        r"\varphi_s^X", r"\varphi_s^Y", r"\varphi_{-s}^X", r"\varphi_{-s}^Y",
+        r"\Delta Y=(0,s)", r"\Delta Y=t[X,Y]",
+        r"\Delta p_{XY-YX}", r"\Delta p(t/2)=\tfrac14\Delta p(t)",
+        r"[X,Y](p_0)=\lim_{t\to0}", r"[X,Y]=(0,1)",
+        r"q_1=(0.75,1.03125)", r"p_{YX}=(1.5,1.03125)",
+    )
+    check(failures, "localized motion, comparison, and bracket formulas are present",
+          all(expression in source for expression in required_local_relations))
+    check(failures, "affine step timing retains 2.5s slots with 1.5s motion and 1s result",
+          scene.T_SLOT == 2.5 and scene.AFFINE_MOTION_TIME == 1.5
+          and scene.ENDPOINT_RESULT_DWELL == 1.0
+          and "run_time=AFFINE_MOTION_TIME" in source
+          and "self.wait(ENDPOINT_RESULT_DWELL)" in source)
+    check(failures, "main affine endpoint results are shown after flow completion",
+          all(value in source for value in
+              ("p_1=(0.75,0)", "p_2=(1.5,1.59375)",
+               "p_3=(0.75,1.59375)", "p_4=(0,0.5625)"))
+          and source.index("self.rig.finish_step()") < source.index("result = build_local_annotation"))
+    check(failures, "final bracket result is concise",
+          r"[X,Y]=(0,1)" in source)
+    check(failures, "Part A motion timing remains unchanged",
+          scene.T_MOTION == 2.1 and "self.run_steps(\"constant\", 2.0)" in source)
+    half_label_builder = getattr(scene, "build_half_time_progress_label", None)
+    check(failures, "half-time progress label builder is available",
+          callable(half_label_builder))
+    if callable(half_label_builder):
+        half_dot = scene.Dot(
+            scene.map_point((0.0, 0.0), scene.MAIN_ORIGIN, scene.MAIN_SCALE),
+            radius=scene.DOT_RADIUS * 0.8,
+            color=scene.GOLD,
+        )
+        half_progress_label = half_label_builder(half_dot)
+        check(failures, "half-time progress label builder returns MathTex",
+              isinstance(half_progress_label, scene.MathTex))
+        if isinstance(half_progress_label, scene.MathTex):
+            half_vertices = (
+                (0.0, 0.0),
+                (0.375, 0.0),
+                (0.75, 0.64),
+                (0.375, 0.64),
+                (0.0, 0.140625),
             )
-            derivative_matches_field &= near(scene.flow_velocity(case, step, start, tau), expected_velocity)
-        check(failures, f"{case} exact-flow derivative matches signed field", derivative_matches_field)
 
-    check(failures, "50-second phase boundaries", scene.PART_BOUNDARIES == (0, 3, 15, 20, 23, 35, 40, 45, 50))
-    check(failures, "each step is 2.6s motion plus 0.4s hold", scene.T_SLOT == 3.0 and scene.T_MOTION == 2.6 and scene.T_HOLD == 0.4)
-    part_c_scale = getattr(scene, "PART_C_SCALE", 0.0)
-    left_origin = getattr(scene, "PART_C_LEFT_ORIGIN", None)
-    right_origin = getattr(scene, "PART_C_RIGHT_ORIGIN", None)
-    check(failures, "Part C panels share the same scale",
-          part_c_scale > 0 and left_origin is not None and right_origin is not None
-          and left_origin[0] < right_origin[0])
-    uniform_camera = (
-        abs(scene.PX_PER_UNIT_X - scene.PX_PER_UNIT_Y) < 1e-9
-        and near(scene.FRAME_WIDTH / scene.FRAME_HEIGHT, 16 / 9)
-    )
-    check(failures, "camera and spatial scale are uniform", uniform_camera)
+            def label_is_next_to_dot() -> bool:
+                dx = abs(half_progress_label.get_center()[0] - half_dot.get_center()[0])
+                dy = abs(half_progress_label.get_center()[1] - half_dot.get_center()[1])
+                return dx <= 0.5 * scene.MAIN_SCALE and dy <= 0.5 * scene.MAIN_SCALE
 
-    origin = (-0.8, -0.65)
-    scale = 0.62
-    field_x = scene.build_field_x(origin, scale)
-    field_y_constant = scene.build_field_y("constant", origin, scale)
-    field_y_affine = scene.build_field_y("affine", origin, scale)
-    check(failures, "interleaved 2D field grids contain 25-30 arrows each",
-          25 <= len(field_x) <= 30 and 25 <= len(field_y_affine) <= 30,
-          f"X={len(field_x)}, Y={len(field_y_affine)}")
-    x_field_directions = all(
-        arrow.get_end()[0] > arrow.get_start()[0]
-        and abs(arrow.get_end()[1] - arrow.get_start()[1]) < 1e-8
-        for arrow in field_x
-    )
-    y_field_directions = all(
-        arrow.get_end()[1] > arrow.get_start()[1]
-        and abs(arrow.get_end()[0] - arrow.get_start()[0]) < 1e-8
-        for arrow in field_y_affine
-    )
-    check(failures, "fixed background field arrows preserve positive directions",
-          x_field_directions and y_field_directions)
-    x_positions_fixed = len(field_x) == 30 and all(
-        near(arrow.get_start(), scene.map_point(base, origin, scale))
-        for arrow, base in zip(field_x, scene.FIELD_X_BASES)
-    )
-    y_positions_fixed = len(field_y_constant) == len(field_y_affine) and all(
-        near(constant.get_start(), affine.get_start())
-        for constant, affine in zip(field_y_constant, field_y_affine)
-    )
-    check(failures, "interleaved X/Y grid bases stay fixed during Y-field morph",
-          x_positions_fixed and y_positions_fixed)
-    field_arrow_scale = getattr(scene, "FIELD_ARROW_SCALE", 0.0)
-    field_y_bases = getattr(scene, "FIELD_Y_BASES", ())
-    y_lengths_linear = field_arrow_scale > 0 and len(field_y_bases) == len(field_y_affine) and all(
-        near(np.linalg.norm(affine.get_end() - affine.get_start()),
-             field_arrow_scale * scene.field_Y("affine", base)[1])
-        for base, affine in zip(field_y_bases, field_y_affine)
-    )
-    affine_y_speeds = [scene.field_Y("affine", base)[1] for base in field_y_bases]
-    check(failures, "2D Y samples straddle the x=0 unit-speed reference",
-          any(speed < 1.0 for speed in affine_y_speeds)
-          and any(near(speed, 1.0) for speed in affine_y_speeds)
-          and any(speed > 1.0 for speed in affine_y_speeds),
-          repr(list(zip(field_y_bases, affine_y_speeds))))
-    check(failures, "2D Y vector lengths equal true field speed times common scale", y_lengths_linear)
+            initially_next_to_dot = label_is_next_to_dot()
+            check(failures, "half-time progress label is next to its Dot",
+                  initially_next_to_dot)
+            stays_inside = True
+            stays_next_to_dot = True
+            for vertex in half_vertices:
+                half_dot.move_to(
+                    scene.map_point(vertex, scene.MAIN_ORIGIN, scene.MAIN_SCALE))
+                half_progress_label.update(0)
+                bounds = model_bounds(half_progress_label)
+                stays_inside = stays_inside and (
+                    bounds[0] >= scene.AXIS_X_RANGE[0]
+                    and bounds[1] <= scene.AXIS_X_RANGE[1]
+                    and bounds[2] >= scene.AXIS_Y_MIN
+                    and bounds[3] <= scene.AXIS_Y_RANGE[1]
+                )
+                stays_next_to_dot = stays_next_to_dot and label_is_next_to_dot()
+            check(failures, "half-time progress label follows Dot inside coordinate ranges",
+                  stays_inside)
+            check(failures, "half-time progress label remains next to moving Dot",
+                  stays_next_to_dot)
 
-    future_segments = scene.build_trajectory("constant", origin, scale, opacity=0.0)
-    future_hidden = all(arrow.get_stroke_opacity() <= 1e-8 for arrow in future_segments)
-    check(failures, "unstarted trajectory segments are invisible", future_hidden)
+    if args.math_only:
+        print(f"{'VERIFICATION PASSED' if not failures else 'VERIFICATION FAILED'}: "
+              f"{PASS_COUNT} PASS, {len(failures)} FAIL")
+        return 1 if failures else 0
 
-    tracer_position = getattr(scene, "tracer_position", None)
-    check(failures, "signed analytic tracer-flow API exists", callable(tracer_position))
-    if callable(tracer_position):
-        tracer_cases = (
-            ("constant", 0, (0.0, 0.0), 0.25, (0.25, 0.0)),
-            ("constant", 2, (1.0, 0.0), 0.25, (0.75, 0.0)),
-            ("affine", 1, (1.0, 0.0), 0.25, (1.0, 0.4)),
-            ("affine", 3, (0.0, 1.6), 0.25, (0.0, 1.35)),
-        )
-        for case, step, start, elapsed, expected in tracer_cases:
-            check(failures, f"tracer exact signed flow case {case}/{step}",
-                  near(tracer_position(case, step, start, elapsed), expected))
-    tracer_component = getattr(scene, "FlowTracers", None)
-    if callable(tracer_component):
-        tracer_pool = tracer_component(scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        pool_sizes = (len(tracer_pool.global_tracers), len(tracer_pool.local_tracers))
-        check(failures, "FlowTracers uses a small preallocated pool",
-              8 <= pool_sizes[0] <= 12 and 3 <= pool_sizes[1] <= 5, repr(pool_sizes))
-        tracer_pool.configure("affine", 1, (1.0, 0.0), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        tracer_pool.update_progress(0.18)
-        tracer_active = any(line.get_stroke_opacity() > 0.05 for line in tracer_pool.all_tracers)
-        tracer_pool.deactivate()
-        tracer_off = all(line.get_stroke_opacity() <= 1e-8 for line in tracer_pool.all_tracers)
-        check(failures, "tracer pool animates during flow and fully deactivates at holds",
-              tracer_active and tracer_off)
-    else:
-        check(failures, "FlowTracers uses a small preallocated pool", False, "component missing")
-
-    velocity_builder = getattr(scene, "build_local_velocity_arrow", None)
-    check(failures, "point-attached local velocity-arrow API exists", callable(velocity_builder))
-    if callable(velocity_builder):
-        constant_points = scene.flow_keyframes("constant", scene.MODEL_STEP_TIME)
-        constant_arrows = [
-            velocity_builder("constant", step, constant_points[step], scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-            for step in range(4)
-        ]
-        constant_lengths = [
-            np.linalg.norm(arrow.get_end() - arrow.get_start()) for arrow in constant_arrows
-        ]
-        constant_signs = all(
-            np.dot(arrow.get_end() - arrow.get_start(),
-                   np.append(scene.signed_field("constant", step, constant_points[step]), 0.0)) > 0.0
-            for step, arrow in enumerate(constant_arrows)
-        )
-        check(failures, "constant-field local arrows are equal length and match all four flow signs",
-              constant_signs and all(near(length, constant_lengths[0]) for length in constant_lengths))
-        plus_y = velocity_builder("affine", 1, (1.0, 0.0), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        minus_y = velocity_builder("affine", 3, (0.0, 1.6), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        plus_length = np.linalg.norm(plus_y.get_end() - plus_y.get_start())
-        minus_length = np.linalg.norm(minus_y.get_end() - minus_y.get_start())
-        exact_tail = near(plus_y.get_start(), scene.map_point((1.0, 0.0), scene.MAIN_ORIGIN, scene.MAIN_SCALE)) and near(
-            minus_y.get_start(), scene.map_point((0.0, 1.6), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        )
-        signed_y = plus_y.get_end()[1] > plus_y.get_start()[1] and minus_y.get_end()[1] < minus_y.get_start()[1]
-        check(failures, "local velocity arrow tail, sign, and 1.6x speed are exact",
-              exact_tail and signed_y and near(plus_length / minus_length, 1.6))
-        affine_points = scene.flow_keyframes("affine", scene.MODEL_STEP_TIME)
-        affine_x_arrows = [
-            velocity_builder("affine", step, affine_points[step], scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-            for step in (0, 2)
-        ]
-        affine_x_lengths = [
-            np.linalg.norm(arrow.get_end() - arrow.get_start()) for arrow in affine_x_arrows
-        ]
-        check(failures, "affine +X and -X local control arrows are equal length",
-              near(affine_x_lengths[0], affine_x_lengths[1]))
-    else:
-        check(failures, "local velocity arrow tail, sign, and 1.6x speed are exact", False, "builder missing")
-    residual_builder = getattr(scene, "build_residual_arrow", None)
-    residual = residual_builder(scene.MAIN_ORIGIN, scene.MAIN_SCALE) if callable(residual_builder) else None
-    residual_exact = residual is not None and near(
-        residual.get_start(), scene.map_point((0.0, 0.0), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-    ) and near(
-        residual.get_end(), scene.map_point((0.0, 0.6), scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-    )
-    check(failures, "Part B residual arrow has exact zero-buffer endpoints", residual_exact)
-
-    affine_panel = scene.build_panel_geometry("affine", scene.PART_C_RIGHT_ORIGIN, scene.PART_C_SCALE)
-    moving_rig_type = getattr(scene, "MovingFlowRig", None)
-    if callable(moving_rig_type):
-        rig_tracers = scene.FlowTracers(scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        rig = moving_rig_type(
-            "affine", scene.MAIN_ORIGIN, scene.MAIN_SCALE,
-            scene.build_field_x(scene.MAIN_ORIGIN, scene.MAIN_SCALE),
-            field_y_affine, rig_tracers,
-        )
-        rig.configure_step("affine", 1, scene.ValueTracker(0.0))
-        zero_progress_hidden = rig.path_segments[1].get_stroke_opacity() <= 1e-8
-        check(failures, "zero-progress active trail stays invisible",
-              zero_progress_hidden)
-        tracker = scene.ValueTracker(0.37)
-        rig.configure_step("affine", 1, tracker)
-        expected_state = scene.model_position("affine", 1, 0.37)
-        dot_and_arrow_aligned = near(
-            rig.dot.get_center(), scene.map_point(expected_state, scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-        ) and near(rig.local_velocity_arrow.get_start(), rig.dot.get_center())
-        dot_drawn_over_arrow = rig.dot.z_index > rig.local_velocity_arrow.z_index
-        check(failures, "single progress update aligns active trail, velocity tail, and gold dot",
-              dot_and_arrow_aligned and dot_drawn_over_arrow)
-    else:
-        check(failures, "single progress update aligns active trail, velocity tail, and gold dot", False,
-              "moving rig missing")
-
-    comparison_arrow = affine_panel[5]
-    exact_residual = (
-        near(comparison_arrow.get_start(), scene.map_point((0.0, 0.0), scene.PART_C_RIGHT_ORIGIN, scene.PART_C_SCALE))
-        and near(comparison_arrow.get_end(), scene.map_point((0.0, 0.6), scene.PART_C_RIGHT_ORIGIN, scene.PART_C_SCALE))
-    )
-    check(failures, "comparison residual preserves exact origin and terminal endpoints", exact_residual)
+    video = args.video
 
     if not video.is_file():
         check(failures, "video exists", False, str(video))
@@ -432,166 +491,40 @@ def run() -> int:
         streams = info["streams"]
         stream = next((item for item in streams if item.get("codec_type") == "video"), {})
         check(failures, "H.264 1920x1080 yuv420p",
-              (stream.get("codec_name"), stream.get("width"), stream.get("height"), stream.get("pix_fmt"))
-              == ("h264", 1920, 1080, "yuv420p"))
-        check(failures, "30 fps / 1500 frames", stream.get("r_frame_rate") == "30/1" and stream.get("nb_frames") == "1500")
-        check(failures, "50s duration / no audio",
-              abs(float(info["format"]["duration"]) - 50.0) < 0.02
-              and all(item.get("codec_type") == "video" for item in streams), str(info["format"]["duration"]))
+              (stream.get("codec_name"), stream.get("width"), stream.get("height"), stream.get("pix_fmt")) == ("h264", 1920, 1080, "yuv420p"))
+        check(failures, "30 fps / 1590 frames", stream.get("r_frame_rate") == "30/1" and stream.get("nb_frames") == "1590")
+        check(failures, "53s duration / no audio",
+              abs(float(info["format"]["duration"]) - 53.0) < 0.02
+              and all(item.get("codec_type") == "video" for item in streams),
+              str(info["format"]["duration"]))
         boxes = top_level_boxes(video)
         check(failures, "MP4 faststart", "moov" in boxes and "mdat" in boxes and boxes.index("moov") < boxes.index("mdat"), str(boxes))
         decoded = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-f", "null", "-"], capture_output=True)
         check(failures, "full video decode", decoded.returncode == 0)
 
-        if Path(TESSERACT).is_file():
-            text_bands = {
-                "upper heading band": (600, 0, 720, 180),
-                "lower formula band": (600, 920, 720, 160),
-            }
-            ocr_results = {
-                f"{name}/psm{mode}": ocr_tokens(video, 48.0, mode, crop)
-                for name, crop in text_bands.items()
-                for mode in (6, 11)
-            }
-            detections = {sample: tokens for sample, tokens in ocr_results.items() if tokens}
-            check(failures, "full-resolution multi-mode OCR finds no displayed text",
-                  not detections, repr(detections))
-        else:
-            check(failures, "Tesseract OCR is available", False, TESSERACT)
+        part_a = decode_frame(video, 13.5)
+        check(failures, "Part A remains constant-field without purple displacement",
+              magenta_pixels(part_a, (slice(None), slice(None))) == 0
+              and nonwhite_pixels(part_a) > 1000)
+        first = decode_frame(video, 0)
+        final = decode_frame(video, 52.9)
+        check(failures, "first and final frames contain geometry",
+              nonwhite_pixels(first) > 1000 and nonwhite_pixels(final) > 1000)
+        first_hold = decode_frame(video, 49.1).astype(np.float32)
+        final_hold = decode_frame(video, 52.9).astype(np.float32)
+        mse = float(np.mean((first_hold - final_hold) ** 2))
+        psnr = float("inf") if mse == 0.0 else 20.0 * np.log10(255.0 / np.sqrt(mse))
+        check(failures, "final composition freezes through four-second hold",
+              psnr > 55.0, f"PSNR={psnr:.2f} dB")
 
-        first_frame = decode_frame(video, 0.0)
-        part_a = decode_frame(video, 19.8)
-        part_b = decode_frame(video, 39.8)
-        part_c = decode_frame(video, 49.8)
-        comparison_tracer_pixels = count_isolated_orange_tracer_pixels(
-            part_c, comparison_panels=True
-        )
-        check(failures, "transient orange tracer marks are absent from the final comparison",
-              comparison_tracer_pixels == 0, f"remaining pixels={comparison_tracer_pixels}")
-        heading_ink = nonwhite_pixels(part_c[0:180, 600:1320])
-        formula_band_ink = nonwhite_pixels(part_c[920:1080, 600:1320])
-        check(failures, "comparison frame has no heading or formula glyph pixels",
-              heading_ink < 10 and formula_band_ink < 10,
-              f"upper band={heading_ink}, lower band={formula_band_ink}")
-        check(failures, "first encoded frame already contains faint geometry", nonwhite_pixels(first_frame) > 1000)
-        check(failures, "Part A contains closed path and state geometry", nonwhite_pixels(part_a) > 4000)
-        part_b_residual = magenta_pixels(part_b, (slice(560, 735), slice(700, 800)))
-        check(failures, "Part B terminal residual is present", part_b_residual > 20, f"magenta pixels={part_b_residual}")
-        left_magenta = magenta_pixels(part_c, (slice(400, 740), slice(250, 850)))
-        right_magenta = magenta_pixels(part_c, (slice(400, 740), slice(1000, 1600)))
-        check(failures, "Part C left loop has no residual and right residual is visually legible",
-              left_magenta < 5 and right_magenta >= 500,
-              f"left={left_magenta}, right={right_magenta}")
-        terminal_world = scene.map_point((0.0, 0.6), scene.PART_C_RIGHT_ORIGIN, scene.PART_C_SCALE)
-        tip_x = round((terminal_world[0] + scene.FRAME_WIDTH / 2) * scene.PX_PER_UNIT_X)
-        tip_y = round((scene.FRAME_HEIGHT / 2 - terminal_world[1]) * scene.PX_PER_UNIT_Y)
-        tip_region = part_c[tip_y + 17:tip_y + 42, tip_x - 30:tip_x + 31]
-        tip_mask = (
-            (tip_region[:, :, 0] > 140)
-            & (tip_region[:, :, 2] > 120)
-            & (tip_region[:, :, 1] < 0.7 * np.minimum(tip_region[:, :, 0], tip_region[:, :, 2]))
-        )
-        tip_mask[:, 25:36] = False
-        tip_wing_pixels = int(np.count_nonzero(tip_mask))
-        terminal_pixel = part_c[tip_y, tip_x]
-        gold_dot_visible = terminal_pixel[0] > 150 and terminal_pixel[1] > 90 and terminal_pixel[2] < 60
-        check(failures, "comparison arrowhead wings show beyond the gold terminal dot",
-              tip_wing_pixels > 20 and gold_dot_visible,
-              f"wing magenta={tip_wing_pixels}, terminal RGB={terminal_pixel.tolist()}")
-        first_hold = decode_frame(video, 45.1)
-        last_hold = decode_frame(video, 49.8)
-        pixel_difference = np.abs(first_hold.astype(np.int16) - last_hold.astype(np.int16))
-        differing_pixels = int(np.count_nonzero(np.max(pixel_difference, axis=2) > 8))
-        hold_mean_delta = float(np.mean(pixel_difference))
-        check(failures, "Part C remains static for the final five seconds",
-              hold_mean_delta < 0.01 and differing_pixels < 100,
-              f"mean pixel delta={hold_mean_delta:.6f}, pixels>8={differing_pixels}")
-        if hasattr(scene, "MovingFlowRig"):
-            probes = (
-                (4.3, "constant", 0, 3.0),
-                (5.0, "constant", 0, 3.0),
-                (27.0, "affine", 1, 26.0),
-                (28.0, "affine", 1, 26.0),
-                (33.0, "affine", 3, 32.0),
-                (34.0, "affine", 3, 32.0),
-            )
-            probe_results = []
-            for time, case, step, slot_start in probes:
-                frame = decode_frame(video, time)
-                progress = min(1.0, max(0.0, (time - slot_start) / scene.T_MOTION))
-                step_start = scene.flow_keyframes(case, scene.MODEL_STEP_TIME)[step]
-                state = scene.model_position(case, step, progress)
-                center = model_to_pixel(state)
-                velocity = scene.flow_velocity(case, step, step_start, progress)
-                pixel_direction = np.array([velocity[0], -velocity[1]], dtype=float)
-                pixel_direction /= np.linalg.norm(pixel_direction)
-                behind = tuple(np.round(np.asarray(center) - 18 * pixel_direction).astype(int))
-                ahead = tuple(np.round(np.asarray(center) + 18 * pixel_direction).astype(int))
-                color = scene.BLUE if step in (0, 2) else scene.ORANGE
-                probe_results.append(
-                    count_gold_near(frame, center) > 5
-                    and count_color_near(frame, behind, color) > 0
-                    and count_color_near(frame, ahead, color) > 0
-                )
-            check(failures, "decoded mid-motion frames align gold dot, trail endpoint, and local-arrow tail",
-                  all(probe_results), repr(list(zip((probe[0] for probe in probes), probe_results))))
-            future_frame_a = decode_frame(video, 4.3)
-            future_frame_b = decode_frame(video, 27.5)
-            future_a = count_color_near(future_frame_a, model_to_pixel((1.0, 0.5)), scene.ORANGE, 5)
-            future_b = count_color_near(future_frame_b, model_to_pixel((0.5, 1.6)), scene.BLUE, 5)
-            check(failures, "rendered future path segments remain invisible",
-                  future_a == 0 and future_b == 0, f"orange A={future_a}, blue B={future_b}")
-            tracer_motion_counts = {
-                time: count_isolated_orange_tracer_pixels(decode_frame(video, time))
-                for time in (7.5, 28.5)
-            }
-            check(failures, "distinct short orange tracers are visible in both motion examples",
-                  all(count >= 250 for count in tracer_motion_counts.values()),
-                  repr(tracer_motion_counts))
-            tracer_hold_counts = {
-                time: count_isolated_orange_tracer_pixels(decode_frame(video, time))
-                for time in (5.8, 28.8)
-            }
-            check(failures, "orange tracer marks are absent during the 0.4s holds",
-                  all(count == 0 for count in tracer_hold_counts.values()),
-                  repr(tracer_hold_counts))
-        else:
-            check(failures, "decoded mid-motion frames align gold dot, trail endpoint, and local-arrow tail",
-                  False, "moving rig absent")
-            check(failures, "rendered future path segments remain invisible", False, "moving rig absent")
-
-    keyframe_indices = {
-        "part_a_closed.png": 599,
-        "part_b_nonclosed.png": 1199,
-        "part_c_comparison.png": 1499,
-        "stage_02s.png": 60,
-        "stage_07s.png": 210,
-        "stage_13s.png": 390,
-        "stage_18s.png": 540,
-        "stage_22s.png": 660,
-        "stage_28s.png": 840,
-        "stage_34s.png": 1020,
-        "stage_38s.png": 1140,
-        "stage_48s.png": 1440,
-        "lie_bracket_four_step_motion_final.png": 1499,
-    }
-    for filename, index in keyframe_indices.items():
-        image = HERE / filename if filename == "lie_bracket_four_step_motion_final.png" else HERE / "keyframes" / filename
-        valid = False
-        if image.is_file():
-            image_info = ffprobe(image)
-            image_stream = image_info["streams"][0]
-            valid = (image_stream.get("width"), image_stream.get("height")) == (1920, 1080)
-            if valid and video.is_file():
-                valid = np.array_equal(decode_image(image), decode_frame_index(video, index))
-        check(failures, f"MP4-derived 1920x1080 image {filename}", valid)
-
-    contact_sheet = HERE / "keyframes" / "contact_sheet_3x3.png"
-    contact_ok = False
-    if contact_sheet.is_file():
-        contact_info = ffprobe(contact_sheet)["streams"][0]
-        contact_ok = (contact_info.get("width"), contact_info.get("height")) == (1920, 1080)
-    check(failures, "unlabelled nine-frame contact sheet is 1920x1080", contact_ok)
+        cover = HERE / "lie_bracket_four_step_motion_final.png"
+        cover_ok = cover.is_file()
+        if cover_ok:
+            cover_info = ffprobe(cover)["streams"][0]
+            cover_ok = (cover_info.get("width"), cover_info.get("height")) == (1920, 1080)
+            if cover_ok:
+                cover_ok = np.array_equal(decode_image(cover), decode_frame_index(video, 1589))
+        check(failures, "cover PNG matches final MP4 frame", cover_ok)
 
     print(f"{'VERIFICATION PASSED' if not failures else 'VERIFICATION FAILED'}: {PASS_COUNT} PASS, {len(failures)} FAIL")
     return 1 if failures else 0
