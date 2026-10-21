@@ -10,7 +10,7 @@ from manim import *  # noqa: F403
 WHITE_PAGE = "#FFFFFF"
 PREVIEW = os.environ.get("LIE_BRACKET_PREVIEW", "0") == "1"
 if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = 960, 540, 15
+    config.pixel_width, config.pixel_height, config.frame_rate = 960, 540, 30
 else:
     config.pixel_width, config.pixel_height, config.frame_rate = 1920, 1080, 30
 
@@ -23,55 +23,42 @@ CAMERA_CENTER = np.array([0.0, 0.0, 0.0])
 PX_PER_UNIT_X = config.pixel_width / FRAME_WIDTH
 PX_PER_UNIT_Y = config.pixel_height / FRAME_HEIGHT
 
-PART_BOUNDARIES = (0, 3, 15, 20, 23, 35, 40, 45, 50)
-T_SLOT = 3.0
-T_MOTION = 2.6
+PART_BOUNDARIES = (0, 14, 18, 24, 32, 40, 49, 53)
+T_SLOT = 2.5
+T_MOTION = 2.1
 T_HOLD = 0.4
-T_TOTAL = 50.0
-MODEL_STEP_TIME = 1.0
+AFFINE_MOTION_TIME = 1.5
+ENDPOINT_RESULT_DWELL = 1.0
+T_TOTAL = 53.0
+MODEL_STEP_TIME = 0.75
+CONSTANT_STEP_TIME = 1.0
 MAIN_ORIGIN = (-1.4, -2.2)
 MAIN_SCALE = 2.8
-PART_C_SCALE = 1.55
-PART_C_LEFT_ORIGIN = (-3.68, -1.0)
-PART_C_RIGHT_ORIGIN = (1.82, -1.0)
 AXIS_Y_MIN = -0.6
 AXIS_X_RANGE = (-1.0, 2.2)
 AXIS_Y_RANGE = (AXIS_Y_MIN, 2.0)
 
 FIELD_X_COLUMNS = (-0.75, -0.25, 0.25, 0.75, 1.25, 1.75)
 FIELD_X_ROWS = (-0.375, 0.075, 0.525, 0.975, 1.425)
-FIELD_Y_COLUMNS = (-0.5, 0.0, 0.5, 1.0, 1.5, 2.0)
+FIELD_Y_COLUMNS = (-0.5, -0.08, 0.42, 0.92, 1.42, 1.92)
 FIELD_Y_ROWS = (-0.15, 0.3, 0.75, 1.2, 1.65)
 FIELD_X_BASES = tuple((x, y) for y in FIELD_X_ROWS for x in FIELD_X_COLUMNS)
 FIELD_Y_BASES = tuple((x, y) for y in FIELD_Y_ROWS for x in FIELD_Y_COLUMNS)
 FIELD_ARROW_SCALE = 0.34
+AFFINE_FIELD_ARROW_SCALE = 0.115
 FIELD_ARROW_WIDTH = 1.8
-FIELD_ACTIVE_OPACITY = 0.68
-FIELD_INACTIVE_OPACITY = 0.15
 FIELD_STATIC_OPACITY = 0.42
-FIELD_LOCAL_BOOST = 0.07
-FIELD_LOCAL_RADIUS = 1.25
 
-LOCAL_VELOCITY_ARROW_SCALE = 0.42
-LOCAL_VELOCITY_ARROW_MAX = 1.2
+LOCAL_VELOCITY_ARROW_SCALE = 0.13
 LOCAL_VELOCITY_ARROW_WIDTH = 3.4
 DOT_RADIUS = 0.09
 ORIGIN_RING_RADIUS = 0.14
 
-FLOW_TRACER_GLOBAL_COUNT = 10
-FLOW_TRACER_LOCAL_COUNT = 4
-FLOW_TRACER_CYCLE = 0.42
-FLOW_TRACER_LIFE = 0.22
-FLOW_TRACER_FADE = 0.045
-FLOW_TRACER_LENGTH = 0.12
-FLOW_TRACER_GLOBAL_OPACITY = 0.96
-FLOW_TRACER_LOCAL_OPACITY = 0.98
-FLOW_TRACER_GLOBAL_SEEDS = (
-    (-0.5, -0.15), (0.5, -0.15), (1.5, -0.15),
-    (-0.5, 0.45), (0.5, 0.45), (1.5, 0.45),
-    (-0.5, 1.05), (0.5, 1.05), (1.5, 1.05), (2.0, 1.5),
-)
-FLOW_TRACER_LOCAL_OFFSETS = ((-0.16, 0.0), (0.16, 0.0), (0.0, -0.16), (0.0, 0.16))
+BRACKET_FIELD_COLUMNS = (-0.3, 0.3)
+BRACKET_FIELD_ROWS = (0.15, 0.55, 0.95)
+BRACKET_FIELD_BASES = tuple((x, y) for y in BRACKET_FIELD_ROWS for x in BRACKET_FIELD_COLUMNS)
+BRACKET_ARROW_SCALE = 0.30
+BRACKET_ARROW_WIDTH = 2.4
 
 AXIS_GREY = "#66788D"
 BLUE = "#1F6FB2"
@@ -87,11 +74,11 @@ def field_X(point: Sequence[float]) -> np.ndarray:  # noqa: N802
 
 
 def field_Y(case: str, point: Sequence[float]) -> np.ndarray:  # noqa: N802
-    """Y=(0,1) for A and Y=(0,1+0.6*x) for B."""
+    """Y=(0,1) for A and Y=(1,1+x) for B."""
     if case == "constant":
         return np.array([0.0, 1.0])
     if case == "affine":
-        return np.array([0.0, 1.0 + 0.6 * float(point[0])])
+        return np.array([1.0, 1.0 + float(point[0])])
     raise ValueError(f"Unknown field case: {case}")
 
 
@@ -108,7 +95,7 @@ def signed_field(case: str, step: int, point: Sequence[float]) -> np.ndarray:
 
 
 def flow_segment(case: str, step: int, start: Sequence[float], tau: float) -> np.ndarray:
-    """Closed-form exact flow; each active segment has constant velocity."""
+    """Closed-form exact flow; tau is physical evolution time."""
     x, y = map(float, start)
     tau = float(tau)
     if case not in ("constant", "affine"):
@@ -116,11 +103,15 @@ def flow_segment(case: str, step: int, start: Sequence[float], tau: float) -> np
     if step == 0:
         return np.array([x + tau, y])
     if step == 1:
-        return np.array([x, y + tau * field_Y(case, (x, y))[1]])
+        if case == "constant":
+            return np.array([x, y + tau])
+        return np.array([x + tau, y + (1.0 + x) * tau + 0.5 * tau * tau])
     if step == 2:
         return np.array([x - tau, y])
     if step == 3:
-        return np.array([x, y - tau * field_Y(case, (x, y))[1]])
+        if case == "constant":
+            return np.array([x, y - tau])
+        return np.array([x - tau, y - (1.0 + x) * tau + 0.5 * tau * tau])
     raise ValueError(f"Step index must be 0..3, got {step}")
 
 
@@ -130,9 +121,16 @@ def flow_velocity(case: str, step: int, start: Sequence[float], tau: float) -> n
     return signed_field(case, step, point)
 
 
-def tracer_position(case: str, step: int, start: Sequence[float], elapsed: float) -> np.ndarray:
-    """Exact particle position under the currently signed control field."""
-    return flow_segment(case, step, start, elapsed)
+def probe_field_Y(case: str, point: Sequence[float]) -> np.ndarray:
+    """Positive sampled Y value, independent of the signed step control."""
+    return field_Y(case, point)
+
+def case_step_time(case: str) -> float:
+    if case == "constant":
+        return CONSTANT_STEP_TIME
+    if case == "affine":
+        return MODEL_STEP_TIME
+    raise ValueError(f"Unknown field case: {case}")
 
 
 def flow_keyframes(case: str, step_time: float) -> tuple[tuple[float, float], ...]:
@@ -147,17 +145,19 @@ def flow_keyframes(case: str, step_time: float) -> tuple[tuple[float, float], ..
     return tuple(tuple(float(value) for value in point) for point in points)
 
 
-def model_position(case: str, step: int, progress: float) -> np.ndarray:
-    """Exact state at normalized progress through one unit of model time."""
-    points = flow_keyframes(case, MODEL_STEP_TIME)
-    return flow_segment(case, step, points[step], float(np.clip(progress, 0.0, 1.0)))
-
+def model_position(case: str, step: int, progress: float,
+                   start_point: Sequence[float] | None = None) -> np.ndarray:
+    """Exact state at normalized progress from the step's explicit start."""
+    step_time = case_step_time(case)
+    start = (flow_keyframes(case, step_time)[step] if start_point is None
+             else start_point)
+    return flow_segment(case, step, start, step_time * float(np.clip(progress, 0.0, 1.0)))
 
 def lie_bracket_at_origin(case: str) -> np.ndarray:
     if case == "constant":
         return np.array([0.0, 0.0])
     if case == "affine":
-        return np.array([0.0, 0.6])
+        return np.array([0.0, 1.0])
     raise ValueError(f"Unknown field case: {case}")
 
 
@@ -216,6 +216,29 @@ def build_axes(
     return axes
 
 
+def build_labeled_axes(origin: Sequence[float], scale: float) -> VGroup:
+    """Positive arrowed axes followed by in-frame x1, x2, and origin labels."""
+    x_axis = Arrow(map_point((AXIS_X_RANGE[0], 0), origin, scale),
+                   map_point((AXIS_X_RANGE[1], 0), origin, scale),
+                   buff=0, color=AXIS_GREY, stroke_width=1.5,
+                   max_tip_length_to_length_ratio=0.04)
+    y_axis = Arrow(map_point((0, AXIS_Y_MIN), origin, scale),
+                   map_point((0, AXIS_Y_RANGE[1]), origin, scale),
+                   buff=0, color=AXIS_GREY, stroke_width=1.5,
+                   max_tip_length_to_length_ratio=0.04)
+    labels = VGroup(
+        MathTex("x_1", color=AXIS_GREY).scale(0.38).move_to(
+            map_point((AXIS_X_RANGE[1] - 0.20, -0.16), origin, scale)),
+        MathTex("x_2", color=AXIS_GREY).scale(0.38).move_to(
+            map_point((-0.19, AXIS_Y_RANGE[1] - 0.20), origin, scale)),
+        MathTex("0", color=AXIS_GREY).scale(0.34).move_to(
+            map_point((-0.18, -0.18), origin, scale)),
+    )
+    result = VGroup(x_axis, y_axis, *labels)
+    result.set_z_index(1)
+    return result
+
+
 def build_field_x(
     origin: Sequence[float], scale: float, opacity: float = FIELD_STATIC_OPACITY
 ) -> VGroup:
@@ -239,7 +262,8 @@ def build_field_y(
     for point in FIELD_Y_BASES:
         start = map_point(point, origin, scale)
         vector = field_Y(case, point)
-        end = start + FIELD_ARROW_SCALE * np.array([vector[0], vector[1], 0.0])
+        arrow_scale = AFFINE_FIELD_ARROW_SCALE if case == "affine" else FIELD_ARROW_SCALE
+        end = start + arrow_scale * np.array([vector[0], vector[1], 0.0])
         arrow = make_arrow(start, end, ORANGE, FIELD_ARROW_WIDTH, opacity, tip_ratio=0.34)
         arrow.set_z_index(0)
         arrows.append(arrow)
@@ -265,17 +289,13 @@ def build_trajectory(
     scale: float,
     opacity: float = 0.0,
 ) -> VGroup:
-    """Preallocated exact path segments; every future edge starts invisible."""
-    points = flow_keyframes(case, MODEL_STEP_TIME)
+    points = flow_keyframes(case, case_step_time(case))
     colors = (BLUE, ORANGE, BLUE, ORANGE)
     segments = []
     for index, color in enumerate(colors):
-        segment = Line(
-            map_point(points[index], origin, scale),
-            map_point(points[index + 1], origin, scale),
-            color=color,
-            stroke_width=3.5,
-        )
+        segment = VMobject(color=color, stroke_width=3.5)
+        segment.set_points_as_corners([map_point(points[index], origin, scale),
+                                       map_point(points[index], origin, scale)])
         segment.set_stroke(opacity=opacity)
         segment.set_z_index(4)
         segments.append(segment)
@@ -289,229 +309,135 @@ def build_local_velocity_arrow(
     origin: Sequence[float],
     scale: float,
     opacity: float = 1.0,
+    length_multiplier: float = 1.0,
 ) -> Arrow:
-    """Exact point-attached signed velocity arrow with common speed scale."""
+    """Point-attached signed control velocity, preserving direction at any scale."""
     velocity = signed_field(case, step, point)
     speed = float(np.linalg.norm(velocity))
     if speed <= 0.0:
         raise ValueError("The local control arrow requires a nonzero field vector")
-    length = min(LOCAL_VELOCITY_ARROW_SCALE * speed, LOCAL_VELOCITY_ARROW_MAX)
+    length = scale * LOCAL_VELOCITY_ARROW_SCALE * speed * length_multiplier
     start = map_point(point, origin, scale)
     direction = np.array([velocity[0], velocity[1], 0.0]) / speed
-    end = start + direction * length
-    arrow = make_arrow(start, end, BLUE if step in (0, 2) else ORANGE,
+    arrow = make_arrow(start, start + direction * length,
+                       BLUE if step in (0, 2) else ORANGE,
                        LOCAL_VELOCITY_ARROW_WIDTH, opacity, tip_ratio=0.30)
     arrow.set_z_index(7)
     return arrow
 
 
-def local_opacity(
-    bases: Sequence[Sequence[float]],
+def build_local_y_probe(
+    case: str,
     point: Sequence[float],
-    base_opacity: float,
-    transition: float,
-    boost: float = 0.0,
-) -> list[float]:
-    point_array = np.asarray(point, dtype=float)
-    opacities = []
-    for base in bases:
-        distance = float(np.linalg.norm(np.asarray(base, dtype=float) - point_array))
-        remaining = max(0.0, 1.0 - distance / FIELD_LOCAL_RADIUS)
-        weight = remaining * remaining * (3.0 - 2.0 * remaining)
-        opacities.append(float(np.clip(base_opacity + boost * weight * transition, 0.0, 1.0)))
-    return opacities
+    origin: Sequence[float],
+    scale: float,
+    opacity: float = 1.0,
+    length_multiplier: float = 1.0,
+) -> Arrow:
+    """Positive-Y field sample attached to the state; never represents signed control."""
+    value = probe_field_Y(case, point)
+    start = map_point(point, origin, scale)
+    end = start + scale * np.array([value[0], value[1], 0.0]) * LOCAL_VELOCITY_ARROW_SCALE * length_multiplier
+    arrow = make_arrow(start, end, ORANGE, LOCAL_VELOCITY_ARROW_WIDTH, opacity, tip_ratio=0.30)
+    arrow.set_z_index(7)
+    return arrow
+def bracket_field(point: Sequence[float]) -> np.ndarray:
+    """Affine example's exact Lie-bracket field, constant on the sampled region."""
+    del point
+    return np.array([0.0, 1.0])
 
 
-class FlowTracers(VGroup):
-    """Small preallocated pool of short, exact-flow line tracers."""
-
-    def __init__(self, origin: Sequence[float], scale: float) -> None:
-        self.origin = tuple(origin)
-        self.scale = scale
-        self.global_tracers = VGroup(*[
-            Line(ORIGIN, RIGHT * 0.1, color=BLUE, stroke_width=3.2).set_opacity(0.0)
-            for _ in range(FLOW_TRACER_GLOBAL_COUNT)
-        ])
-        self.local_tracers = VGroup(*[
-            Line(ORIGIN, RIGHT * 0.1, color=BLUE, stroke_width=3.2).set_opacity(0.0)
-            for _ in range(FLOW_TRACER_LOCAL_COUNT)
-        ])
-        super().__init__(self.global_tracers, self.local_tracers)
-        self.all_tracers = [*self.global_tracers, *self.local_tracers]
-        self.active = False
-        self.case = "constant"
-        self.step = 0
-        self.seeds: list[np.ndarray] = []
-        self.phase_offsets: list[float] = []
-        self.max_opacities: list[float] = []
-        self.colors: list[str] = []
-        self.set_z_index(2)
-
-    def configure(
-        self,
-        case: str,
-        step: int,
-        state: Sequence[float],
-        origin: Sequence[float],
-        scale: float,
-    ) -> None:
-        self.case = case
-        self.step = step
-        self.origin = tuple(origin)
-        self.scale = scale
-        self.seeds = [np.asarray(seed, dtype=float) for seed in FLOW_TRACER_GLOBAL_SEEDS]
-        self.seeds.extend(
-            np.asarray(state, dtype=float) + np.asarray(offset, dtype=float)
-            for offset in FLOW_TRACER_LOCAL_OFFSETS
-        )
-        count = len(self.all_tracers)
-        self.phase_offsets = [index * FLOW_TRACER_CYCLE / count for index in range(count)]
-        self.max_opacities = (
-            [FLOW_TRACER_GLOBAL_OPACITY] * FLOW_TRACER_GLOBAL_COUNT
-            + [FLOW_TRACER_LOCAL_OPACITY] * FLOW_TRACER_LOCAL_COUNT
-        )
-        self.colors = [BLUE if step in (0, 2) else ORANGE] * count
-        for line, color in zip(self.all_tracers, self.colors):
-            line.set_color(color)
-            line.set_opacity(0.0)
-        self.active = True
-
-    def update_progress(self, progress: float) -> None:
-        if not self.active:
-            return
-        progress = float(np.clip(progress, 0.0, 1.0))
-        motion_gate = min(smooth_unit(progress / 0.06), smooth_unit((1.0 - progress) / 0.05))
-        for index, line in enumerate(self.all_tracers):
-            phase = (progress + self.phase_offsets[index]) % FLOW_TRACER_CYCLE
-            if phase >= FLOW_TRACER_LIFE:
-                line.set_opacity(0.0)
-                continue
-            fade_in = smooth_unit(phase / FLOW_TRACER_FADE)
-            fade_out = smooth_unit((FLOW_TRACER_LIFE - phase) / FLOW_TRACER_FADE)
-            opacity = self.max_opacities[index] * motion_gate * min(fade_in, fade_out)
-            if opacity <= 1e-5:
-                line.set_opacity(0.0)
-                continue
-            seed = self.seeds[index]
-            position = tracer_position(self.case, self.step, seed, phase)
-            velocity = signed_field(self.case, self.step, position)
-            speed = float(np.linalg.norm(velocity))
-            unit_velocity = velocity / speed
-            start = position - FLOW_TRACER_LENGTH * unit_velocity
-            line.put_start_and_end_on(
-                map_point(start, self.origin, self.scale),
-                map_point(position, self.origin, self.scale),
-            )
-            line.set_opacity(float(opacity))
-
-    def deactivate(self) -> None:
-        self.active = False
-        for line in self.all_tracers:
-            line.set_opacity(0.0)
-
+def build_bracket_field(origin: Sequence[float], scale: float) -> VGroup:
+    arrows = []
+    for point in BRACKET_FIELD_BASES:
+        start = map_point(point, origin, scale)
+        vector = bracket_field(point)
+        end = start + scale * BRACKET_ARROW_SCALE * np.array([vector[0], vector[1], 0.0])
+        arrow = make_arrow(start, end, MAGENTA, BRACKET_ARROW_WIDTH, 0.0, tip_ratio=0.30)
+        arrow.set_z_index(2)
+        arrows.append(arrow)
+    return VGroup(*arrows)
 
 class MovingFlowRig(VGroup):
-    """One ordered Cairo updater owns the active trail, local arrow, and state dot."""
+    """One model-time tracker synchronizes the active trail, point, and positive-Y sample."""
 
-    def __init__(
-        self,
-        case: str,
-        origin: Sequence[float],
-        scale: float,
-        field_x: VGroup,
-        field_y: VGroup,
-        tracers: FlowTracers,
-    ) -> None:
+    def __init__(self, case: str, origin: Sequence[float], scale: float, probe: Arrow) -> None:
         self.case = case
         self.origin = tuple(origin)
         self.scale = scale
-        self.field_x = field_x
-        self.field_y = field_y
-        self.tracers = tracers
+        self.probe = probe
+        self.probe_opacity = 0.0
+        self.length_multiplier = 1.0
         self.path_segments = build_trajectory(case, origin, scale, opacity=0.0)
-        self.local_velocity_arrow = build_local_velocity_arrow(
-            case, 0, (0.0, 0.0), origin, scale, opacity=0.0
-        )
-        self.dot = build_state_dot((0.0, 0.0), origin, scale)
-        self.dot.set_z_index(8)
-        super().__init__(self.path_segments, self.local_velocity_arrow, self.dot)
+        self.local_velocity_arrow = build_local_velocity_arrow(case, 0, (0, 0), origin, scale, 0.0)
+        self.dot = build_state_dot((0, 0), origin, scale)
+        self.translated_probe = DashedLine(ORIGIN, RIGHT * 0.01, color=ORANGE, stroke_width=2.0)
+        self.probe_difference = Arrow(ORIGIN, RIGHT * 0.01, color=MAGENTA, buff=0, stroke_width=2.0)
+        self.translated_probe.set_opacity(0.0)
+        self.probe_difference.set_opacity(0.0)
+        super().__init__(self.path_segments, self.local_velocity_arrow, self.dot,
+                         self.translated_probe, self.probe_difference)
         self.tracker: ValueTracker | None = None
         self.active_step = 0
         self.start_point = np.array([0.0, 0.0])
-        self.path_segments.set_z_index(4)
-        self.set_z_index(0)
         self.add_updater(lambda _mob: self._update_motion())
-
     def replace_path_segments(self, case: str) -> None:
-        new_path = build_trajectory(case, self.origin, self.scale, opacity=0.0)
         self.remove(self.path_segments)
-        self.path_segments = new_path
-        self.path_segments.set_z_index(4)
-        self.submobjects.insert(0, new_path)
+        self.path_segments = build_trajectory(case, self.origin, self.scale, opacity=0.0)
+        self.submobjects.insert(0, self.path_segments)
         self.case = case
 
-    def configure_step(self, case: str, step: int, tracker: ValueTracker) -> None:
-        self.case = case
-        self.active_step = step
-        self.start_point = np.asarray(flow_keyframes(case, MODEL_STEP_TIME)[step], dtype=float)
+    def configure_step(self, case: str, step: int, tracker: ValueTracker,
+                       start_point: Sequence[float] | None = None) -> None:
+        self.case, self.active_step = case, step
+        self.start_point = np.asarray(
+            flow_keyframes(case, case_step_time(case))[step] if start_point is None else start_point,
+            dtype=float)
         self.tracker = tracker
-        active_segment = self.path_segments[step]
-        active_segment.set_stroke(opacity=0.0, width=3.5)
-        self.tracers.configure(case, step, self.start_point, self.origin, self.scale)
         self._update_motion()
-
-    def _update_field_opacities(self, point: Sequence[float], progress: float) -> None:
-        transition = min(smooth_unit(progress / 0.06), smooth_unit((1.0 - progress) / 0.06))
-        x_is_active = self.active_step in (0, 2)
-        x_base = FIELD_ACTIVE_OPACITY if x_is_active else FIELD_INACTIVE_OPACITY
-        y_base = FIELD_ACTIVE_OPACITY if not x_is_active else FIELD_INACTIVE_OPACITY
-        x_base = FIELD_STATIC_OPACITY + (x_base - FIELD_STATIC_OPACITY) * transition
-        y_base = FIELD_STATIC_OPACITY + (y_base - FIELD_STATIC_OPACITY) * transition
-        x_boost = FIELD_LOCAL_BOOST if x_is_active else 0.0
-        y_boost = FIELD_LOCAL_BOOST if not x_is_active else 0.0
-        for arrow, opacity in zip(self.field_x, local_opacity(FIELD_X_BASES, point, x_base, transition, x_boost)):
-            arrow.set_opacity(opacity)
-        for arrow, opacity in zip(self.field_y, local_opacity(FIELD_Y_BASES, point, y_base, transition, y_boost)):
-            arrow.set_opacity(opacity)
-
     def _update_motion(self) -> None:
         if self.tracker is None:
             return
         progress = float(np.clip(self.tracker.get_value(), 0.0, 1.0))
-        point = model_position(self.case, self.active_step, progress)
-        pixel_point = map_point(point, self.origin, self.scale)
-        start_pixel = map_point(self.start_point, self.origin, self.scale)
+        point = model_position(self.case, self.active_step, progress, self.start_point)
         segment = self.path_segments[self.active_step]
         if progress > 0.0:
-            segment.put_start_and_end_on(start_pixel, pixel_point)
+            samples = [flow_segment(self.case, self.active_step, self.start_point,
+                                    case_step_time(self.case) * u)
+                       for u in np.linspace(0.0, progress, max(2, int(40 * progress) + 1))]
+            segment.set_points_as_corners([map_point(sample, self.origin, self.scale) for sample in samples])
             segment.set_stroke(opacity=0.90, width=3.5)
         else:
             segment.set_stroke(opacity=0.0, width=3.5)
-        fade = min(smooth_unit(progress / 0.06), smooth_unit((1.0 - progress) / 0.08))
-        arrow = build_local_velocity_arrow(
-            self.case, self.active_step, point, self.origin, self.scale, opacity=fade
-        )
-        self.local_velocity_arrow.become(arrow)
-        self.local_velocity_arrow.set_z_index(7)
-        self.dot.move_to(pixel_point)
-        self.dot.set_opacity(1.0)
-        self.dot.set_z_index(8)
-        self._update_field_opacities(point, progress)
-        self.tracers.update_progress(progress)
+        control_opacity = 1.0 if self.case == "affine" else 0.0
+        self.local_velocity_arrow.become(build_local_velocity_arrow(
+            self.case, self.active_step, point, self.origin, self.scale, control_opacity,
+            self.length_multiplier))
+        end = map_point(point, self.origin, self.scale)
+        self.dot.move_to(end)
+        self.probe.become(build_local_y_probe(
+            self.case, point, self.origin, self.scale,
+            opacity=self.probe_opacity, length_multiplier=self.length_multiplier))
+        if self.case == "affine" and self.active_step in (0, 1):
+            ref_start = end
+            ref_end = ref_start + self.scale * LOCAL_VELOCITY_ARROW_SCALE * self.length_multiplier * np.array([
+                *field_Y("affine", (0.0, 0.0)), 0.0])
+            self.translated_probe.become(DashedLine(ref_start, ref_end, color=ORANGE, stroke_width=2.0).set_opacity(0.48))
+            actual_tip = self.probe.get_end()
+            self.probe_difference.become(Arrow(ref_end, actual_tip, color=MAGENTA, buff=0, stroke_width=2.4,
+                                               max_tip_length_to_length_ratio=0.25))
+            self.translated_probe.set_opacity(0.48)
+            self.probe_difference.set_opacity(0.8)
+        else:
+            self.translated_probe.set_opacity(0.0)
+            self.probe_difference.set_opacity(0.0)
 
     def finish_step(self) -> None:
         self._update_motion()
         self.tracker = None
-        self.tracers.deactivate()
         self.local_velocity_arrow.set_opacity(0.0)
-        for arrow in self.field_x:
-            arrow.set_opacity(FIELD_STATIC_OPACITY)
-        for arrow in self.field_y:
-            arrow.set_opacity(FIELD_STATIC_OPACITY)
-
 
 def build_residual_arrow(origin: Sequence[float], scale: float) -> Arrow:
-    """Exact zero-buffer vector from p0 to the affine model terminal."""
     start = map_point((0.0, 0.0), origin, scale)
     terminal = map_point(flow_keyframes("affine", MODEL_STEP_TIME)[-1], origin, scale)
     arrow = make_arrow(start, terminal, MAGENTA, 6.0, 1.0, tip_ratio=0.36)
@@ -519,153 +445,301 @@ def build_residual_arrow(origin: Sequence[float], scale: float) -> Arrow:
     return arrow
 
 
-def build_panel_geometry(
-    case: str,
-    origin: Sequence[float],
-    scale: float,
-    field_opacity: float = FIELD_STATIC_OPACITY,
-) -> VGroup:
-    """Complete comparison panel; only affine case receives a residual vector."""
-    axes = build_axes(origin, scale)
-    field_x = build_field_x(origin, scale, field_opacity)
-    field_y = build_field_y(case, origin, scale, field_opacity)
-    path = build_trajectory(case, origin, scale, opacity=0.90)
-    ring = build_origin_ring(origin, scale)
-    terminal = flow_keyframes(case, MODEL_STEP_TIME)[-1]
-    elements: list[Mobject] = [axes, field_x, field_y, path, ring]
-    if case == "affine":
-        elements.append(build_residual_arrow(origin, scale))
-    dot = build_state_dot(terminal, origin, scale)
-    dot.set_z_index(8)
-    elements.append(dot)
-    return VGroup(*elements)
+def build_local_annotation(expression: str, anchor: Sequence[float],
+                           offset: Sequence[float], color: str, scale: float = 0.30) -> MathTex:
+    """Place a compact formula at a model-space anchor plus offset."""
+    annotation = MathTex(expression, color=color).scale(scale)
+    annotation.move_to(map_point((float(anchor[0]) + float(offset[0]),
+                                  float(anchor[1]) + float(offset[1])),
+                                 MAIN_ORIGIN, MAIN_SCALE))
+    return annotation
+
+def build_half_time_progress_label(dot: Dot) -> MathTex:
+    """Build the half-time marker label and keep it attached to its moving dot."""
+    label = MathTex(r"t/2", color=GOLD).scale(0.20)
+    label.add_updater(lambda mob: mob.next_to(dot, UP + RIGHT, buff=0.04))
+    label.update(0)
+    return label
+
+
 
 
 class LieBracketFourStepMotion(Scene):
-    """One 50-second scene with fixed 2D fields and exact signed motion."""
+    """Single-panel 53-second exact-flow illustration, frozen after its final composition."""
 
     def construct(self) -> None:
         self.camera.frame_width = FRAME_WIDTH
         self.camera.frame_height = FRAME_HEIGHT
         self.camera.frame_center = CAMERA_CENTER
+        self.initialize_main_geometry()
         self.part_a()
-        assert_scene_time(self, PART_BOUNDARIES[3])
+        assert_scene_time(self, PART_BOUNDARIES[1])
         self.part_b()
-        assert_scene_time(self, PART_BOUNDARIES[6])
+        assert_scene_time(self, PART_BOUNDARIES[2])
         self.part_c()
+        assert_scene_time(self, PART_BOUNDARIES[5])
+        self.part_d()
+        assert_scene_time(self, PART_BOUNDARIES[6])
+        self.part_e()
         assert_scene_time(self, T_TOTAL)
 
-    def initialize_main_geometry(self, case: str) -> None:
+    def initialize_main_geometry(self) -> None:
         self.axes = build_axes(MAIN_ORIGIN, MAIN_SCALE)
         self.axes.set_opacity(0.28)
-        self.field_x = build_field_x(MAIN_ORIGIN, MAIN_SCALE, opacity=0.22)
-        self.field_y = build_field_y(case, MAIN_ORIGIN, MAIN_SCALE, opacity=0.22)
+        self.field_x = build_field_x(MAIN_ORIGIN, MAIN_SCALE, opacity=0.0)
+        self.field_y = build_field_y("constant", MAIN_ORIGIN, MAIN_SCALE, opacity=0.0)
         self.origin_ring = build_origin_ring(MAIN_ORIGIN, MAIN_SCALE)
-        self.origin_ring.set_stroke(opacity=0.35)
-        self.tracers = FlowTracers(MAIN_ORIGIN, MAIN_SCALE)
-        self.rig = MovingFlowRig(case, MAIN_ORIGIN, MAIN_SCALE, self.field_x, self.field_y, self.tracers)
-        self.add(self.field_x, self.field_y, self.axes, self.origin_ring, self.tracers, self.rig)
+        self.origin_ring.set_stroke(opacity=0.0)
+        self.probe = build_local_y_probe("constant", (0, 0), MAIN_ORIGIN, MAIN_SCALE, 0.0)
+        self.rig = MovingFlowRig("constant", MAIN_ORIGIN, MAIN_SCALE, self.probe)
+        self.add(self.axes, self.field_x, self.field_y, self.origin_ring, self.rig, self.probe)
 
     def part_a(self) -> None:
-        assert_scene_time(self, PART_BOUNDARIES[0])
-        self.initialize_main_geometry("constant")
-        self.play(
-            self.axes.animate.set_opacity(0.42),
-            self.field_x.animate.set_opacity(FIELD_STATIC_OPACITY),
-            self.field_y.animate.set_opacity(FIELD_STATIC_OPACITY),
-            self.origin_ring.animate.set_stroke(opacity=0.62),
-            self.rig.dot.animate.set_opacity(1.0),
-            run_time=3.0,
-            rate_func=linear,
-        )
-        assert_scene_time(self, PART_BOUNDARIES[1])
-        self.run_steps("constant", video_start=3.0)
-        assert_scene_time(self, PART_BOUNDARIES[2])
-        self.play(
-            self.origin_ring.animate.scale(1.12).set_stroke(width=2.5, opacity=0.82),
-            run_time=1 / 3,
-        )
-        self.play(
-            self.origin_ring.animate.scale(1 / 1.12).set_stroke(width=2.0, opacity=0.62),
-            run_time=1 / 3,
-        )
-        self.wait(13 / 3)
-        assert_scene_time(self, PART_BOUNDARIES[3])
+        self.play(self.axes.animate.set_opacity(0.42),
+                  self.field_x.animate.set_opacity(FIELD_STATIC_OPACITY),
+                  self.field_y.animate.set_opacity(FIELD_STATIC_OPACITY),
+                  self.origin_ring.animate.set_stroke(opacity=0.62),
+                  self.rig.dot.animate.set_opacity(1.0), run_time=2.0, rate_func=linear)
+        self.run_steps("constant", 2.0)
+        self.wait(2.0)
 
-    def run_steps(self, case: str, video_start: float) -> VGroup:
-        """One linear progress value drives the point, trail, control arrow and tracers."""
-        self.rig.replace_path_segments(case)
-        for step in range(4):
-            assert_scene_time(self, video_start + step * T_SLOT)
+    def run_steps(self, case: str, video_start: float, steps: Sequence[int] = (0, 1, 2, 3)) -> None:
+        if self.rig.case != case:
+            self.rig.replace_path_segments(case)
+        step_time = case_step_time(case)
+        for offset, step in enumerate(steps):
+            assert_scene_time(self, video_start + offset * T_SLOT)
             tracker = ValueTracker(0.0)
-            self.remove(self.rig)
-            self.add(tracker, self.rig)
             self.rig.configure_step(case, step, tracker)
-            self.play(tracker.animate.set_value(1.0), run_time=T_MOTION, rate_func=linear)
+            if case == "constant":
+                self.add(tracker)
+                self.play(tracker.animate.set_value(1.0), run_time=T_MOTION, rate_func=linear)
+                self.rig.finish_step()
+                self.remove(tracker)
+                self.wait(T_HOLD)
+                continue
+            decorations = VGroup()
+            time_ring = always_redraw(
+                lambda: Arc(radius=0.22, start_angle=PI / 2,
+                            angle=-TAU * float(tracker.get_value()), color=AXIS_GREY,
+                            stroke_width=2.0).move_to(self.rig.dot.get_center()))
+            start_label, end_label = MathTex("0", color=AXIS_GREY), MathTex("t", color=AXIS_GREY)
+            start_label.scale(0.26).add_updater(
+                lambda mob: mob.move_to(self.rig.dot.get_center() + 0.22 * DOWN + 0.13 * LEFT))
+            end_label.scale(0.26).add_updater(
+                lambda mob: mob.move_to(self.rig.dot.get_center() + 0.22 * DOWN + 0.13 * RIGHT))
+            start_point = np.asarray(flow_keyframes(case, step_time)[step])
+            endpoint = flow_segment(case, step, start_point, step_time)
+            marks = VGroup(*[
+                Dot(map_point(flow_segment(case, step, start_point, step_time * j / 4),
+                              MAIN_ORIGIN, MAIN_SCALE), radius=0.035, color=GOLD)
+                for j in range(5)])
+            phi = MathTex((r"\varphi_s^X", r"\varphi_s^Y", r"\varphi_{-s}^X",
+                           r"\varphi_{-s}^Y")[step], color=AXIS_GREY).scale(0.38)
+
+            phi_direction = (UP, UP + LEFT, UP, UP + RIGHT)[step]
+            phi.add_updater(
+                lambda mob, direction=phi_direction:
+                mob.next_to(self.rig.dot, direction, buff=0.34))
+            decorations.add(time_ring, start_label, end_label, marks, phi)
+            if step == 0:
+                anchor = (np.asarray(self.rig.probe_difference.get_center()[:2])
+                          - np.asarray(MAIN_ORIGIN)) / MAIN_SCALE
+                difference = build_local_annotation(r"\Delta Y=(0,s)", anchor,
+                                                    (0.0, 0.12), MAGENTA, 0.34)
+                difference.add_updater(
+                    lambda mob: mob.next_to(self.rig.probe_difference, UP, buff=0.08))
+                decorations.add(difference)
+            self.add(*decorations, tracker)
+            self.play(tracker.animate.set_value(1.0), run_time=AFFINE_MOTION_TIME, rate_func=linear)
             self.rig.finish_step()
             self.remove(tracker)
-            self.wait(T_HOLD)
-        return self.rig.path_segments
-
+            phi.clear_updaters()
+            self.remove(phi)
+            result_offset = ((-0.35, 0.25) if step == 1 else (0.12, 0.14))
+            result = build_local_annotation(
+                (r"p_1=(0.75,0)", r"p_2=(1.5,1.59375)",
+                 r"p_3=(0.75,1.59375)", r"p_4=(0,0.5625)")[step],
+                endpoint, result_offset, BLUE if step in (0, 2) else ORANGE, 0.31)
+            self.add(result)
+            if step == 0:
+                difference.clear_updaters()
+                self.remove(difference)
+                final_difference = build_local_annotation(
+                    r"\Delta Y=t[X,Y]", (0.0, 0.8), (0.35, 0.05), MAGENTA, 0.34)
+                final_difference.next_to(self.rig.probe_difference, RIGHT, buff=0.12)
+                self.add(final_difference)
+                self.wait(ENDPOINT_RESULT_DWELL)
+                self.remove(final_difference)
+            else:
+                self.wait(ENDPOINT_RESULT_DWELL)
+            self.remove(result, time_ring, start_label, end_label, marks)
     def part_b(self) -> None:
-        assert_scene_time(self, PART_BOUNDARIES[3])
-        self.tracers.deactivate()
-        self.rig.local_velocity_arrow.set_opacity(0.0)
-        affine_field_y = build_field_y("affine", MAIN_ORIGIN, MAIN_SCALE, opacity=FIELD_STATIC_OPACITY)
-        self.play(
-            FadeOut(self.rig.path_segments),
-            Transform(self.field_y, affine_field_y),
-            run_time=3.0,
-            rate_func=smooth,
-        )
+        affine_field = build_field_y("affine", MAIN_ORIGIN, MAIN_SCALE, opacity=FIELD_STATIC_OPACITY)
+        affine_probe = build_local_y_probe(
+            "affine", (0.0, 0.0), MAIN_ORIGIN, MAIN_SCALE, opacity=1.0)
+        self.play(Transform(self.field_y, affine_field),
+                  Transform(self.probe, affine_probe),
+                  self.rig.dot.animate.move_to(map_point((0, 0), MAIN_ORIGIN, MAIN_SCALE)),
+                  self.rig.path_segments.animate.set_opacity(0.0),
+                  run_time=3.0, rate_func=smooth)
+        self.rig.probe_opacity = 1.0
+        self.rig.probe.become(build_local_y_probe(
+            "affine", (0.0, 0.0), MAIN_ORIGIN, MAIN_SCALE, opacity=1.0))
         self.rig.replace_path_segments("affine")
-        self.rig.dot.move_to(map_point((0.0, 0.0), MAIN_ORIGIN, MAIN_SCALE))
-        assert_scene_time(self, PART_BOUNDARIES[4])
-        self.run_steps("affine", video_start=23.0)
-        assert_scene_time(self, PART_BOUNDARIES[5])
+        self.axes.set_opacity(0.0)
+        self.labeled_axes = build_labeled_axes(MAIN_ORIGIN, MAIN_SCALE)
+        self.labeled_axes.set_opacity(0.6)
+        self.add(self.labeled_axes)
+        self.wait(1.0)
 
-        for segment in (self.rig.path_segments[1], self.rig.path_segments[3]):
-            self.play(segment.animate.set_stroke(width=5.8, opacity=1.0), run_time=0.2)
-            self.play(segment.animate.set_stroke(width=3.5, opacity=0.90), run_time=0.2)
+    def animate_exact_step(self, dot: Dot, trail: VMobject, case: str, step: int,
+                           start: Sequence[float], step_time: float,
+                           run_time: float, color: str) -> np.ndarray:
+        tracker = ValueTracker(0.0)
+        trail.set_stroke(color=color, opacity=0.62, width=3.2)
 
-        self.residual = build_residual_arrow(MAIN_ORIGIN, MAIN_SCALE)
-        self.add(self.residual)
-        self.play(GrowArrow(self.residual), run_time=0.6, rate_func=linear)
-        self.play(
-            self.axes.animate.set_opacity(0.30),
-            self.field_x.animate.set_opacity(0.28),
-            self.field_y.animate.set_opacity(0.28),
-            self.rig.path_segments.animate.set_opacity(0.58),
-            run_time=0.6,
-        )
-        self.wait(3.0)
-        assert_scene_time(self, PART_BOUNDARIES[6])
+        def update_trail(mob: VMobject) -> None:
+            progress = float(np.clip(tracker.get_value(), 0.0, 1.0))
+            times = np.linspace(0.0, step_time * progress,
+                                max(2, int(40 * progress) + 1))
+            positions = [flow_segment(case, step, start, tau) for tau in times]
+            mob.set_points_as_corners([map_point(point, MAIN_ORIGIN, MAIN_SCALE)
+                                       for point in positions])
+            dot.move_to(map_point(positions[-1], MAIN_ORIGIN, MAIN_SCALE))
 
+        trail.add_updater(update_trail)
+        self.add(tracker)
+        self.play(tracker.animate.set_value(1.0), run_time=run_time, rate_func=linear)
+        trail.remove_updater(update_trail)
+        self.remove(tracker)
+        return flow_segment(case, step, start, step_time)
     def part_c(self) -> None:
-        assert_scene_time(self, PART_BOUNDARIES[6])
-        self.tracers.deactivate()
+        self.field_x.set_opacity(0.12)
+        self.field_y.set_opacity(0.12)
+        self.rig.length_multiplier = 3.5
+        self.rig._update_motion()
+        self.run_steps("affine", 18.0, (0,))
+        self.wait(3.5)
+        self.field_x.set_opacity(FIELD_STATIC_OPACITY)
+        self.field_y.set_opacity(FIELD_STATIC_OPACITY)
+        self.rig.length_multiplier = 1.0
+        self.rig._update_motion()
+        self.run_steps("affine", 24.0, (1,))
+        p0 = np.array([0.0, 0.0])
+        p_xy = np.asarray(flow_keyframes("affine", MODEL_STEP_TIME)[2])
+        aux_dot = Dot(map_point(p0, MAIN_ORIGIN, MAIN_SCALE),
+                      radius=0.07, color="#707070").set_opacity(0.65)
+        trail_y = VMobject(color="#707070", stroke_width=3.2)
+        trail_x = VMobject(color="#707070", stroke_width=3.2)
+        self.add(aux_dot, trail_y, trail_x)
+        flow_y = MathTex(r"\varphi_s^Y", color=AXIS_GREY).scale(0.34)
+        flow_y.add_updater(lambda mob: mob.next_to(aux_dot, UP + RIGHT, buff=0.1))
+        self.add(flow_y)
+        aux_after_y = self.animate_exact_step(
+            aux_dot, trail_y, "affine", 1, p0, MODEL_STEP_TIME, 1.1, "#707070")
+        flow_y.clear_updaters()
+        self.remove(flow_y)
+        q1_formula = build_local_annotation(
+            r"q_1=(0.75,1.03125)", aux_after_y, (0.12, 0.12), ORANGE, 0.30)
+        self.add(q1_formula)
+        self.wait(0.2)
+        self.remove(q1_formula)
+        flow_x = MathTex(r"\varphi_s^X", color=AXIS_GREY).scale(0.34)
+        flow_x.add_updater(lambda mob: mob.next_to(aux_dot, UP + RIGHT, buff=0.1))
+        self.add(flow_x)
+        aux_end = self.animate_exact_step(
+            aux_dot, trail_x, "affine", 0, aux_after_y, MODEL_STEP_TIME, 1.1, "#707070")
+        flow_x.clear_updaters()
+        self.remove(flow_x)
+        pyx_formula = build_local_annotation(
+            r"p_{YX}=(1.5,1.03125)", aux_end, (0.12, 0.12), ORANGE, 0.30)
+        self.add(pyx_formula)
+        self.wait(0.2)
+        self.remove(pyx_formula)
+        endpoint_arrow = Arrow(map_point(aux_end, MAIN_ORIGIN, MAIN_SCALE),
+                               map_point(p_xy, MAIN_ORIGIN, MAIN_SCALE),
+                               color=MAGENTA, buff=0, stroke_width=2.5,
+                               max_tip_length_to_length_ratio=0.2)
+        endpoint_marks = VGroup(
+            Dot(map_point(aux_end, MAIN_ORIGIN, MAIN_SCALE), radius=0.07, color=GOLD),
+            Dot(map_point(p_xy, MAIN_ORIGIN, MAIN_SCALE), radius=0.07, color=GOLD),
+        )
+        xy_tag = build_local_annotation(r"XY", p_xy, (0.1, 0.12), BLUE, 0.34)
+        yx_tag = build_local_annotation(r"YX", aux_end, (0.1, -0.13), ORANGE, 0.34)
+        difference_tag = build_local_annotation(
+            r"\Delta p_{XY-YX}=(0,t^2)", tuple((np.asarray(p_xy) + aux_end) / 2),
+            (0.20, 0.08), MAGENTA, 0.31)
+        self.add(endpoint_arrow, endpoint_marks, xy_tag, yx_tag, difference_tag)
+        self.wait(1.0)
+        self.play(FadeOut(aux_dot), FadeOut(trail_y), FadeOut(trail_x),
+                  FadeOut(endpoint_arrow), FadeOut(endpoint_marks),
+                  FadeOut(xy_tag), FadeOut(yx_tag), FadeOut(difference_tag),
+                  run_time=1.0, rate_func=linear)
+        self.wait(0.9)
+        self.run_steps("affine", 32.0, (2, 3))
+        self.wait(3.0)
+
+    def part_d(self) -> None:
+        half_time = MODEL_STEP_TIME / 2
+        half_dot = Dot(map_point((0.0, 0.0), MAIN_ORIGIN, MAIN_SCALE),
+                       radius=DOT_RADIUS * 0.8, color=GOLD)
+        progress_label = build_half_time_progress_label(half_dot)
+        full_time_label = build_local_annotation(
+            r"t", flow_keyframes("affine", MODEL_STEP_TIME)[-1],
+            (0.3, 0.20), GOLD, 0.24)
+        self.add(half_dot, progress_label, full_time_label)
+
+        point = np.array([0.0, 0.0])
+        half_trails = []
+        for step in range(4):
+            trail = VMobject(color=GOLD, stroke_width=2.4).set_opacity(0.78)
+            self.add(trail)
+            point = self.animate_exact_step(
+                half_dot, trail, "affine", step, point, half_time, 1.0, GOLD)
+            half_trails.append(trail)
+        self.wait(0.6)
+        self.residual = build_residual_arrow(MAIN_ORIGIN, MAIN_SCALE)
+        quarter_arrow = Arrow(
+            map_point((0.0, 0.0), MAIN_ORIGIN, MAIN_SCALE),
+            map_point(point, MAIN_ORIGIN, MAIN_SCALE),
+            color=GOLD, buff=0, stroke_width=3.0,
+            max_tip_length_to_length_ratio=0.28)
+        self.add(self.residual, quarter_arrow)
+        self.play(GrowArrow(self.residual), GrowArrow(quarter_arrow),
+                  run_time=1.2, rate_func=linear)
+        p4_label = build_local_annotation(
+            r"p_4=(0,t^2)", flow_keyframes("affine", MODEL_STEP_TIME)[-1],
+            (-0.2, 0.16), BLUE, 0.30)
+        displacement_label = build_local_annotation(
+            r"\Delta p(t)=(0,t^2)", flow_keyframes("affine", MODEL_STEP_TIME)[-1],
+            (0.35, -0.06), MAGENTA, 0.30)
+        self.add(p4_label, displacement_label)
+        half_relation = build_local_annotation(
+            r"\Delta p(t/2)=\tfrac14\Delta p(t)", (0.0, 0.14), (0.2, 0.1), GOLD, 0.30)
+        half_relation.next_to(quarter_arrow, RIGHT, buff=0.12)
+        self.add(half_relation)
+        self.wait(1.0)
+        progress_label.clear_updaters()
+        self.play(FadeOut(half_dot), FadeOut(progress_label), FadeOut(full_time_label),
+                  FadeOut(VGroup(*half_trails)), FadeOut(half_relation),
+                  FadeOut(p4_label), FadeOut(displacement_label),
+                  FadeOut(quarter_arrow), run_time=0.3, rate_func=linear)
+        self.bracket_arrows = build_bracket_field(MAIN_ORIGIN, MAIN_SCALE)
+        self.add(self.bracket_arrows)
+        limit_label = MathTex(
+            r"[X,Y](p_0)=\lim_{t\to0}\frac{\Delta p(t)}{t^2}", color=MAGENTA).scale(0.30)
+        limit_label.move_to(map_point((-0.55, 1.35), MAIN_ORIGIN, MAIN_SCALE))
+        self.add(limit_label)
+        self.play(*[arrow.animate.set_opacity(0.62) for arrow in self.bracket_arrows],
+                  run_time=1.5, rate_func=smooth)
+        final_label = build_local_annotation(r"[X,Y]=(0,1)", (-0.55, 1.35),
+                                             (0.0, 0.0), MAGENTA, 0.34)
+        self.play(Transform(limit_label, final_label), run_time=0.4, rate_func=smooth)
+        self.bracket_label = limit_label
+
+    def part_e(self) -> None:
+        self.rig.tracker = None
+        self.rig.clear_updaters()
         self.rig.local_velocity_arrow.set_opacity(0.0)
-        left_panel = build_panel_geometry("constant", PART_C_LEFT_ORIGIN, PART_C_SCALE)
-        right_panel = build_panel_geometry("affine", PART_C_RIGHT_ORIGIN, PART_C_SCALE)
-        right_source = VGroup(
-            self.axes.copy(),
-            self.field_x.copy(),
-            self.field_y.copy(),
-            self.rig.path_segments.copy(),
-            self.origin_ring.copy(),
-            self.residual.copy(),
-            self.rig.dot.copy(),
-        )
-        right_source[3].set_opacity(0.58)
-        self.clear()
-        self.add(right_source)
-        self.play(
-            Transform(right_source, right_panel),
-            FadeIn(left_panel, scale=1.0),
-            run_time=5.0,
-            rate_func=smooth,
-        )
-        self.left_panel = left_panel
-        self.right_panel = right_source
-        assert_scene_time(self, PART_BOUNDARIES[7])
-        self.wait(5.0)
+        self.wait(4.0)
