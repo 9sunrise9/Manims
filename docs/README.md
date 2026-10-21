@@ -42,11 +42,30 @@ manim -pqh Manims/lyapunov/Laypnuov.py LyapunovGuidance2DVideo
 manim-slides render --CE -- Laypnuov.py LyapunovGuidance2DSlide -qh   # 交互式幻灯片（须在 Manims/lyapunov 下执行）
 ```
 
-单初值李雅普诺夫稳定性演示（4:3，1440×1080，30 fps，20 秒）：
+单初值李雅普诺夫稳定性演示：
 
 ```bash
-manim --media_dir "Manims/stability_defin atone" --resolution 1440,1080 --fps 30 -o lyapunov_stability_animation.mp4 "Manims/stability_defin atone/lyapunov_stability_animation.py" LyapunovStabilityAnimation
+manim render -q h --resolution 1440,1080 --frame_rate 30 \
+  "Manims/stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 ```
+全局稳定但非吸引（保守 Duffing，`GlobalStability`）：
+
+```bash
+manim render -q h --resolution 1440,1080 --frame_rate 30 \
+  --media_dir 'stability_defin atone/global_stability' \
+  'stability_defin atone/global_stability/global_stability.py' GlobalStability
+```
+
+全局渐近稳定（阻尼 Duffing，`GlobalAsymptoticStability`）：
+
+```bash
+manim render -q h --resolution 1440,1080 --frame_rate 30 \
+  --media_dir 'stability_defin atone/global_asymptotic_stability' \
+  'stability_defin atone/global_asymptotic_stability/global_asymptotic_stability.py' GlobalAsymptoticStability
+```
+
+视频输出分别为 `stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` 和 `stability_defin atone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4`。
+
 
 导出更高清的视频：
 
