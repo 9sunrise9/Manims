@@ -9,7 +9,7 @@ This private repository is a curated copy of the current `Manims/` tree from the
 - Snapshot SHA-256 manifest: `~/Movies/Manims-review-20261015/source-snapshot/manims-20261015-0515/SHA256SUMS.txt`
 - Manifest SHA-256: `23ee24468ca7c7aabef17e80ce806b560cbc537775f121cc6c75aed88fa82fbf`
 - Snapshot caveat: captured after rendering; does not certify source bytes used for the 26 previews.
-- Curated repository content: 136 source/media/doc/test files plus this README; the complete source tree snapshot contains 158 regular files.
+- Initial snapshot counts: 136 source/media/doc/test files plus this README; 158 regular files in the complete source-tree snapshot (2026-10-15 snapshot only; later additions are excluded).
 - GitHub repository: `https://github.com/9sunrise9/Manims` (private).
 - Initial snapshot commit: `538298b898cf7625bdb5404aeda41a528551e4f1`.
 
@@ -20,6 +20,12 @@ This GitHub repository is the intended working home for Manim source, render scr
 The course deck retains reviewed and approved finished MP4 deliverables under `slidev/<lecture>/figures/`, referenced by deck tags with local relative paths such as `./figures/<file>.mp4`. Slidev builds must not depend on private GitHub URLs, authentication, submodules, or external fetches.
 
 For each approved video handoff, render and review it in this repository, copy the final MP4 into the target lecture's `figures/` folder in Nonlinear_course, compare SHA-256 hashes, and build the affected deck. Keep Manim source and working files here. Do not delete the course source copy without a separate later user decision. There is no automatic cross-repository sync; no sync automation or other mechanism is introduced here.
+
+## Current animation sources
+
+- `limit_cycle_attraction/README.md` — seven-state Van der Pol limit-cycle source, 13 scene contract tests and independent verifier. The updated 41-second MP4 uses 16 fixed-geometry streamlines initially and 64 from scene time 30; markers retain their staggered schedule and one-second stationary holds.
+- `lasalle_invariance/README.md` — source, verifier, and low-quality preview for the LaSalle invariance topic.
+The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`, referenced by `Nonlinear_course/slidev/Lecture1/slides.md:1152`. The destination is a silent H.264, 1440×1080, 30 fps, 41-second file (3,068,064 bytes); its SHA-256 is `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`, matching the source render. The deck was not built and browser playback was not verified. LaSalle preview remains an unapproved working render.
 
 ## Snapshot curation
 
