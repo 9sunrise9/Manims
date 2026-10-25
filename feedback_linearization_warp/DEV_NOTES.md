@@ -35,16 +35,15 @@
 | 视口 | \([X_{\min},X_{\max}]\times[Y_{\min},Y_{\max}]=[-3.1,3.1]\times[-2.2,2.2]\) |
 | `GRID_Y_MIN` | \(-11.81\) |
 | `SEEDS` | `(-1.6,0.70)`, `(-0.85,0.78)`, `(1.10,-0.72)` |
-| 视频相位 | establish 0.5 + pretravel 0.15 + opening 4.5 + pre-morph hold 0.5 + morph 16 + z 4 + freeze 0.5 ≈ **26.15 s**（帧量化后略差） |
-| 模型时间 | opening → 2.65；morph/hold 冻；z → 3.15 |
+| 视频相位 | establish 0.5 + pretravel 0.15 + opening 4.5 + pre-morph hold 0.5 + morph 16 + z 9 + freeze 0.5 ≈ **31.15 s**（帧量化后略差） |
+| 模型时间 | opening → 2.65；morph/hold 冻；z → 4.45（变换后推进 1.8 个模型时间单位） |
 
 ## 验收命令
 
 在目录 `feedback_linearization_warp/` 下：
 
 ```bash
-# 单测（期望 14 passed）
-/workspace/.venvs/manim/bin/python -m unittest test_feedback_linearization_warp -v
+python3 -m unittest test_feedback_linearization_warp -v  # 19 tests
 
 # 低清预览（854×480 @15）
 PATH=/workspace/.venvs/manim/bin:$PATH \
@@ -99,3 +98,12 @@ ffprobe -v quiet -print_format json -show_format -show_streams \
   - SHA-256：`8ae46f99fc0cdcffe337590cbcba9944ac3088e2226f7d8c20ff47de0fa8aecf`
 - 中间件：`media/videos/FeedbackLinearizationWarp.mp4`（gitignore）。
 - 未进 Slidev；第二片未做。
+
+## 当前改造（瞬时推前流场与排版）
+
+- 坐标关系改为 `MathTex`，共享 `BOLD_TEX_TEMPLATE`，字号 `FORMULA_FONT_SIZE=32`；去除此前的小字号、浅色 `Text` 样式。
+- 画幅坐标框放大至 `12.7×7.4`，轴线 `2.8`、网格 `1.7`、网格透明度 `.34`，状态点半径 `.105`。用户反馈 z 平面仿真时间太短；变换后真实运动段从 `T_MODEL_MORPH=2.65` 延长至 `T_MODEL_END=4.45`，视频时长 `T_Z=9s`（此前一轮为 `4.25`/`8s`）。仿真速率保持 `0.2` 模型时间单位/视频秒不变，因此本轮是**真实模型推进**（2.65 → 4.45，1.8 个模型时间单位），不是用静帧 hold 顶替运动。所有种子终点保持在可见 \(z_1\) 范围内。
+- 本轮时间线（用户明确批准）：z 水平运动段 **21.65–30.65 s**，模型钟 2.65 → 4.45；末帧静置 **30.65–31.15 s**；标称全片约 **31.15 s**、正式片按30 fps量化为 **31.2 s / 936帧**。模型时间↔视频时间映射为 0.2 模型时间单位/视频秒，z 段全程是真实模型推进，不用静帧 hold 代替运动。预览、正式片、海报与末帧均已重渲并核对，19项单测全部通过；具体规格与哈希见本节下方。
+- 删除箭头格场，改由 `_shared/mapped_flow_field.py` 生成闭环 RHS `closed_rhs` 的 RK4 真流线；每条源流线通过当前 `F_s` 映射。每帧由映射弧长与局部 \(\|DF_s f\|\) 重算 \(\tau=\int d\ell/\|DF_s f\|\)，亮带由原有模型时钟驱动。该契约是瞬时推前场，明确不包含 \((\partial F_s/\partial s)\dot s\)。
+- 保留稀疏背景种子 `cell=(2.15,1.9)`，另加局部真实流线层 `cell=(1.0,.9)`，按 `key_spacing=.22` 加密，并取距轨迹不变量 `.08–.55` 的候选家族。对两层每条实际流线另测显示空间 clearance：流线与每条解析相轨分别经 \(F_s\)+`Axes.c2p` 变换，在包含端点的101个等距 \(s\in[0,1]\) 样本上，计算精确线段对线段最小距离；仅接受至少 `.045` Manim 场景单位（854×480约2.7 px，1920×1080约6.1 px）的线。这是采样网格上的检测值，不是连续 \(s\) 下界证明。实现预先映射并复用全部相轨的101组折线；每条待检流线按线段 AABB 的保守距离下界分块筛除不可能成为最短间隙的线段对，再精算余下线段对，几何结果与阈值不变。局部线仍限制在1.5场景单位内，保持贴近轨迹的密度。
+- 当前预览：H.264/yuv420p、854×480、15 fps、470 帧、31.333333 s，两个预览副本 SHA-256 均为 `e507f8b8c40e17b229b6faf34fd986ed8074dc04943c39d286660666839de50c`。当前正式片：H.264/yuv420p、1920×1080、30 fps、936 帧、31.2 s；输出与两个正式副本 SHA-256 均为 `c15576014f581884441d85306257cbdcfe3a810d592103a27f4dedd1793d6f56`。`poster.png` 取自 29.0 s（SHA-256 `99e7a56e778ca01f204c5d6b789a72deffe83592190ea5eca2ac5123d0df4b50`），`final_frame.png` 为末帧（SHA-256 `aad801bb44ae3c3f19ea7d71e49984493877f1a2a12bf6e75a18ee9304097dac`）。正式 MP4 全片 FFmpeg 解码通过。
