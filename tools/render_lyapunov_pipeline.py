@@ -98,7 +98,9 @@ class RenderPipeline:
             return RenderConfig(
                 quality_profile=QualityProfile.STANDARD,
                 output_dir=Path('./rendered_videos'),
-                scene_file=Path('./Manims/lyapunov_stability.py'),
+                # Source lives in the archived black-background topic folder.
+                scene_file=Path(__file__).resolve().parent.parent
+                / 'achieve' / 'lyapunov' / 'lyapunov_stability.py',
                 scenes_to_render=self.lyapunov_scenes if hasattr(self, 'lyapunov_scenes') else [],
                 enable_logging=True,
                 max_retries=3,

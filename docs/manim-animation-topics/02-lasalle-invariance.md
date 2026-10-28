@@ -79,6 +79,6 @@ f(\theta,\omega)=(\omega,-\sin\theta-0.4\omega).
 
 - `../Nonlinear_course/slidev/Lecture2_3/slides.md:2917–2945` 的原始摆方程、状态式和能量导数系数不一致；本指南采用与状态式及能量导数一致的等效切向粘性系数约定。
 - `:3134–3145` 对正极限集的说明过强；`:3160–3180,3260–3302` 的摆应用需要落实紧致势阱与最大不变集检验。
-- Manim 源码：`../../lasalle_invariance/lasalle_invariance.py`；核验脚本：`../../lasalle_invariance/verify_lasalle_invariance.py`；预览：`../../lasalle_invariance/media/videos/lasalle_invariance/480p15/lasalle_invariance_preview.mp4`。
+- Manim 源码：`../../achieve/lasalle_invariance/lasalle_invariance.py`；核验脚本：`../../achieve/lasalle_invariance/verify_lasalle_invariance.py`；预览：`../../achieve/lasalle_invariance/media/videos/lasalle_invariance/480p15/lasalle_invariance_preview.mp4`（该黑底主题已在 2026-10-25 整体归档到 `Manims/achieve/`）。
 - 实测：低质量预览 854×480、15 fps、45.53 秒、无音轨。核验通过：\(f(0)=(0,-1)\)、\(V(0)=1\)、\(V(25)=4.6289\times10^{-5}\)、状态范数在 \(t=25\) 仍为 0.0096217，未作有限时间吸附展示。
 - 状态：单一模型时间驱动轨迹、状态点及全部数值读数；已生成低质量预览，尚非高质量成片、未获课程交付批准、未嵌入 Slidev。

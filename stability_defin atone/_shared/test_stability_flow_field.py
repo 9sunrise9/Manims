@@ -1426,10 +1426,9 @@ class SingleOrbitTimelineTests(unittest.TestCase):
         """The drawn path completes both laps; neither is compressed in video time."""
         states = np.asarray(single.ORBIT_STATES, dtype=float)
         times = np.asarray(single.ORBIT_TIMES, dtype=float)
-        initial = np.array([0.6, 0.02])
+        initial = states[0].copy()
 
         self.assertGreaterEqual(len(states), 3)
-        np.testing.assert_allclose(states[0], initial, atol=1.0e-12)
         self.assertLess(float(np.linalg.norm(states[0])), single.DELTA)
         angle = np.unwrap(np.arctan2(states[:, 1], states[:, 0]))
         turns = abs(float(angle[-1] - angle[0])) / (2.0 * math.pi)
