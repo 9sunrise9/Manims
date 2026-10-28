@@ -46,17 +46,21 @@ class LyapunovDefinition(Scene):
 
         self.play(Create(eps_line_top), Create(eps_line_bot), Write(eps_label))
 
-        # Trajectory: x(t) = delta * exp(-0.3*t)*cos(t)
+        # Schematic sample: x(t) = 0.6 * exp(-0.3*t) * cos(t)
+        # (strictly inside delta=0.8 at t=0; not a stability proof, schematic only)
         t_vals = np.linspace(0, 8, 300)
-        x_vals = delta * np.exp(-0.3*t_vals) * np.cos(t_vals)
+        x_vals = 0.6 * np.exp(-0.3*t_vals) * np.cos(t_vals)
         pts = [axes.c2p(t, x) for t, x in zip(t_vals, x_vals)]
         traj_path = VMobject(color=YELLOW, stroke_width=3)
         traj_path.set_points_smoothly(pts)
+        sample_lbl = Text("示意轨迹（schematic，非证明）", font_size=20, color=YELLOW)
+        sample_lbl.next_to(axes.c2p(0, 0.6), UR, buff=0.35)
         self.play(Write(delta_label))
-        self.play(Create(traj_path), run_time=2)
+        self.play(Create(traj_path), Write(sample_lbl), run_time=2)
 
-        defn = MathTex(r"\forall\varepsilon>0,\ \exists\delta>0\ \text{s.t.}\ |x_0|<\delta \Rightarrow |x(t)|<\varepsilon",
-                       font_size=28).next_to(axes, DOWN, buff=0.3)
+        defn = MathTex(r"\forall\varepsilon>0\ \exists\delta>0:\ |x_0|<\delta"
+                       r"\Rightarrow |x(t)|<\varepsilon\ \forall t\ge0",
+                       font_size=22).next_to(axes, DOWN, buff=0.3)
         self.play(Write(defn))
         self.wait(2)
 
@@ -108,7 +112,7 @@ class AsymptoticStability(Scene):
 
         # Three systems
         systems = [
-            (t_vals, 2*np.exp(-1.5*t_vals), "渐近稳定 ẋ=−x", BLUE),
+            (t_vals, 2*np.exp(-1.5*t_vals), "渐近稳定 ẋ=−1.5x", BLUE),
             (t_vals, np.ones_like(t_vals)*1.5, "李雅普诺夫稳定 ẋ=0", GREEN),
             (t_vals, np.minimum(2*np.exp(t_vals), 10), "不稳定 ẋ=x", RED),
         ]
@@ -127,9 +131,18 @@ class AsymptoticStability(Scene):
             p.set_points_smoothly(pts)
             paths.append((p, lbl, col))
 
+        # Labels fully inside the frame (curve endpoints sit at the right edge)
+        texts = []
         for p, lbl, col in paths:
             text = Text(lbl, font_size=22, color=col)
-            text.next_to(p.get_end(), RIGHT, buff=0.1)
+            if col == RED:
+                text.move_to(ax.c2p(1.8, 4.5))
+            elif col == GREEN:
+                text.move_to(ax.c2p(1.4, 2.0))
+            else:
+                text.move_to(ax.c2p(1.9, -0.28))
+            texts.append(text)
+        for (p, _lbl, _col), text in zip(paths, texts):
             self.play(Create(p), Write(text), run_time=1)
 
         self.wait(2)

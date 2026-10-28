@@ -6,6 +6,7 @@
 - H.264, 1440×1080, 30/1 fps, 1200 frames, 40.000 s, 2,180,444 bytes
 - SHA-256: `3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124`
 - Development session: `01a17635-0b69-7557-8553-46f80f53479f` (archive `~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f`, verified to exist).
+- Manims commit: `719401f` (`719401fb213e7d54b276dfa6aa7e47e735b8a437`), pushed to `origin/main` once; `HEAD` and `origin/main` both resolve to that commit.
 
 ### Verification evidence
 
@@ -38,9 +39,11 @@
 
 ### Course copy
 
-- Slide 59 of the course deck now uses the `x_1`/`x_2` notation: the system is `\dot x_1=x_2, \dot x_2=-x_1-3x_1^3`, the conserved quantity is written `V(x)`, and the bound is `‖x(t)‖ ≤ α(‖x_0‖)`; the derivation is mathematically identical to the former `q`/`p`/`z`/`H` wording.
-- The slide's embedded media is **still the earlier 28 s artifact** (`SHA-256 d48295a0…962f1`). A live browser check of the route serving p59 confirmed it is the real page 59 of 144 and that the old 28 s copy is what currently plays.
-- **Course handoff is planned, not done.** The source/docs changes must be committed once in this repository first; only after that is the media copied into the deck's `animations/` folder and the embed verified. **No copy, no push and no post-push browser playback is claimed here.** The course-local report can be appended later; it is not a second push.
+- Slide 59 of the course deck uses the `x_1`/`x_2` notation: the system is `\dot x_1=x_2, \dot x_2=-x_1-3x_1^3`, the conserved quantity is written `V(x)`, and the bound is `‖x(t)‖ ≤ α(‖x_0‖)`; the derivation is mathematically identical to the former `q`/`p`/`z`/`H` wording. Section title, `cols-2`, `anim-video`, the `SlidevVideo` playback props and the local `./animations/…` reference are unchanged; page count stays 144.
+- Media copy: `Nonlinear_course/slidev/Lecture2_3/animations/global_stability_duffing_gamma0.mp4` was copied after the push and verified locally — SHA-256 `3d3e02f0…a3124`, identical to the Manims source, same 1440×1080 / 30 fps / 1200 frames / 40.000 s. This replaces the earlier 28 s copy (`d48295a0…962f1`).
+- Deck build: `node node_modules/@slidev/cli/bin/slidev.mjs build Lecture2_3/slides.md --out /tmp/duffing-slidev-release-20261027` → exit 0. The hashed media inside that build also carries SHA-256 `3d3e02f0…a3124`.
+- Browser check: `http://127.0.0.1:3074/59` is the real page 59 of 144. The target video is the only visible video, reported 1440×1080 with duration 40, `paused=false`, `currentTime` advancing 25.001699 → 25.527072, no media error, KaTeX errors 0, and the screenshot layout was checked. A headed user-visible tab was opened.
+- Scope of the post-push work: these course-side changes (the p59 notation edit and the new `animations/` copy) are **not committed** in the course repository, and this record is a **local follow-up, not a second push**. The canonical `slidev/exports/v3-html` and `v3-pdf` static exports were **not rebuilt**; only the affected deck source and the `/tmp` preview build changed.
 
 ---
 

@@ -1,0 +1,1350 @@
+{
+  "method": "ffmpeg single-frame extraction at 35/55/75/90% of each clip duration (avoids player-black unloaded frames and title fades); luma analysed on full frame, 6%-of-min-dimension border margins and the four corner blocks",
+  "classification_rule": "black if min corner dark-fraction >= 0.95 AND max corner mean luma <= 0.10 across all samples",
+  "videos": [
+    {
+      "path_before_move": "Laypnuov_surface/lyapunov_2d.mp4",
+      "path_after_move": "Laypnuov_surface/lyapunov_2d.mp4",
+      "topic": "Laypnuov_surface",
+      "duration_s": 30.0,
+      "size_bytes": 5875111,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.5,
+        16.5,
+        22.5,
+        27.0
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.90815,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.90217,
+      "background": "white"
+    },
+    {
+      "path_before_move": "Lie_bracket_four_step_motion/lie_bracket_four_step_motion.mp4",
+      "path_after_move": "Lie_bracket_four_step_motion/lie_bracket_four_step_motion.mp4",
+      "topic": "Lie_bracket_four_step_motion",
+      "duration_s": 53.0,
+      "size_bytes": 920064,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        18.55,
+        29.15,
+        39.75,
+        47.7
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.9972,
+      "background": "white"
+    },
+    {
+      "path_before_move": "autonomous_coordinate_linearization_3d/media/videos/AutonomousCoordinateLinearization3D.mp4",
+      "path_after_move": "autonomous_coordinate_linearization_3d/media/videos/AutonomousCoordinateLinearization3D.mp4",
+      "topic": "autonomous_coordinate_linearization_3d",
+      "duration_s": 24.8,
+      "size_bytes": 5287131,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        8.68,
+        13.64,
+        18.6,
+        22.32
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.98862,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.97793,
+      "background": "white"
+    },
+    {
+      "path_before_move": "backstepping/BacksteppingDesign/BacksteppingDesign.mp4",
+      "path_after_move": "achieve/backstepping/BacksteppingDesign/BacksteppingDesign.mp4",
+      "topic": "backstepping",
+      "duration_s": 12.067,
+      "size_bytes": 145250,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.223,
+        6.637,
+        9.05,
+        10.86
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9723,
+      "full_mean_max": 0.01185,
+      "background": "black"
+    },
+    {
+      "path_before_move": "backstepping/BacksteppingWithDisturbance/BacksteppingWithDisturbance.mp4",
+      "path_after_move": "achieve/backstepping/BacksteppingWithDisturbance/BacksteppingWithDisturbance.mp4",
+      "topic": "backstepping",
+      "duration_s": 12.533,
+      "size_bytes": 133767,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.387,
+        6.893,
+        9.4,
+        11.28
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9623,
+      "full_mean_max": 0.01724,
+      "background": "black"
+    },
+    {
+      "path_before_move": "chaos_lorenz/LorenzChaos.mp4",
+      "path_after_move": "chaos_lorenz/LorenzChaos.mp4",
+      "topic": "chaos_lorenz",
+      "duration_s": 27.0,
+      "size_bytes": 613316,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        9.45,
+        14.85,
+        20.25,
+        24.3
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.96078,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.93886,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization/FeedbackLinStep/FeedbackLinStep.mp4",
+      "path_after_move": "achieve/feedback_linearization/FeedbackLinStep/FeedbackLinStep.mp4",
+      "topic": "feedback_linearization",
+      "duration_s": 15.0,
+      "size_bytes": 238071,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        5.25,
+        8.25,
+        11.25,
+        13.5
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9625,
+      "full_mean_max": 0.01645,
+      "background": "black"
+    },
+    {
+      "path_before_move": "feedback_linearization/IOLinearization/IOLinearization.mp4",
+      "path_after_move": "achieve/feedback_linearization/IOLinearization/IOLinearization.mp4",
+      "topic": "feedback_linearization",
+      "duration_s": 10.4,
+      "size_bytes": 111911,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.64,
+        5.72,
+        7.8,
+        9.36
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9797,
+      "full_mean_max": 0.01032,
+      "background": "black"
+    },
+    {
+      "path_before_move": "feedback_linearization/OutputTracking/OutputTracking.mp4",
+      "path_after_move": "achieve/feedback_linearization/OutputTracking/OutputTracking.mp4",
+      "topic": "feedback_linearization",
+      "duration_s": 7.0,
+      "size_bytes": 79476,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.45,
+        3.85,
+        5.25,
+        6.3
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9751,
+      "full_mean_max": 0.01364,
+      "background": "black"
+    },
+    {
+      "path_before_move": "feedback_linearization/ZeroDynamics/ZeroDynamics.mp4",
+      "path_after_move": "achieve/feedback_linearization/ZeroDynamics/ZeroDynamics.mp4",
+      "topic": "feedback_linearization",
+      "duration_s": 10.533,
+      "size_bytes": 136352,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.687,
+        5.793,
+        7.9,
+        9.48
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9712,
+      "full_mean_max": 0.01349,
+      "background": "black"
+    },
+    {
+      "path_before_move": "feedback_linearization_3d/FeedbackLinearization3DClosedLoop/1080p30/FeedbackLinearization3DClosedLoop.mp4",
+      "path_after_move": "feedback_linearization_3d/FeedbackLinearization3DClosedLoop/1080p30/FeedbackLinearization3DClosedLoop.mp4",
+      "topic": "feedback_linearization_3d",
+      "duration_s": 32.0,
+      "size_bytes": 2554307,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.2,
+        17.6,
+        24.0,
+        28.8
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.98743,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98297,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_3d/media/videos/FeedbackLinearization3DClosedLoop.mp4",
+      "path_after_move": "feedback_linearization_3d/media/videos/FeedbackLinearization3DClosedLoop.mp4",
+      "topic": "feedback_linearization_3d",
+      "duration_s": 32.0,
+      "size_bytes": 2554307,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.2,
+        17.6,
+        24.0,
+        28.8
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.98743,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98297,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_closed_loop/FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4",
+      "path_after_move": "feedback_linearization_closed_loop/FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4",
+      "topic": "feedback_linearization_closed_loop",
+      "duration_s": 32.067,
+      "size_bytes": 18933002,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.223,
+        17.637,
+        24.05,
+        28.86
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.96693,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_closed_loop/feedback_linearization_closed_loop.mp4",
+      "path_after_move": "feedback_linearization_closed_loop/feedback_linearization_closed_loop.mp4",
+      "topic": "feedback_linearization_closed_loop",
+      "duration_s": 32.067,
+      "size_bytes": 18933002,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.223,
+        17.637,
+        24.05,
+        28.86
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.96693,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_closed_loop/media/videos/FeedbackLinearizationClosedLoop.mp4",
+      "path_after_move": "feedback_linearization_closed_loop/media/videos/FeedbackLinearizationClosedLoop.mp4",
+      "topic": "feedback_linearization_closed_loop",
+      "duration_s": 32.067,
+      "size_bytes": 14869170,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.223,
+        17.637,
+        24.05,
+        28.86
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.96692,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_warp/FeedbackLinearizationWarp/feedback_linearization_warp.mp4",
+      "path_after_move": "feedback_linearization_warp/FeedbackLinearizationWarp/feedback_linearization_warp.mp4",
+      "topic": "feedback_linearization_warp",
+      "duration_s": 31.2,
+      "size_bytes": 5476854,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.92,
+        17.16,
+        23.4,
+        28.08
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.99691,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.9807,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_warp/feedback_linearization_warp.mp4",
+      "path_after_move": "feedback_linearization_warp/feedback_linearization_warp.mp4",
+      "topic": "feedback_linearization_warp",
+      "duration_s": 31.2,
+      "size_bytes": 5476854,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.92,
+        17.16,
+        23.4,
+        28.08
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.99691,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.9807,
+      "background": "white"
+    },
+    {
+      "path_before_move": "feedback_linearization_warp/media/videos/FeedbackLinearizationWarp.mp4",
+      "path_after_move": "feedback_linearization_warp/media/videos/FeedbackLinearizationWarp.mp4",
+      "topic": "feedback_linearization_warp",
+      "duration_s": 31.2,
+      "size_bytes": 5476854,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.92,
+        17.16,
+        23.4,
+        28.08
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.99691,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.9807,
+      "background": "white"
+    },
+    {
+      "path_before_move": "involutivity/involutivity.mp4",
+      "path_after_move": "involutivity/involutivity.mp4",
+      "topic": "involutivity",
+      "duration_s": 34.0,
+      "size_bytes": 470724,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        11.9,
+        18.7,
+        25.5,
+        30.6
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.99803,
+      "background": "white"
+    },
+    {
+      "path_before_move": "io_stability/GainMarginDemo/GainMarginDemo.mp4",
+      "path_after_move": "achieve/io_stability/GainMarginDemo/GainMarginDemo.mp4",
+      "topic": "io_stability",
+      "duration_s": 8.6,
+      "size_bytes": 99710,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.01,
+        4.73,
+        6.45,
+        7.74
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9643,
+      "full_mean_max": 0.01687,
+      "background": "black"
+    },
+    {
+      "path_before_move": "io_stability/ISSDefinition/ISSDefinition.mp4",
+      "path_after_move": "achieve/io_stability/ISSDefinition/ISSDefinition.mp4",
+      "topic": "io_stability",
+      "duration_s": 12.0,
+      "size_bytes": 162651,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.2,
+        6.6,
+        9.0,
+        10.8
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9621,
+      "full_mean_max": 0.01723,
+      "background": "black"
+    },
+    {
+      "path_before_move": "io_stability/LyapunovISS/LyapunovISS.mp4",
+      "path_after_move": "achieve/io_stability/LyapunovISS/LyapunovISS.mp4",
+      "topic": "io_stability",
+      "duration_s": 11.0,
+      "size_bytes": 140406,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.85,
+        6.05,
+        8.25,
+        9.9
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.8558,
+      "full_mean_max": 0.02938,
+      "background": "black"
+    },
+    {
+      "path_before_move": "io_stability/PassivityDemo/PassivityDemo.mp4",
+      "path_after_move": "achieve/io_stability/PassivityDemo/PassivityDemo.mp4",
+      "topic": "io_stability",
+      "duration_s": 8.0,
+      "size_bytes": 101923,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.8,
+        4.4,
+        6.0,
+        7.2
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9665,
+      "full_mean_max": 0.01646,
+      "background": "black"
+    },
+    {
+      "path_before_move": "io_stability/SmallGainTheorem/SmallGainTheorem.mp4",
+      "path_after_move": "achieve/io_stability/SmallGainTheorem/SmallGainTheorem.mp4",
+      "topic": "io_stability",
+      "duration_s": 15.8,
+      "size_bytes": 236300,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        5.53,
+        8.69,
+        11.85,
+        14.22
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9779,
+      "full_mean_max": 0.00969,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lasalle_invariance/lasalle_invariance.mp4",
+      "path_after_move": "achieve/lasalle_invariance/lasalle_invariance.mp4",
+      "topic": "lasalle_invariance",
+      "duration_s": 23.05,
+      "size_bytes": 694803,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        8.067,
+        12.678,
+        17.288,
+        20.745
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9773,
+      "full_mean_max": 0.00696,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lasalle_invariance/media/videos/lasalle_invariance/1080p60/lasalle_invariance_final.mp4",
+      "path_after_move": "achieve/lasalle_invariance/media/videos/lasalle_invariance/1080p60/lasalle_invariance_final.mp4",
+      "topic": "lasalle_invariance",
+      "duration_s": 23.05,
+      "size_bytes": 694803,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        8.067,
+        12.678,
+        17.288,
+        20.745
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9773,
+      "full_mean_max": 0.00696,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lasalle_invariance/media/videos/lasalle_invariance/480p15/lasalle_invariance_preview.mp4",
+      "path_after_move": "achieve/lasalle_invariance/media/videos/lasalle_invariance/480p15/lasalle_invariance_preview.mp4",
+      "topic": "lasalle_invariance",
+      "duration_s": 23.0,
+      "size_bytes": 166720,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        8.05,
+        12.65,
+        17.25,
+        20.7
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9697,
+      "full_mean_max": 0.00684,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lie_geometry/CoordinateTransform/CoordinateTransform.mp4",
+      "path_after_move": "achieve/lie_geometry/CoordinateTransform/CoordinateTransform.mp4",
+      "topic": "lie_geometry",
+      "duration_s": 10.467,
+      "size_bytes": 115159,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.663,
+        5.757,
+        7.85,
+        9.42
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.961,
+      "full_mean_max": 0.01879,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lie_geometry/DistributionInvolutivity/DistributionInvolutivity.mp4",
+      "path_after_move": "achieve/lie_geometry/DistributionInvolutivity/DistributionInvolutivity.mp4",
+      "topic": "lie_geometry",
+      "duration_s": 11.0,
+      "size_bytes": 143941,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.85,
+        6.05,
+        8.25,
+        9.9
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9661,
+      "full_mean_max": 0.01478,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lie_geometry/LieDerivativeGeom/LieDerivativeGeom.mp4",
+      "path_after_move": "achieve/lie_geometry/LieDerivativeGeom/LieDerivativeGeom.mp4",
+      "topic": "lie_geometry",
+      "duration_s": 13.333,
+      "size_bytes": 194013,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.667,
+        7.333,
+        10.0,
+        12.0
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9693,
+      "full_mean_max": 0.01258,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lie_geometry/RelativeDegree/RelativeDegree.mp4",
+      "path_after_move": "achieve/lie_geometry/RelativeDegree/RelativeDegree.mp4",
+      "topic": "lie_geometry",
+      "duration_s": 13.8,
+      "size_bytes": 135164,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.83,
+        7.59,
+        10.35,
+        12.42
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9705,
+      "full_mean_max": 0.01173,
+      "background": "black"
+    },
+    {
+      "path_before_move": "limit_cycle_attraction/limit_cycle_attraction.mp4",
+      "path_after_move": "limit_cycle_attraction/limit_cycle_attraction.mp4",
+      "topic": "limit_cycle_attraction",
+      "duration_s": 41.0,
+      "size_bytes": 3068064,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        14.35,
+        22.55,
+        30.75,
+        36.9
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98794,
+      "background": "white"
+    },
+    {
+      "path_before_move": "limit_cycle_attraction/media/videos/limit_cycle_attraction/1080p30/LimitCycleAttraction.mp4",
+      "path_after_move": "limit_cycle_attraction/media/videos/limit_cycle_attraction/1080p30/LimitCycleAttraction.mp4",
+      "topic": "limit_cycle_attraction",
+      "duration_s": 41.0,
+      "size_bytes": 2166116,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        14.35,
+        22.55,
+        30.75,
+        36.9
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98758,
+      "background": "white"
+    },
+    {
+      "path_before_move": "lyapunov/AsymptoticStability/AsymptoticStability.mp4",
+      "path_after_move": "achieve/lyapunov/AsymptoticStability/AsymptoticStability.mp4",
+      "topic": "lyapunov",
+      "duration_s": 7.0,
+      "size_bytes": 80317,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.45,
+        3.85,
+        5.25,
+        6.3
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9703,
+      "full_mean_max": 0.01288,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/InvariantSetTheorem/InvariantSetTheorem.mp4",
+      "path_after_move": "achieve/lyapunov/InvariantSetTheorem/InvariantSetTheorem.mp4",
+      "topic": "lyapunov",
+      "duration_s": 11.6,
+      "size_bytes": 157204,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.06,
+        6.38,
+        8.7,
+        10.44
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9676,
+      "full_mean_max": 0.01503,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/LyapunovDefinition/LyapunovDefinition.mp4",
+      "path_after_move": "achieve/lyapunov/LyapunovDefinition/LyapunovDefinition.mp4",
+      "topic": "lyapunov",
+      "duration_s": 10.0,
+      "size_bytes": 96405,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.5,
+        5.5,
+        7.5,
+        9.0
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9716,
+      "full_mean_max": 0.01476,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/LyapunovGuidance2DVideo.mp4",
+      "path_after_move": "achieve/lyapunov/LyapunovGuidance2DVideo.mp4",
+      "topic": "lyapunov",
+      "duration_s": 48.6,
+      "size_bytes": 3162998,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        17.01,
+        26.73,
+        36.45,
+        43.74
+      ],
+      "corner_dark_fraction_min": 0.9917,
+      "corner_mean_max": 0.00366,
+      "full_dark_fraction_min": 0.8091,
+      "full_mean_max": 0.03421,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/LyapunovLevelSets/LyapunovLevelSets.mp4",
+      "path_after_move": "achieve/lyapunov/LyapunovLevelSets/LyapunovLevelSets.mp4",
+      "topic": "lyapunov",
+      "duration_s": 12.667,
+      "size_bytes": 181990,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.433,
+        6.967,
+        9.5,
+        11.4
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9667,
+      "full_mean_max": 0.01523,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/media/videos/lyapunov_stability/480p15/AsymptoticStability.mp4",
+      "path_after_move": "achieve/lyapunov/media/videos/lyapunov_stability/480p15/AsymptoticStability.mp4",
+      "topic": "lyapunov",
+      "duration_s": 7.0,
+      "size_bytes": 80317,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.45,
+        3.85,
+        5.25,
+        6.3
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9703,
+      "full_mean_max": 0.01288,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov/media/videos/lyapunov_stability/480p15/LyapunovDefinition.mp4",
+      "path_after_move": "achieve/lyapunov/media/videos/lyapunov_stability/480p15/LyapunovDefinition.mp4",
+      "topic": "lyapunov",
+      "duration_s": 10.0,
+      "size_bytes": 96405,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.5,
+        5.5,
+        7.5,
+        9.0
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9716,
+      "full_mean_max": 0.01476,
+      "background": "black"
+    },
+    {
+      "path_before_move": "lyapunov_level_surface_3d/lyapunov_level_surface_3d.mp4",
+      "path_after_move": "lyapunov_level_surface_3d/lyapunov_level_surface_3d.mp4",
+      "topic": "lyapunov_level_surface_3d",
+      "duration_s": 30.0,
+      "size_bytes": 2771722,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.5,
+        16.5,
+        22.5,
+        27.0
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.99071,
+      "background": "white"
+    },
+    {
+      "path_before_move": "lyapunov_level_surface_3d/media/videos/LyapunovLevelSurface3D.mp4",
+      "path_after_move": "lyapunov_level_surface_3d/media/videos/LyapunovLevelSurface3D.mp4",
+      "topic": "lyapunov_level_surface_3d",
+      "duration_s": 30.0,
+      "size_bytes": 2771722,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        10.5,
+        16.5,
+        22.5,
+        27.0
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.99071,
+      "background": "white"
+    },
+    {
+      "path_before_move": "media/videos/limit_cycle_attraction/1080p30/LimitCycleAttraction.mp4",
+      "path_after_move": "media/videos/limit_cycle_attraction/1080p30/LimitCycleAttraction.mp4",
+      "topic": "media",
+      "duration_s": 41.0,
+      "size_bytes": 2859177,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        14.35,
+        22.55,
+        30.75,
+        36.9
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98794,
+      "background": "white"
+    },
+    {
+      "path_before_move": "media/videos/lorenz_chaos/720p30/LorenzChaos.mp4",
+      "path_after_move": "media/videos/lorenz_chaos/720p30/LorenzChaos.mp4",
+      "topic": "media",
+      "duration_s": 27.0,
+      "size_bytes": 613316,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        9.45,
+        14.85,
+        20.25,
+        24.3
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.96078,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.93886,
+      "background": "white"
+    },
+    {
+      "path_before_move": "phase_plane/ChatteringDemo/ChatteringDemo.mp4",
+      "path_after_move": "achieve/phase_plane/ChatteringDemo/ChatteringDemo.mp4",
+      "topic": "phase_plane",
+      "duration_s": 7.0,
+      "size_bytes": 94016,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.45,
+        3.85,
+        5.25,
+        6.3
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9213,
+      "full_mean_max": 0.02974,
+      "background": "black"
+    },
+    {
+      "path_before_move": "phase_plane/SingularPoints/SingularPoints.mp4",
+      "path_after_move": "achieve/phase_plane/SingularPoints/SingularPoints.mp4",
+      "topic": "phase_plane",
+      "duration_s": 11.267,
+      "size_bytes": 536248,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.943,
+        6.197,
+        8.45,
+        10.14
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.94,
+      "full_mean_max": 0.02267,
+      "background": "black"
+    },
+    {
+      "path_before_move": "phase_plane/SlidingModePlane/SlidingModePlane.mp4",
+      "path_after_move": "achieve/phase_plane/SlidingModePlane/SlidingModePlane.mp4",
+      "topic": "phase_plane",
+      "duration_s": 11.6,
+      "size_bytes": 175635,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.06,
+        6.38,
+        8.7,
+        10.44
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9609,
+      "full_mean_max": 0.01785,
+      "background": "black"
+    },
+    {
+      "path_before_move": "phase_plane/SpringMassPhase/SpringMassPhase.mp4",
+      "path_after_move": "achieve/phase_plane/SpringMassPhase/SpringMassPhase.mp4",
+      "topic": "phase_plane",
+      "duration_s": 11.667,
+      "size_bytes": 190524,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        4.083,
+        6.417,
+        8.75,
+        10.5
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9685,
+      "full_mean_max": 0.01425,
+      "background": "black"
+    },
+    {
+      "path_before_move": "smc_reaching/ReachingLaws/ReachingLaws.mp4",
+      "path_after_move": "achieve/smc_reaching/ReachingLaws/ReachingLaws.mp4",
+      "topic": "smc_reaching",
+      "duration_s": 8.6,
+      "size_bytes": 97033,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.01,
+        4.73,
+        6.45,
+        7.74
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9744,
+      "full_mean_max": 0.01218,
+      "background": "black"
+    },
+    {
+      "path_before_move": "smc_reaching/SMCWithDisturbance/SMCWithDisturbance.mp4",
+      "path_after_move": "achieve/smc_reaching/SMCWithDisturbance/SMCWithDisturbance.mp4",
+      "topic": "smc_reaching",
+      "duration_s": 8.0,
+      "size_bytes": 104414,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        2.8,
+        4.4,
+        6.0,
+        7.2
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.964,
+      "full_mean_max": 0.01681,
+      "background": "black"
+    },
+    {
+      "path_before_move": "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.mp4",
+      "path_after_move": "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.mp4",
+      "topic": "stability_defin atone",
+      "duration_s": 47.0,
+      "size_bytes": 6136046,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        16.45,
+        25.85,
+        35.25,
+        42.3
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.99313,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.96385,
+      "background": "white"
+    },
+    {
+      "path_before_move": "stability_defin atone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
+      "path_after_move": "stability_defin atone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
+      "topic": "stability_defin atone",
+      "duration_s": 62.0,
+      "size_bytes": 1052409,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        21.7,
+        34.1,
+        46.5,
+        55.8
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98072,
+      "background": "white"
+    },
+    {
+      "path_before_move": "stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
+      "path_after_move": "stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
+      "topic": "stability_defin atone",
+      "duration_s": 28.0,
+      "size_bytes": 378793,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        9.8,
+        15.4,
+        21.0,
+        25.2
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.98992,
+      "background": "white"
+    },
+    {
+      "path_before_move": "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.mp4",
+      "path_after_move": "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.mp4",
+      "topic": "stability_defin atone",
+      "duration_s": 27.0,
+      "size_bytes": 5556364,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        9.45,
+        14.85,
+        20.25,
+        24.3
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 0.99341,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.93853,
+      "background": "white"
+    },
+    {
+      "path_before_move": "statistics/MeanVarianceDemo/MeanVarianceDemo.mp4",
+      "path_after_move": "achieve/statistics/MeanVarianceDemo/MeanVarianceDemo.mp4",
+      "topic": "statistics",
+      "duration_s": 10.667,
+      "size_bytes": 284129,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        3.733,
+        5.867,
+        8.0,
+        9.6
+      ],
+      "corner_dark_fraction_min": 1.0,
+      "corner_mean_max": 0.0,
+      "full_dark_fraction_min": 0.9514,
+      "full_mean_max": 0.0222,
+      "background": "black"
+    },
+    {
+      "path_before_move": "tangent_bundle/tangent_bundle.mp4",
+      "path_after_move": "tangent_bundle/tangent_bundle.mp4",
+      "topic": "tangent_bundle",
+      "duration_s": 27.0,
+      "size_bytes": 843821,
+      "sample_fractions": [
+        0.35,
+        0.55,
+        0.75,
+        0.9
+      ],
+      "sample_times_s": [
+        9.45,
+        14.85,
+        20.25,
+        24.3
+      ],
+      "corner_dark_fraction_min": 0.0,
+      "corner_mean_max": 1.0,
+      "full_dark_fraction_min": 0.0,
+      "full_mean_max": 0.95143,
+      "background": "white"
+    }
+  ]
+}

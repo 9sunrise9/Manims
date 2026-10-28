@@ -6,7 +6,7 @@ The system, the initial value and the two neighbourhoods (design document §1-3)
 
     x1' = x2
     x2' = -x1 - 3 x1^3                      the only vector field in this file
-    ||x(0)|| = 0.6003 < delta = 0.65 < eps = 0.85
+    ||x(0)|| = 0.6403 < delta = 0.65 < eps = 0.85
 
 The orbit is integrated once with RK4 (step 0.01, dense until x1 comes back
 through x1(0) with positive velocity), then that measured closed path is
@@ -22,9 +22,12 @@ crest's spatial width is period*|f|/2 frame units, and the band gate holds that
 width inside FIELD_MIN_BAND_WIDTH..FIELD_MAX_BAND_WIDTH by way of the frame
 speeds band_fwhm inverts.  The budget gates the crest and nothing else: outside
 its window the streamline is still drawn, carrying its base stroke and no band,
-so the layer covers the whole plotting paper -- the seed cell is 0.46 frame
-units, mirrored into all four quadrants -- and leaves no bare patch outside the
-equilibrium disc.  The conserved energy
+so the layer covers the paper (outside explicit keep-outs for equilibrium disc,
+drawn orbit and labels) on the finite sampling grid -- the seed cell is 0.68
+frame units, mirrored into all four quadrants; the equilibrium marker is
+excluded via origin-disc clearance (coverage measured on the paper_sample grid;
+no claim of continuous-plane guarantee outside sampled points and keep-outs).
+The conserved energy
 H = x2^2/2 + x1^2/2 + 3 x1^4/4 makes these streamlines closed ovals; the
 negative angular cross product only establishes clockwise circulation.  Each
 closed line carries a whole number of crests and wraps seamlessly at the join.
@@ -140,7 +143,7 @@ DELTA = 0.65
 # H = 0.5||x||^2 + 0.75x_1^4 is conserved, so every initial ||x(0)||<delta
 # obeys ||x(t)|| <= sqrt(delta^2 + 1.5delta^4) for all t.
 DELTA_ENERGY_RADIUS = float(np.sqrt(DELTA**2 + 1.5 * DELTA**4))
-INITIAL_STATE = np.array([0.6, 0.02])
+INITIAL_STATE = np.array([0.64, 0.02])
 
 ORBIT_PERIOD_TIMES, ORBIT_PERIOD_STATES = integrate_one_orbit(INITIAL_STATE)
 ORBIT_PERIOD = float(ORBIT_PERIOD_TIMES[-1])
@@ -200,7 +203,14 @@ ORBIT_SECONDS_PER_LAP = 7.0
 FIELD_RATE = ORBIT_PERIOD / ORBIT_SECONDS_PER_LAP
 #: Seed spacing is uniform and includes the plot axes; an extra half-cell row
 #: reaches the paper edges.  The grid is mirrored into all four quadrants.
-FIELD_CELL = (0.46, 0.46)
+#: 0.68 frame units is the coarsening of the 0.46 cell that halves the drawn
+#: field.  Measured with this scene's real label keep-outs and the current
+#: x(0) = (0.64, 0.02) orbit: 524 seeds at the 0.46 cell and 262 at this cell,
+#: i.e. the same factor two, and 100 % of the 23659 free paper_sample points
+#: within the unchanged 0.69 frame-unit reach, with no hole beyond the
+#: equilibrium disc (largest gap 0.332 frame units).  The 262 count holds for
+#: every cell in 0.67922 .. 0.68012; 260 is not reachable at any cell here.
+FIELD_CELL = (0.68, 0.68)
 FIELD_MIRROR = True
 FIELD_JITTER = 0.24
 #: One crest is a cosine of phase (tau - t - phase_0)/period with dtau/ds =
@@ -303,11 +313,12 @@ def field_max_frame_speed() -> float:
 
 
 def field_blank_radius() -> float:
-    """The equilibrium neighbourhood the layer deliberately leaves without ink.
+    """Clearance radius around the equilibrium marker that the layer deliberately avoids.
 
-    Streamlines converge onto a point there instead of crossing the paper, so
-    this disc is the one place the field is allowed to be empty and the one
-    place coverage is not required.
+    This origin disc is a drawing keep-out for the equilibrium marker (see
+    FIELD_ORIGIN_CLEARANCE); the layer is cut there so the marker remains
+    readable. Coverage is assessed on the finite paper_sample grid, which excludes
+    this disc and the orbit corridor; label boxes only mask field drawing.
     """
     return FIELD_ORIGIN_CLEARANCE
 
@@ -454,8 +465,12 @@ class LyapunovStabilityAnimation(Scene):
         center = axes.c2p(0, 0)
         origin = Dot(center, radius=R_ORIGIN, color=C_AXIS).set_z_index(Z_AXES)
 
+        # Inward of the former (0.52, 0.52) spot, which the current orbit runs
+        # through.  Measured ink clearances at (0.49, 0.49): 6.1 px to the
+        # orbit centreline, 3.9 px to the delta ring stroke, 41.2 px to the
+        # eps ring at 1440 px width.
         eps_label = MathTex(r"\epsilon", color=C_EPS).scale(LABEL_SCALE).move_to(
-            axes.c2p(0.52, 0.52)).set_z_index(Z_PANEL)
+            axes.c2p(0.49, 0.49)).set_z_index(Z_PANEL)
         delta_label = MathTex(r"\delta", color=C_DELTA).scale(LABEL_SCALE).move_to(
             axes.c2p(0.34, 0.34)).set_z_index(Z_PANEL)
 

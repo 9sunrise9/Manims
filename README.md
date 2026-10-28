@@ -24,8 +24,17 @@ For each approved video handoff, render and review it in this repository, copy t
 ## Current animation sources
 
 - `limit_cycle_attraction/README.md` — seven-state Van der Pol limit-cycle source, 13 scene contract tests and independent verifier. The updated 41-second MP4 uses 16 fixed-geometry streamlines initially and 64 from scene time 30; markers retain their staggered schedule and one-second stationary holds.
-- `lasalle_invariance/README.md` — source, verifier, and low-quality preview for the LaSalle invariance topic.
-The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`, referenced by `Nonlinear_course/slidev/Lecture1/slides.md:1152`. The destination is a silent H.264, 1440×1080, 30 fps, 41-second file (3,068,064 bytes); its SHA-256 is `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`, matching the source render. The deck was not built and browser playback was not verified. LaSalle preview remains an unapproved working render.
+The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`, referenced by `Nonlinear_course/slidev/Lecture1/slides.md:1152`. The destination is a silent H.264, 1440×1080, 30 fps, 41-second file (3,068,064 bytes); its SHA-256 is `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`, matching the source render. The deck was not built and browser playback was not verified. The LaSalle preview remains an unapproved working render (its folder is now `achieve/lasalle_invariance/`).
+
+## Archived black-background sources (`achieve/`)
+
+`achieve/` holds the older graphics-only teaching clips that render on a **black** background, kept as whole, self-contained topic folders (source, MP4s, media cache, README/verifier where present). They are archive material, not the active white-background pipeline; nothing was deleted, renamed, or retyped during the move.
+
+Archived topics: `phase_plane`, `lyapunov` (incl. `Laypnuov.py` / `LyapunovGuidance2DVideo`), `smc_reaching`, `lie_geometry`, `feedback_linearization`, `io_stability`, `backstepping`, `statistics`, `lasalle_invariance`, plus the manim-slides artifacts `slides/`, `slides_assets/`, and `slides.html`.
+
+Background classification was measured, not assumed: multiple mid/late frames of every named final MP4 were sampled with ffmpeg and the corner/margin pixel statistics were checked, with a visual contact sheet reviewed. White-background topics (`limit_cycle_attraction`, `stability_defin atone`, `lyapunov_level_surface_3d`, `chaos_lorenz`, `Laypnuov_surface`, `tangent_bundle`, `involutivity`, `Lie_bracket_four_step_motion`, `autonomous_coordinate_linearization_3d`, `feedback_linearization_3d`, `feedback_linearization_closed_loop`, `feedback_linearization_warp`) intentionally stay at the repository root.
+
+See `achieve/README.md` for the exact folder list, the per-file move manifest, the measured background evidence, and post-archive render commands.
 
 ## Snapshot curation
 
