@@ -85,7 +85,7 @@
 | 场景 | Manims 源 | 课件内文件 | 页码 | 结论 |
 |------|-----------|------------|------|------|
 | limit_cycle_attraction | `limit_cycle_attraction/limit_cycle_attraction.mp4` | `Lecture1/figures/limit_cycle_attraction.mp4` | Lecture1 **p58** | 哈希一致，位置合适；仅补归一化参数与能量导数说明 |
-| chaos_lorenz | `chaos_lorenz/LorenzChaos.mp4` | `Lecture1/figures/lorenz_chaos.mp4` | Lecture1 **p62** | 哈希一致，位置合适（紧跟 p61 的 Lorenz 模型页）；正文初值与成片不一致，已改正 |
+| chaos_lorenz | `chaos_lorenz/LorenzChaos.mp4` | `Lecture1/figures/lorenz_chaos.mp4` | Lecture1 **p62** | 哈希一致，位置合适（紧跟 p61 的 Lorenz 模型页）；正文初值与成片不一致，已改正。**2026-10-29 画布改纯白并重渲，当前哈希见 §8；本行记的是当轮核对状态** |
 
 ### 1.4 成片校验（SHA-256，实测）
 
@@ -102,11 +102,16 @@ c15576014f581884441d85306257cbdcfe3a810d592103a27f4dedd1793d6f56  Lecture9/anima
 7721d97d4374afbe1d732b51e49f5ebbcc5153bc4d513ecd8e4674f2de807433  Lecture9/animations/feedback_linearization_closed_loop.mp4
 c4f4dc9712d7bab611e10275a8fd99bc98a9c585f58a9c9a1f22f8bfa8e85973  Lecture9/animations/feedback_linearization_3d_closed_loop.mp4
 9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c  Lecture1/figures/limit_cycle_attraction.mp4
-30e5e981c6d2b449a422882c3b23eaa304c0a441d272fae0c6f20a1cfa0e8fd6  Lecture1/figures/lorenz_chaos.mp4
+c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3  Lecture1/figures/lorenz_chaos.mp4
+c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3  Lecture2_3/animations/lorenz_chaos.mp4
 ```
 
 源 ↔ 目标逐对一致（`lyapunov_stability_epsilon_delta.mp4`、`lyapunov_asymptotic_local.mp4`、
 `lyapunov_2d.mp4` 与各自 Manims 源相同；其余以先前记录的最终成片为准）。
+
+`lorenz_chaos.mp4` 的两项已按 2026-10-29 纯白重渲更新为当前值；该文件此前的暖白版哈希为
+`30e5e981c6d2b449a422882c3b23eaa304c0a441d272fae0c6f20a1cfa0e8fd6`（613,316 B），保留为历史记录。
+其余各行仍为当轮实测值，未改动。
 
 已从课件删除的 3 个黑底副本：
 `lyapunov_definition_epsilon_delta.mp4`（旧 SHA `fd4da1be…`）、
@@ -123,7 +128,7 @@ Manims 侧对应文件已由归档工作线整体移入 `achieve/lyapunov/`（�
 | 视频 | 整帧最低均值 | 全片均值 |
 |---|---|---|
 | `limit_cycle_attraction.mp4` | 255 | 255.0 |
-| `lorenz_chaos.mp4` | 237 | 246.8 |
+| `lorenz_chaos.mp4`（2026-10-29 前的暖白版） | 237 | 246.8 |
 | `global_asymptotic_stability_duffing.mp4` | 255 | 255.0 |
 | `global_stability_duffing_gamma0.mp4` | 255 | 255.0 |
 | `lyapunov_2d.mp4` | 249 | 249.9 |
@@ -138,7 +143,8 @@ Manims 侧对应文件已由归档工作线整体移入 `achieve/lyapunov/`（�
 
 全部 ≥237/255，说明没有任何黑底画布或黑底片头（黑底成片整帧均值在 5–10/255 量级）。
 另外逐段检查 t=0 s 的第 0 帧：12 段为 253–255，`lyapunov_level_surface_3d.mp4` 为 248
-（该帧已含浅色坐标面）。`lorenz_chaos.mp4` 使用暖白 `#F7F6F2` 画布，故整帧均值略低。
+（该帧已含浅色坐标面）。`lorenz_chaos.mp4` 在 2026-10-29 之前使用暖白 `#F7F6F2` 画布，故当时整帧均值略低；
+该文件此后已改为纯白 `#FFFFFF` 并重渲，本表数值属**旧版本**，不是最新核验（最新核验见 §8）。
 按像素采样（`scale=8:6`）也会看到 143–254 的最低值，那些是图中的深色轨迹线与坐标轴，不是画布。
 
 ## 2. 页面所陈述的数学
@@ -239,6 +245,10 @@ c4f4dc97…85973  Lecture9/assets/feedback_linearization_3d_closed_loop-B57Btn7s
 30e5e981…0e8fd6 Lecture1/assets/lorenz_chaos-DxVarDja.mp4
 ```
 
+上表为 2026-10-25 那轮导出的构建产物，`lorenz_chaos` 一行（`30e5e981…0e8fd6`）对应**旧暖白成片**，
+因此该行与当前课件副本已不再一致——课件副本已于 2026-10-29 改为纯白重渲（见 §8）。
+其余各行未变，仍与课件副本逐一致；该轮（2026-10-25）未重建导出树，2026-10-29 的重建结果见 §8。
+
 ## 5. 校验状态（已实测）
 
 - **源码层**：四份 decks 全部通过 `@slidev/parser@52.15.0` 解析——Lecture1 74、
@@ -336,6 +346,81 @@ c4f4dc97…85973  Lecture9/assets/feedback_linearization_3d_closed_loop-B57Btn7s
 | Lecture9 | `Lecture9-79.png` | 三维反馈线性化：模型 |
 | Lecture9 | `Lecture9-80.png` | 三维反馈线性化：轨迹 |
 
+2026-10-29 更新：`Lecture1-62.png` 按纯白重渲后的成片重采，并新增 `Lecture1-63.png`、`Lecture2_3-4.png`；
+三张均为整页截图（实测 2250×1266），取最终成片约 13.2 s 的画面，不是裸视频帧；vision 复核 PASS（见 §8.1）。
+
 `docs/slidev-integration-11-previews/` 的 13 张旧图是**首轮黑底方案的文档历史**，
 对应已删除或已改写的页面（`Lecture2_3-27/30/39/47/52/62` 的页码与内容均已失效），
 不再作为当前证据使用；文件本身保留，不清理。
+
+## 7. 插图替换：`hudie.png` → 新绘 Lorenz 成片（2026-10-29）
+
+按用户要求，只把两页的静态蝴蝶吸引子插图换成与 Lecture1 p62 同一段新绘 Lorenz 动画（27 s），
+不新增页、不改标题/正文/公式/模型，其它页面（含 Lecture1 p62）不动。
+
+| 页码 | 原内容 | 现内容 | 说明 |
+|---|---|---|---|
+| Lecture1 **p63**（`# 0.6 混沌`，`cols-4-6` 左栏） | `![hudie](./figures/hudie.png)` | `SlidevVideo` + `./figures/lorenz_chaos.mp4` | 直接复用 p62 同一文件，未新增副本；行内 `width:100%; max-height:240px; object-fit:contain` |
+| Lecture2_3 **p4**（`# 复习`，`cols-6-4` 右栏） | `<img src="./figures/hudie.png" style="max-height:350px">` | `SlidevVideo` + `./animations/lorenz_chaos.mp4` | 由 `Lecture1/figures/lorenz_chaos.mp4` 复制而来（字节一致）；外层沿用本 deck 全局 `.anim-video`（`width:100%`、`max-height:300px`、`object-fit:contain`） |
+
+两处属性均为 `controls autoplay loop muted playsinline preload="metadata" autoreset="slide"`，
+媒体经子节点 `<source src="./…mp4" />` 交给 Vite 处理（与 p62 及其余 13 处嵌入一致）。
+
+```
+c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3  Lecture1/figures/lorenz_chaos.mp4
+c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3  Lecture2_3/animations/lorenz_chaos.mp4
+```
+
+成片 `ffprobe` 实测 1280×720、H.264、27.000 s，与 Manims 源 `chaos_lorenz/LorenzChaos.mp4` 同哈希。
+上述哈希为 2026-10-29 纯白重渲后的当前值；重渲前的暖白版为 `30e5e981…0e8fd6`（613,316 B），见 §8。
+两份 `slides.md` 的 diff 合计 `+10 −2`，只涉及上述两行；该轮未构建、未导出、未提交（其后的 HTML/PDF 重建见 §8）。
+
+## 8. 画布改纯白并重渲（2026-10-29）
+
+用户要求 Lorenz 3D 动画底色与其它白底动画统一为纯白。源码改动仅为 `chaos_lorenz/lorenz_chaos.py:7-8`：
+配色注释由 “warm canvas” 改为 “unified pure white canvas”，`BG` 由 `#F7F6F2` 改为 `#FFFFFF`。
+方程、初值 `(1,2,3)`/`(1.5,2,3)`、RK4 `dt=0.005`、相机 `phi=62°/theta=-45°`、坐标轴与轨迹配色、
+27 s 与 720p30 均未改动；未添加任何文字。
+
+渲染（父执行）：`manim -qm --disable_caching chaos_lorenz/lorenz_chaos.py LorenzChaos`，退出码 0。
+
+| 路径 | 说明 |
+|---|---|
+| `media/videos/lorenz_chaos/720p30/LorenzChaos.mp4` | 渲染输出 |
+| `chaos_lorenz/LorenzChaos.mp4` | 源成片（同步副本） |
+| `Lecture1/figures/lorenz_chaos.mp4` | 课件副本（Lecture1 p62、p63） |
+| `Lecture2_3/animations/lorenz_chaos.mp4` | 课件副本（Lecture2_3 p4） |
+
+四条路径同哈希：`c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3`，616,566 B，
+H.264、1280×720、30 fps、27 s。此前暖白版哈希为 `30e5e981…0e8fd6`（613,316 B）。
+
+纯白核验（父实测）：ffmpeg 解码 t=0、13、26.9 s，各取四角 20×20 块，RGB 最小/最大全为 `[255,255,255]`。
+本次**未**重新统计整帧均值，故不给出新的均值数字；§1.5 表中的 `237 / 246.8` 属旧暖白版，不是本版核验。
+
+引用页（3 页，同一文件）：`Lecture1/slides.md:1255`（p62）、`Lecture1/slides.md:1280`（p63）、
+`Lecture2_3/slides.md:105`（p4）。
+
+**旧审计快照不作为本次核验：** `achieve/background-audit.json` 与 `achieve/background-audit-contact-sheet.png`
+是迁移期的历史审计快照，其中 lorenz 条目（`size_bytes: 613316`、`corner_mean_max: 0.96078`、
+`full_mean_max: 0.93886`、`background: "white"`）描述的是**旧暖白成片**，保留原值不予改写；
+它们不是本次纯白重渲的核验证据。
+
+`docs/slidev-white-previews/` 中三张整页预览已在最终成片约 13.2 s 处重采（整页截图，实测 2250×1266）：
+`Lecture1-62.png`（更新）、`Lecture1-63.png`（新增）、`Lecture2_3-4.png`（新增）；不使用裸视频帧替代。
+
+### 8.1 重建与页面核验（已完成）
+
+- **HTML**：`bash scripts/build_v3_html.sh` 全部 11 套退出码 0。
+- **PDF**：两套 PDF 导出 + `normalize` 退出码 0；Lecture1 = 74 页，Lecture2_3 = 144 页。
+  导出过程有 FloatingVue 插件的 console 噪音，不阻断构建。
+- **三页引用新成片**：Lecture1 p62、p63 与 Lecture2_3 p4 的构建产物均引用新 bundle
+  `assets/lorenz_chaos-CqM6hjG_.mp4`（即上文 `c2a7bfa1…47bd3`）。
+- **画布实测（浏览器）**：三页 `<video>` 画布像素 (5,5) 的 RGBA 均为 `[255,255,255,255]`。
+- **生命周期**：三页 `loop`/`muted` 为真，离开页面 `paused` 为真，返回后从 <2 s 重新播放，全部通过。
+- **自然循环（Lecture1 p63）**：完整自然播放 27 s 并回绕——t=26.018484 s → 回绕 → 0.509633 s 继续播放；
+  不是 seek 替代验证。
+- **视觉核查**：新 MP4 的三个关键帧经 vision 判定 PASS（证据 `agent://HysteresisDiagram`）；
+  三张最新整页预览亦经 vision 复核 PASS——三页内容纯白、无显著布局问题。
+  控件条上的深色渐变遮罩为浏览器原生 UI，不是视频背景残留，因此不移除 `controls`。
+  该结论为抽查性质，不是逐帧数学证明。
+- **旧审计**：`achieve/background-audit.json` 与 `achieve/background-audit-contact-sheet.png` 保留为历史快照，未改写。
