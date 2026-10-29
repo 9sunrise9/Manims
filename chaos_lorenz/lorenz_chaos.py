@@ -4,8 +4,8 @@
 from manim import *
 import numpy as np
 
-# ── Color scheme (Lyapunov reference: warm canvas, restrained accents) ───
-BG     = "#F7F6F2"
+# ── Color scheme (unified pure white canvas, restrained accents) ─────────
+BG     = "#FFFFFF"
 FG     = "#30343B"
 C_BLUE = "#286DB4"
 C_RED  = "#C23B4A"
