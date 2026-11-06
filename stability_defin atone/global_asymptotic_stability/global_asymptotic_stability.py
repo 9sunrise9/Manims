@@ -1,141 +1,170 @@
-"""Graphical damped Duffing trajectories approaching the origin asymptotically."""
+#!/usr/bin/env python3
+"""M12 global asymptotic stability using a scalar elapsed-time chart."""
+
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+from dataclasses import dataclass
+import math
 
 import numpy as np
 from manim import (
-    Axes, Arrow, Circle, Dot, ORIGIN, WHITE, Scene, UpdateFromAlphaFunc,
-    VGroup, VMobject, ValueTracker, config, linear,
+    WHITE,
+    Axes,
+    Dot,
+    Line,
+    Scene,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    config,
+    linear,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_shared"))
-import stability_flow_field as flow
-from duffing_global import energy_contour, integrate, rhs
+FRAME_WIDTH, FRAME_HEIGHT = 14.4, 10.8
+config.pixel_width = 1440
+config.pixel_height = 1080
+config.frame_rate = 30
+config.frame_width = FRAME_WIDTH
+config.frame_height = FRAME_HEIGHT
+config.background_color = WHITE
 
-config.pixel_width, config.pixel_height, config.frame_rate = 1440, 1080, 30
-VIEW_X = (-13.0, 13.0)
-VIEW_Y = (-10.0, 10.0)
-AXES_LENGTH = (11.7, 9.0)
-CLIP_HALF = (AXES_LENGTH[0] / 2, AXES_LENGTH[1] / 2)
-C_AXIS = "#333333"
-C_ORBIT = "#C026A7"
-C_ORBIT_2 = "#D58A38"
-C_FLOW = "#8C99A6"
-C_ENERGY = "#AFC9C3"
-W_AXIS = 3.5
-W_ORBIT = 4.4
-R_ORIGIN = 0.055
-R_DOT = 0.100
-R_START = 0.105
-FIELD_CELL = (2.60, 1.55)
-FIELD_JITTER = 0.26
-FIELD_PERIOD = 1.5
-FIELD_BAND_WIDTHS = (0.05, 22.5)
-MODEL_DURATION = 20.0
-VIDEO_DURATION = 60.0
-SAMPLES = 1201
-INITIALS = ((0.0, 8.0), (0.0, -9.0), (2.0, 8.0), (-2.0, 8.0), (2.0, -8.0), (-2.0, -8.0))
-COLORS = (C_ORBIT, C_ORBIT_2)
-CONTOUR_LEVELS = (10.0, 20.0, 30.0)
+TAU_END = 12.0
+TAU_VIEW_MAX = 12.6
+X_VIEW_MAX = 4.5
+GRID_STEP = 0.2
+GRID_COLOR = "#E4E9EC"
+GRID_STROKE = 0.9
+AXIS_COLOR = "#333333"
+STATIC_DURATION = 1.0
+MOTION_DURATION = 12.0
+HOLD_DURATION = 2.0
+TOTAL_DURATION = 15.0
+SAMPLE_TAUS = tuple(np.linspace(0.0, TAU_END, 241))
+
+
+@dataclass(frozen=True)
+class FlowCase:
+    x0: float
+    t0: float
+    color: str
+    stroke_width: float
+    stroke_opacity: float
+    marker_radius: float
+
+
+CASES = (
+    FlowCase(1.0, 0.0, "#333333", 4.2, 0.95, 0.150),
+    FlowCase(1.0, 9.0, "#C026A7", 3.3, 0.88, 0.105),
+    FlowCase(1.0, 99.0, "#D58A38", 2.4, 0.82, 0.065),
+    FlowCase(2.0, 0.0, "#8C99A6", 3.2, 0.90, 0.090),
+    FlowCase(4.0, 0.0, "#AFC9C3", 2.8, 0.95, 0.090),
+)
+
+
+def rhs(x: float, absolute_time: float) -> float:
+    return -float(x) / (1.0 + float(absolute_time))
+
+
+def x_of_tau(x0: float, t0: float, tau: float) -> float:
+    return float(x0) * (1.0 + float(t0)) / (1.0 + float(t0) + float(tau))
+
+
+def causal_history(case: FlowCase, tau: float) -> tuple[np.ndarray, np.ndarray]:
+    now = min(max(float(tau), 0.0), TAU_END)
+    times = tuple(sample for sample in SAMPLE_TAUS if sample < now - 1e-12) + (now,)
+    if now == 0.0:
+        times = (0.0, 0.0)
+    values = np.array([x_of_tau(case.x0, case.t0, sample) for sample in times])
+    return np.array(times), values
 
 
 def build_axes() -> Axes:
-    return Axes(
-        x_range=[*VIEW_X, 1.0], y_range=[*VIEW_Y, 1.0],
-        x_length=AXES_LENGTH[0], y_length=AXES_LENGTH[1],
-        axis_config={"color": C_AXIS, "stroke_width": W_AXIS,
-                     "include_ticks": False, "include_numbers": False},
+    axes = Axes(
+        x_range=(0.0, TAU_VIEW_MAX, 2.0),
+        y_range=(0.0, X_VIEW_MAX, 1.0),
+        x_length=13.6,
+        y_length=9.6,
         tips=False,
-    ).move_to(ORIGIN)
-
-
-def solution_points(axes, states):
-    return np.asarray([axes.c2p(float(q), float(p)) for q, p in states], dtype=float)
-
-
-def make_field(axes, trajectories, references):
-    field_rhs = flow.frame_rhs(axes, lambda z: rhs(0.0, z, 1.0))
-    blocked = [(solution_points(axes, states), 0.12) for states in trajectories]
-    blocked.extend((reference, 0.07) for reference in references)
-    may_draw = flow.drawable(CLIP_HALF, discs=[(0.0, 0.0, 0.20)], polylines=blocked)
-    return flow.field_group(
-        field_rhs, CLIP_HALF, FIELD_CELL, may_draw,
-        period=FIELD_PERIOD, jitter=FIELD_JITTER, mirror=True, color=C_FLOW,
-        band_widths=FIELD_BAND_WIDTHS,
+        axis_config={
+            "color": AXIS_COLOR,
+            "stroke_width": 2.6,
+            "include_ticks": False,
+            "include_numbers": False,
+        },
     )
+    for axis in axes.axes:
+        axis.add_tip(tip_length=0.28, tip_width=0.24)
+        axis.set_z_index(0)
+    return axes.set_z_index(0)
 
 
-def update_solution_time(mobject, alpha, states, axes):
-    """Reveal the trail and move its point using uniform ODE-time samples."""
-    position = alpha * (len(states) - 1)
-    left = min(int(position), len(states) - 2)
-    fraction = position - left
-    state = states[left] + fraction * (states[left + 1] - states[left])
-    points = [axes.c2p(float(q), float(p)) for q, p in states[:left + 1]]
-    points.append(axes.c2p(float(state[0]), float(state[1])))
-    if len(points) == 1:
-        points.append(points[0])
-    mobject[0].set_points_as_corners(points)
-    mobject[1].move_to(points[-1])
+def build_grid(axes: Axes) -> VGroup:
+    half_width, half_height = FRAME_WIDTH / 2.0, FRAME_HEIGHT / 2.0
+    origin = axes.c2p(0.0, 0.0)
+    tau_unit = axes.c2p(1.0, 0.0)[0] - origin[0]
+    x_unit = axes.c2p(0.0, 1.0)[1] - origin[1]
+    tau_low = (-half_width - origin[0]) / tau_unit
+    tau_high = (half_width - origin[0]) / tau_unit
+    x_low = (-half_height - origin[1]) / x_unit
+    x_high = (half_height - origin[1]) / x_unit
+
+    lines = []
+    for index in range(
+        math.ceil(tau_low / GRID_STEP - 1e-9),
+        math.floor(tau_high / GRID_STEP + 1e-9) + 1,
+    ):
+        scene_x = origin[0] + index * GRID_STEP * tau_unit
+        lines.append(Line([scene_x, -half_height, 0.0], [scene_x, half_height, 0.0]))
+    for index in range(
+        math.ceil(x_low / GRID_STEP - 1e-9),
+        math.floor(x_high / GRID_STEP + 1e-9) + 1,
+    ):
+        scene_y = origin[1] + index * GRID_STEP * x_unit
+        lines.append(Line([-half_width, scene_y, 0.0], [half_width, scene_y, 0.0]))
+    for line in lines:
+        line.set_color(GRID_COLOR).set_stroke(width=GRID_STROKE).set_z_index(-10)
+    return VGroup(*lines).set_z_index(-10)
+
+
+def build_trajectory_layer(axes: Axes, tau: ValueTracker) -> VGroup:
+    histories = VGroup()
+    current_dots = VGroup()
+    for case in CASES:
+        start = axes.c2p(0.0, case.x0)
+        history = VMobject(
+            stroke_color=case.color,
+            stroke_width=case.stroke_width,
+            stroke_opacity=case.stroke_opacity,
+        ).set_z_index(2)
+        history.set_points_as_corners([start, start])
+        histories.add(history)
+        current_dots.add(Dot(start, radius=case.marker_radius, color=case.color).set_z_index(3))
+
+    layer = VGroup(histories, current_dots)
+    layer.histories = histories
+    layer.current_dots = current_dots
+
+    def update(_layer) -> None:
+        now = tau.get_value()
+        for case, history, dot in zip(CASES, histories, current_dots):
+            times, values = causal_history(case, now)
+            points = [axes.c2p(float(sample), float(value)) for sample, value in zip(times, values)]
+            history.set_points_as_corners(points)
+            dot.move_to(points[-1])
+
+    layer.add_updater(update)
+    update(layer)
+    return layer
 
 
 class GlobalAsymptoticStability(Scene):
-    def construct(self):
+    def construct(self) -> None:
         self.camera.background_color = WHITE
-        axes = build_axes()
-        integrated = [integrate(initial, 1.0, MODEL_DURATION, samples=SAMPLES)[1]
-                      for initial in INITIALS]
-        contour_states = [energy_contour(level, samples=SAMPLES) for level in CONTOUR_LEVELS]
-        contour_points = [solution_points(axes, states) for states in contour_states]
-        field = make_field(axes, integrated, contour_points)
-        field.set_z_index(-2)
-
-        references = []
-        for points in contour_points:
-            contour = VMobject(stroke_color=C_ENERGY, stroke_opacity=0.68, stroke_width=1.2)
-            contour.set_points_as_corners(points)
-            contour.set_z_index(-1)
-            references.append(contour)
-
-        arrows = VGroup(
-            Arrow(axes.x_axis.get_start(), axes.x_axis.get_end(), buff=0, color=C_AXIS,
-                  stroke_width=W_AXIS, tip_length=0.18, max_tip_length_to_length_ratio=0.025),
-            Arrow(axes.y_axis.get_start(), axes.y_axis.get_end(), buff=0, color=C_AXIS,
-                  stroke_width=W_AXIS, tip_length=0.18, max_tip_length_to_length_ratio=0.025),
-        ).set_z_index(2)
-        axes.set_z_index(1)
-        origin = Dot(axes.c2p(0, 0), radius=R_ORIGIN, color=C_AXIS).set_z_index(3)
-        self.add(field, *references, axes, arrows, origin)
-        model_time = ValueTracker(0.0)
-        field.add_updater(flow.field_updater(model_time))
-
-        color_list = [COLORS[i % len(COLORS)] for i in range(len(INITIALS))]
-        orbits = []
-        for initial, color, states in zip(INITIALS, color_list, integrated):
-            start = axes.c2p(*initial)
-            start_ring = Circle(radius=R_START, stroke_color=color, stroke_width=2.4,
-                                fill_opacity=0).move_to(start).set_z_index(4)
-            trail = VMobject(stroke_color=color, stroke_width=W_ORBIT).set_z_index(5)
-            trail.set_points_as_corners([start, start])
-            dot = Dot(start, color=color, radius=R_DOT).set_z_index(6)
-            motion = VGroup(trail, dot)
-            self.add(start_ring, motion)
-            orbits.append((motion, states))
-        self.play(
-            *[
-                UpdateFromAlphaFunc(
-                    motion, lambda mob, alpha, s=sts: update_solution_time(mob, alpha, s, axes),
-                    rate_func=linear,
-                )
-                for motion, sts in orbits
-            ],
-            model_time.animate.set_value(MODEL_DURATION),
-            run_time=VIDEO_DURATION, rate_func=linear,
-        )
-        self.wait(2.0)
-
-
-if __name__ == "__main__":
-    pass
+        tau = ValueTracker(0.0)
+        self.axes = build_axes()
+        grid = build_grid(self.axes)
+        trajectories = build_trajectory_layer(self.axes, tau)
+        self.add(tau, grid, self.axes, trajectories)
+        self.wait(STATIC_DURATION)
+        self.play(tau.animate.set_value(TAU_END), run_time=MOTION_DURATION, rate_func=linear)
+        self.wait(HOLD_DURATION)
