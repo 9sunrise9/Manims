@@ -239,7 +239,7 @@ _flow_helper = None
 def _load_flow_helper():
     global _flow_helper
     if _flow_helper is None:
-        shared = _SCENE_DIR.parent / "stability_defin atone" / "_shared"
+        shared = _SCENE_DIR.parent / "stability_definatone" / "_shared"
         sys.path.insert(0, str(shared))
         import stability_flow_field
 

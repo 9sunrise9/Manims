@@ -215,12 +215,12 @@ import sys
 from pathlib import Path
 
 shared = next(
-    (parent / "stability_defin atone" / "_shared" for parent in Path(__file__).resolve().parents
-     if (parent / "stability_defin atone" / "_shared" / "stability_flow_field.py").is_file()),
+    (parent / "stability_definatone" / "_shared" for parent in Path(__file__).resolve().parents
+     if (parent / "stability_definatone" / "_shared" / "stability_flow_field.py").is_file()),
     None,
 )
 if shared is None:
-    raise RuntimeError("Could not find stability_defin atone/_shared/stability_flow_field.py")
+    raise RuntimeError("Could not find stability_definatone/_shared/stability_flow_field.py")
 sys.path.insert(0, str(shared))
 import stability_flow_field as flow
 
@@ -242,7 +242,7 @@ model_time = ValueTracker(0.0)
 field.add_updater(field_updater(model_time))
 ```
 
-`rhs` must be the field actually shown, including any coordinate-transform Jacobian where applicable. `frame_rhs` maps it through `axes` and rejects anisotropic screen scaling; ensure x/y units per frame unit match. `clip_half`, seed cell, keep-outs, field bands and period are scene parameters in frame/model units as their APIs specify—derive them from this scene and test coverage/collisions rather than borrowing Lyapunov snapshot values. One tracker must be advanced by the scene's animation timeline; keep all dynamic objects synchronized to it and freeze it for a full-scene hold. The helper's `drawable(clip_half, boxes=(), discs=(), polylines=())`, `field_group(f, clip_half, cell, may_draw, period=..., ..., band_widths=...)`, and `field_updater(tracker)` contracts live in `stability_defin atone/_shared/stability_flow_field.py` (`frame_rhs`, `drawable`, `field_group`, `field_updater`). `stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py` shows actual scene wiring. Do not use this recipe for 3D fields, time-varying fields without a justified adaptation, or when a scene requires different line behavior.
+`rhs` must be the field actually shown, including any coordinate-transform Jacobian where applicable. `frame_rhs` maps it through `axes` and rejects anisotropic screen scaling; ensure x/y units per frame unit match. `clip_half`, seed cell, keep-outs, field bands and period are scene parameters in frame/model units as their APIs specify—derive them from this scene and test coverage/collisions rather than borrowing Lyapunov snapshot values. One tracker must be advanced by the scene's animation timeline; keep all dynamic objects synchronized to it and freeze it for a full-scene hold. The helper's `drawable(clip_half, boxes=(), discs=(), polylines=())`, `field_group(f, clip_half, cell, may_draw, period=..., ..., band_widths=...)`, and `field_updater(tracker)` contracts live in `stability_definatone/_shared/stability_flow_field.py` (`frame_rhs`, `drawable`, `field_group`, `field_updater`). `stability_definatone/lyapunov_stability/lyapunov_stability_animation.py` shows actual scene wiring. Do not use this recipe for 3D fields, time-varying fields without a justified adaptation, or when a scene requires different line behavior.
 
 #### Planar axes and labels
 
@@ -399,7 +399,7 @@ FL3D-20261025-EQTYPO / 2026-10-25：
 
 ```text
 LYAPSTAB-20261026-SPARSE-INITIAL / 2026-10-26：
-场景与版本：stability_defin atone/lyapunov_stability，LyapunovStabilityAnimation；当前参数与成片哈希见 stability_defin atone/绘制进展记录.md。
+场景与版本：stability_definatone/lyapunov_stability，LyapunovStabilityAnimation；当前参数与成片哈希见 stability_definatone/绘制进展记录.md。
 开发会话：01a17635-2104-77fa-949c-2c30d3b67181；原始开发会话：01a12b23-404b-7688-b73e-2ac3bd557b81（Nonlinear_course 项目）。
 用户要求 / 批准状态：背景流线数量减半且不降低代表性；初值离原点更远；2026-10-26 明确“可以”，批准当前视频并要求嵌入 Lecture2_3 p26。原有方程及标签沿用该场景，不作为其它场景加字的许可。
 具体观察：旧初值(0.60,0.02)时520→260条；外移至(0.64,0.02)后避让走廊改变，同一间距只剩242条，最终等距0.68网格生成262条，为当前原密网格524条的一半。ε标签移至(0.49,0.49)避免新轨道穿过字形；点中心在δ内，但标记与δ虚线局部重叠，该取舍已说明并获本场景批准。
@@ -412,7 +412,7 @@ LYAPSTAB-20261026-SPARSE-INITIAL / 2026-10-26：
 
 ```text
 DUFFGLOB-20261027-ONECOLOR / 2026-10-27：
-场景与版本：stability_defin atone/global_stability，GlobalStability（保守 Duffing，全局稳定非渐近）；源码 global_stability/global_stability.py 为四初值单色版，成片 global_stability/videos/global_stability/1080p30/GlobalStability.mp4（H.264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B，SHA-256 3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124）。开发会话 01a17635-0b69-7557-8553-46f80f53479f（归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f，已核实存在）。Manims 提交 719401f（719401fb213e7d54b276dfa6aa7e47e735b8a437）已推送 origin/main，HEAD 与 origin/main 同为该提交。上一版居中四初值四色成片 SHA-256 34f1deca…ff5d8 已被本条取代，仅作历史。
+场景与版本：stability_definatone/global_stability，GlobalStability（保守 Duffing，全局稳定非渐近）；源码 global_stability/global_stability.py 为四初值单色版，成片 global_stability/videos/global_stability/1080p30/GlobalStability.mp4（H.264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B，SHA-256 3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124）。开发会话 01a17635-0b69-7557-8553-46f80f53479f（归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f，已核实存在）。Manims 提交 719401f（719401fb213e7d54b276dfa6aa7e47e735b8a437）已推送 origin/main，HEAD 与 origin/main 同为该提交。上一版居中四初值四色成片 SHA-256 34f1deca…ff5d8 已被本条取代，仅作历史。
 用户要求 / 批准状态：用户明确要求——四条轨迹及其点、初值环、初值标签与引线全部用同一颜色 C_ORBIT #C026A7，只保留一个轨道色；平衡点保持中性轴色，背景不变；不改布局、模型与时间。HD 渲染、开发记录、风格指南登记、推送与 Slidev 嵌入由主会话执行。本场景偏好已获用户明确指示，范围仅限该场景。
 具体观察：修订前用四色 COLORS=(C_ORBIT,C_ORBIT_2,C_ORBIT_3,C_ORBIT_4) 按初值索引取色，环/尾迹/点/标签/引线各自从同一个 color 变量取色，故只需把调色板收成一个色并删去三个次级常量即可全画面统一，无需改任何绘制语句。修订后删去 C_ORBIT_2/#D58A38、C_ORBIT_3/#2F6BD8、C_ORBIT_4/#1B7F5B，令 COLORS=(C_ORBIT,)*len(INITIALS)，四条轨迹同色。C_AXIS #333333 仍用于原点、轴与刻度，C_FLOW #8C99A6 仍用于背景场，C_TEXT #2B2B2B 仍用于面板/轴名/刻度数字，背景仍为 WHITE。取景与比例未变：轴心在画面中心，x_1∈[-12,12]、x_2∈[-36,36]，轴长 11.7×8.4，两轴标度比 sx/sy=117/28≈4.17857。该比值按四条实际轨道屏幕包围盒宽高比 0.9763/1.4899/0.8357/0.6734 对 1 的最大绝对对数偏差最小化选取（连续 minimax 解 4.171538），结果是**轨道外观比例适中**，两轴仍为明确的**非等比例**显示：屏幕上的椭圆不是状态空间的欧氏圆，两个方向的距离不能按像素直接比较。面板仍只显示系统两行（\dot x_1=x_2、\dot x_2=-x_1-3x_1^3），字号 36，不显示 V 或 Vdot。时间仍为每组 19 s、两组共四初值、末段静置 2 s，全片 40 s。
 证据：源码 global_stability/global_stability.py:29–32（C_AXIS/C_ORBIT/C_FLOW/C_TEXT，三个次级轨道色已不存在）、:76（COLORS=(C_ORBIT,)*len(INITIALS)）、:174（标签取色）、:285/:287/:289（环/尾迹/点取色）、:277（原点 C_AXIS）、:258（背景 WHITE）、:21–23/:54/:74/:78（取景、轴长、字号、初值、分组）。成片实测（ffprobe + shasum）：h264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B / SHA-256 3d3e02f0…a3124；全片 `ffmpeg -v error -xerror -i <path> -f null -` 解码 exit 0；`_shared/test_global_duffing.py` 6 passed（0.93 s）。静帧视觉审核 PASS（agent://SingleColorVisual，1440×1080 PNG 静帧）：四条闭合轨道、四个运动点、四个初始环、四个标签与其引线同一品红色相，画面无第二轨道色；原点为中性深灰，流场仍为灰蓝，左上仅两条系统方程，轴名只有 x_1/x_2，刻度与限值无裁切。该结论**仅针对这一张静帧**，不含连续帧检查，也不构成全片视觉或数学签核。
