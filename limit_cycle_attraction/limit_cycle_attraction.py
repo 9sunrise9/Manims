@@ -46,13 +46,13 @@ def field_streamlines(dense: bool = False) -> list[tuple[np.ndarray, np.ndarray]
     """Integrate bounded Van der Pol branches at normal or denser seed spacing."""
     traces = []
     def exits_view(_time: float, state: np.ndarray) -> float:
-        return min(4.35 - abs(state[0]), 3.3 - abs(state[1]))
+        return min(3.95 - abs(state[0]), 3.20 - abs(state[1]))
     exits_view.terminal = True
     exits_view.direction = -1
-    base_x = (-3.6, -1.8, 1.8, 3.6)
+    base_x = (-3.6, -2.4, -1.2, 1.2, 2.4, 3.6)
     base_v = (-2.4, -0.8, 0.8, 2.4)
-    seed_xs = tuple(sorted(set(base_x + ((-2.7, -0.9, 0.9, 2.7) if dense else ()))))
-    seed_vs = tuple(sorted(set(base_v + ((-1.6, -0.4, 0.4, 1.6) if dense else ()))))
+    seed_xs = tuple(sorted(set(base_x + ((-3.0, -1.8, -0.6, 0.6, 1.8, 3.0) if dense else ()))))
+    seed_vs = tuple(sorted(set(base_v + ((-1.2, -0.4, 0.4, 1.2) if dense else ()))))
     for seed_x in seed_xs:
         for seed_v in seed_vs:
             if not dense and (seed_x not in base_x or seed_v not in base_v):
@@ -129,12 +129,12 @@ class LimitCycleAttraction(Scene):
     def construct(self) -> None:
         self.camera.background_color = WHITE
 
-        axes = Axes(x_range=[-4.5, 4.5, 1], y_range=[-3.5, 3.5, 1],
+        axes = Axes(x_range=[-4.1, 4.1, 1], y_range=[-3.5, 3.5, 1],
                     x_length=9.0, y_length=7.0, tips=True,
                     axis_config={"color": C_AXIS, "stroke_width": 2.5,
                                  "include_numbers": False, "include_ticks": False})
         x_label = MathTex("x", color=C_AXIS, font_size=36).next_to(axes.x_axis.get_end(), RIGHT, buff=0.12)
-        v_label = MathTex("v", color=C_AXIS, font_size=36).next_to(axes.y_axis.get_end(), UP, buff=0.12)
+        v_label = MathTex(r"\dot{x}", color=C_AXIS, font_size=36).next_to(axes.y_axis.get_end(), UP, buff=0.12)
 
         self.clock = ValueTracker(0.0)
         clock = self.clock
@@ -169,16 +169,16 @@ class LimitCycleAttraction(Scene):
         paths = [integrate_vdp(initial) for initial in INITIALS]
         reference_index = INITIALS.index((3.0, 0.0))
         cycle = last_complete_cycle(paths[reference_index])
-        limit_cycle = VMobject(color=C_CYCLE, stroke_width=4.0).set_fill(opacity=0.0).set_z_index(4)
+        limit_cycle = VMobject(color=C_CYCLE, stroke_width=4.8).set_fill(opacity=0.0).set_z_index(4)
         limit_cycle.set_points_as_corners([axes.c2p(x, v) for x, v in cycle])
         limit_cycle.close_path()
         self.add(limit_cycle)
 
         self.state_markers = []
         for path, initial, launch_time in zip(paths, INITIALS, LAUNCH_TIMES):
-            history = VMobject(color=C_TRAJECTORY, stroke_width=2.7).set_z_index(3)
+            history = VMobject(color=C_TRAJECTORY, stroke_width=3.4).set_z_index(3)
             history.set_fill(opacity=0.0).set_stroke(opacity=0.75)
-            marker = Dot(axes.c2p(*initial), radius=0.075, color=C_TRAJECTORY).set_z_index(6)
+            marker = Dot(axes.c2p(*initial), radius=0.095, color=C_TRAJECTORY).set_z_index(6)
 
             def update_marker(mob, trajectory=path, trajectory_launch=launch_time):
                 scene_time = clock.get_value()
