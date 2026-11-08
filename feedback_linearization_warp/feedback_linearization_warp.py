@@ -12,12 +12,12 @@ from manim import (
 )
 
 for parent in Path(__file__).resolve().parents:
-    shared = parent / "stability_defin atone" / "_shared"
+    shared = parent / "stability_definatone" / "_shared"
     if (shared / "mapped_flow_field.py").is_file():
         sys.path.insert(0, str(shared))
         break
 else:
-    raise RuntimeError("Could not locate stability_defin atone/_shared/mapped_flow_field.py")
+    raise RuntimeError("Could not locate stability_definatone/_shared/mapped_flow_field.py")
 
 from mapped_flow_field import mapped_streamline_group
 

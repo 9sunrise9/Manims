@@ -2,7 +2,7 @@
 
 ## Current artifact — 2026-10-27 (single-colour revision)
 
-- Path (unchanged): `stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4`
+- Path (unchanged): `stability_definatone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4`
 - H.264, 1440×1080, 30/1 fps, 1200 frames, 40.000 s, 2,180,444 bytes
 - SHA-256: `3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124`
 - Development session: `01a17635-0b69-7557-8553-46f80f53479f` (archive `~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f`, verified to exist).

@@ -32,7 +32,7 @@ The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slid
 
 Archived topics: `phase_plane`, `lyapunov` (incl. `Laypnuov.py` / `LyapunovGuidance2DVideo`), `smc_reaching`, `lie_geometry`, `feedback_linearization`, `io_stability`, `backstepping`, `statistics`, `lasalle_invariance`, plus the manim-slides artifacts `slides/`, `slides_assets/`, and `slides.html`.
 
-Background classification was measured, not assumed: multiple mid/late frames of every named final MP4 were sampled with ffmpeg and the corner/margin pixel statistics were checked, with a visual contact sheet reviewed. White-background topics (`limit_cycle_attraction`, `stability_defin atone`, `lyapunov_level_surface_3d`, `chaos_lorenz`, `Laypnuov_surface`, `tangent_bundle`, `involutivity`, `Lie_bracket_four_step_motion`, `autonomous_coordinate_linearization_3d`, `feedback_linearization_3d`, `feedback_linearization_closed_loop`, `feedback_linearization_warp`) intentionally stay at the repository root.
+Background classification was measured, not assumed: multiple mid/late frames of every named final MP4 were sampled with ffmpeg and the corner/margin pixel statistics were checked, with a visual contact sheet reviewed. White-background topics (`limit_cycle_attraction`, `stability_definatone`, `lyapunov_level_surface_3d`, `chaos_lorenz`, `Laypnuov_surface`, `tangent_bundle`, `involutivity`, `Lie_bracket_four_step_motion`, `autonomous_coordinate_linearization_3d`, `feedback_linearization_3d`, `feedback_linearization_closed_loop`, `feedback_linearization_warp`) intentionally stay at the repository root.
 
 See `achieve/README.md` for the exact folder list, the per-file move manifest, the measured background evidence, and post-archive render commands.
 

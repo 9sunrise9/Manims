@@ -134,7 +134,7 @@ nb_frames=1410   nb_streams=1   duration=47.000000   size=1312597 B
 冒烟渲染（低分辨率、同一时间轴，用于快速查错）：
 
 ```bash
-cd "stability_defin atone/asymptotic_local"
+cd "stability_definatone/asymptotic_local"
 LYAPUNOV_SMOKE=1 manim render -ql --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
@@ -144,7 +144,7 @@ LYAPUNOV_SMOKE=1 manim render -ql --media_dir . \
 正式成片（1440×1080 @ 30 fps）：
 
 ```bash
-cd "stability_defin atone/asymptotic_local"
+cd "stability_definatone/asymptotic_local"
 manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
@@ -152,7 +152,7 @@ manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir . \
 末帧 PNG：
 
 ```bash
-cd "stability_defin atone/asymptotic_local"
+cd "stability_definatone/asymptotic_local"
 manim render -q h --resolution 1440,1080 --frame_rate 30 -s --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
@@ -399,9 +399,9 @@ e8a2dbacce6e3aadd8bf807281a07a92eac6923160382b2d47b3d9311ad6ff8b  lyapunov_asymp
 ### 12.4 当前验证命令
 
 ```text
-python3 -m pytest 'stability_defin atone/_shared/test_stability_flow_field.py' -q
+python3 -m pytest 'stability_definatone/_shared/test_stability_flow_field.py' -q
 58 passed, 8 skipped (historical result; command path updated)
-python3 -m py_compile 'stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_defin atone/_shared/stability_flow_field.py'
+python3 -m py_compile 'stability_definatone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_definatone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_definatone/_shared/stability_flow_field.py'
 passed (historical result; command path updated)
 ```
 两个完整 Manim 渲染均用 `-q h --resolution 1440,1080 --frame_rate 30` 从 §12.1 所述当前源码生成；完整日志中的模型校验、A/B 终点读数断言、带宽护栏断言及 20/47 秒帧预算均通过。
@@ -472,9 +472,9 @@ rev.8 新增的测试（全部按“先红后绿”落地）：
 ### 13.4 最终检查
 
 ```text
-python3 -m pytest 'stability_defin atone/_shared/test_stability_flow_field.py' -q
+python3 -m pytest 'stability_definatone/_shared/test_stability_flow_field.py' -q
 84 passed, 11 skipped (historical result; command path updated)
-python3 -m py_compile 'stability_defin atone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_defin atone/_shared/stability_flow_field.py' 'stability_defin atone/_shared/test_stability_flow_field.py'
+python3 -m py_compile 'stability_definatone/lyapunov_stability/lyapunov_stability_animation.py' 'stability_definatone/asymptotic_local/lyapunov_asymptotic_local.py' 'stability_definatone/_shared/stability_flow_field.py' 'stability_definatone/_shared/test_stability_flow_field.py'
 passed (historical result; command path updated)
 passed
 ffmpeg -xerror 全片解码（两段 MP4）
