@@ -13,9 +13,9 @@ frame edge.
 from __future__ import annotations
 from pathlib import Path
 import sys
-shared = next((parent / "stability_defin atone" / "_shared"
+shared = next((parent / "stability_definatone" / "_shared"
                for parent in Path(__file__).resolve().parents
-               if (parent / "stability_defin atone" / "_shared" /
+               if (parent / "stability_definatone" / "_shared" /
                    "mapped_flow_field.py").is_file()), None)
 if shared is None:
     raise RuntimeError("Could not find mapped_flow_field.py")

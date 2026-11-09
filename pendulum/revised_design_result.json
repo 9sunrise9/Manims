@@ -1,0 +1,22 @@
+{
+  "theta0": 0.6981317007977318,
+  "omega0": -7.2,
+  "m": 1.0,
+  "l": 1.5,
+  "g": 9.81,
+  "k": 1.2,
+  "capture_angle": 0.2,
+  "capture_time": 1.0110171436007651,
+  "capture_theta": -2.941592653589793,
+  "capture_omega": -0.8237290521541415,
+  "balance_duration": 2.0,
+  "balance_kp": 16.0,
+  "balance_kd": 8.0,
+  "release_time": 3.011017143600765,
+  "release_theta": -3.141541481484599,
+  "release_omega": -0.00021264863096994203,
+  "pulse_end_time": 3.211017143600765,
+  "end_time": 29.211017143600763,
+  "end_theta": 0.00014101273928619193,
+  "end_omega": 7.324834299572504e-06
+}
