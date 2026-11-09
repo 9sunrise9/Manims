@@ -66,7 +66,7 @@ full-frame dark-fraction test and were resolved by inspecting the actual frames:
 
 No folder contained a mix of black and white clips, so no scene had to be split out and kept at
 the root. White-background topic folders left untouched at the repository root:
-`limit_cycle_attraction/`, `stability_defin atone/`, `lyapunov_level_surface_3d/`,
+`limit_cycle_attraction/`, `stability_definatone/`, `lyapunov_level_surface_3d/`,
 `chaos_lorenz/`, `Laypnuov_surface/`, `tangent_bundle/`, `involutivity/`,
 `Lie_bracket_four_step_motion/`, `autonomous_coordinate_linearization_3d/`,
 `feedback_linearization_3d/`, `feedback_linearization_closed_loop/`,

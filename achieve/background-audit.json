@@ -1203,9 +1203,9 @@
       "background": "black"
     },
     {
-      "path_before_move": "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.mp4",
-      "path_after_move": "stability_defin atone/asymptotic_local/lyapunov_asymptotic_local.mp4",
-      "topic": "stability_defin atone",
+      "path_before_move": "stability_definatone/asymptotic_local/lyapunov_asymptotic_local.mp4",
+      "path_after_move": "stability_definatone/asymptotic_local/lyapunov_asymptotic_local.mp4",
+      "topic": "stability_definatone",
       "duration_s": 47.0,
       "size_bytes": 6136046,
       "sample_fractions": [
@@ -1227,9 +1227,9 @@
       "background": "white"
     },
     {
-      "path_before_move": "stability_defin atone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
-      "path_after_move": "stability_defin atone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
-      "topic": "stability_defin atone",
+      "path_before_move": "stability_definatone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
+      "path_after_move": "stability_definatone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4",
+      "topic": "stability_definatone",
       "duration_s": 62.0,
       "size_bytes": 1052409,
       "sample_fractions": [
@@ -1251,9 +1251,9 @@
       "background": "white"
     },
     {
-      "path_before_move": "stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
-      "path_after_move": "stability_defin atone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
-      "topic": "stability_defin atone",
+      "path_before_move": "stability_definatone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
+      "path_after_move": "stability_definatone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4",
+      "topic": "stability_definatone",
       "duration_s": 28.0,
       "size_bytes": 378793,
       "sample_fractions": [
@@ -1275,9 +1275,9 @@
       "background": "white"
     },
     {
-      "path_before_move": "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.mp4",
-      "path_after_move": "stability_defin atone/lyapunov_stability/lyapunov_stability_animation.mp4",
-      "topic": "stability_defin atone",
+      "path_before_move": "stability_definatone/lyapunov_stability/lyapunov_stability_animation.mp4",
+      "path_after_move": "stability_definatone/lyapunov_stability/lyapunov_stability_animation.mp4",
+      "topic": "stability_definatone",
       "duration_s": 27.0,
       "size_bytes": 5556364,
       "sample_fractions": [

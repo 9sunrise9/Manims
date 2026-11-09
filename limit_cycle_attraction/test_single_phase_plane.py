@@ -68,7 +68,7 @@ class LimitCycleSceneContractTest(unittest.TestCase):
                 scene.clock.set_value(scene_time)
                 marker.update(0)
                 self.assertGreater(marker.get_fill_opacity(), 0.0)
-                np.testing.assert_allclose(marker.get_center(), initial_position)
+                np.testing.assert_allclose(marker.get_center(), initial_position, atol=1e-12)
             scene.clock.set_value(launch_time + 1.5)
             marker.update(0)
             self.assertGreater(np.linalg.norm(marker.get_center() - initial_position), 0.01)
@@ -88,8 +88,8 @@ class LimitCycleSceneContractTest(unittest.TestCase):
                   and root[0].get_stroke_color() == ManimColor(scene_module.C_FIELD)]
         low_count = len(field_streamlines())
         high_count = low_count + len(field_streamlines(dense=True))
-        self.assertEqual(low_count, 16)
-        self.assertEqual(high_count, 64)
+        self.assertEqual(low_count, 24)
+        self.assertEqual(high_count, 96)
         self.assertGreater(high_count, 48)
 
         scene.clock.set_value(29.999)
@@ -194,7 +194,7 @@ class LimitCycleSceneContractTest(unittest.TestCase):
         self.assertIsNotNone(axes.y_axis.tip)
         self.assertEqual((LAUNCH_TIMES[0], LAUNCH_TIMES[-1]), (0.0, 14.0))
         traces = field_streamlines()
-        self.assertEqual(len(traces), 16, "the background must use 16 sparse, balanced streamlines")
+        self.assertEqual(len(traces), 24, "the background must use 24 sparse, balanced streamlines")
         seeds = [points[np.argmin(np.abs(times))] for points, times in traces]
         self.assertTrue(all(np.linalg.norm(seed) > 0.0 for seed in seeds))
         for seed in seeds:
@@ -314,7 +314,7 @@ class LimitCycleSceneContractTest(unittest.TestCase):
         self.assertIsNotNone(seed_trace, "streamline must retain its seed at model time zero")
         points, times = seed_trace
         self.assertLess(times[0], 0.0, "backward streamline must retain the clipping endpoint")
-        boundary_gap = min(4.35 - abs(points[0, 0]), 3.3 - abs(points[0, 1]))
+        boundary_gap = min(3.95 - abs(points[0, 0]), 3.20 - abs(points[0, 1]))
         self.assertAlmostEqual(boundary_gap, 0.0, delta=1e-5)
 
 

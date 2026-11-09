@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="title desc">
+  <title id="title">M01、M03、M05、M07 静态构图样张</title>
+  <desc id="desc">构图草图而非数值成片。M03 灰绿短线按给定参考解在 0 到 1 的经过时间取点；M05 椭圆仅表达剪切关系。M07 的物理状态与误差视图属于同一张样张。各图框内无文字，细线只表示真实对象或对象对应关系。</desc>
+  <style>
+    .heading { font: 600 17px system-ui, sans-serif; fill: var(--fg, #333333); }
+    .caption { font: 600 14px system-ui, sans-serif; fill: var(--fg, #333333); }
+    .axis { fill: none; stroke: var(--fg, #333333); stroke-width: 1.5; stroke-linecap: round; }
+    .threshold { fill: none; stroke: var(--border, #8C99A6); stroke-width: 1.5; stroke-dasharray: 3 5; }
+    .state { fill: var(--c1, #C026A7); stroke: var(--c1, #C026A7); stroke-width: 1.2; }
+    .history-snapshot { fill: none; stroke: var(--c1, #C026A7); stroke-opacity: .42; stroke-width: 1.5; }
+    .reference { fill: var(--c2, #70877B); stroke: var(--c2, #70877B); stroke-width: 1.2; }
+    .reference-path { fill: none; stroke: var(--c2, #70877B); stroke-width: 1.8; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; }
+    .initial-set { fill: none; stroke: var(--c3, #718C8A); stroke-width: 1.8; stroke-dasharray: 5 4; }
+    .flow-image { fill: none; stroke: var(--c4, #4E8C83); stroke-width: 2.2; }
+    .tolerance { fill: none; stroke: var(--accent, #D39A24); stroke-width: 1.8; stroke-dasharray: 6 5; }
+    .stable-subspace { fill: none; stroke: var(--muted, #7B8990); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
+    .stable-direction { fill: none; stroke: var(--muted, #7B8990); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .deviation { fill: none; stroke: var(--c6, #7B8990); stroke-width: 1.8; stroke-linecap: round; }
+    .separator { fill: none; stroke: var(--border, #8C99A6); stroke-width: 1; stroke-opacity: .42; }
+    .time-rail { fill: none; stroke: var(--border, #8C99A6); stroke-width: 1.2; stroke-linecap: round; }
+  </style>
+
+  <text class="heading" x="24" y="28">静态构图样张｜示意而非成片；框内无字，M03短弧按参考解取点</text>
+  <path class="separator" d="M480 42V604 M20 314H940" />
+
+  <!-- Captions sit outside the animation-frame sketches. -->
+  <text class="caption" x="28" y="55">M01 · 滞环</text>
+  <text class="caption" x="500" y="55">M03 · 有限时域连续依赖</text>
+  <text class="caption" x="28" y="338">M05 · LTV 状态转移</text>
+  <text class="caption" x="500" y="338">M07 · 同步物理 / 误差视图</text>
+
+  <!-- M01: full lower branch includes the initial input; equal-u records are hollow. -->
+  <g aria-label="M01 composition sketch">
+    <path class="axis" d="M54 183H450 M244 80V270" />
+    <path class="threshold" d="M151 100V255 M337 100V255" />
+    <path class="state" d="M54 222H337" />
+    <path class="state" d="M151 133H450" />
+    <circle class="history-snapshot" cx="244" cy="222" r="6.5" />
+    <circle class="history-snapshot" cx="244" cy="133" r="6.5" />
+    <circle class="state" cx="188" cy="222" r="5.5" />
+  </g>
+
+  <!-- M03: true local reference arc; current disturbance remains inside its exact image disk. -->
+  <g aria-label="M03 composition sketch">
+    <path class="axis" d="M532 240H930 M650 83V263" />
+    <circle class="initial-set" cx="760" cy="240" r="10" />
+    <polyline class="reference-path" points="760,240 762,211.4 756.7,181.7 743.5,152.9 722.6,127.9" />
+    <circle class="reference" cx="760" cy="240" r="2.5" />
+    <circle class="tolerance" cx="722.6" cy="127.9" r="44" />
+    <circle class="flow-image" cx="722.6" cy="127.9" r="12.1" />
+    <circle class="reference" cx="722.6" cy="127.9" r="2.5" />
+    <circle class="state" cx="726.5" cy="121.8" r="2.5" />
+    <path class="time-rail" d="M547 286H913 M547 279V293 M913 279V293" />
+    <circle class="state" cx="913" cy="286" r="3.5" />
+  </g>
+
+  <!-- M05: the stable subspace lies on the horizontal axis; the ellipse is schematic and unclipped. -->
+  <g aria-label="M05 composition sketch">
+    <path class="axis" d="M54 492H450 M250 356V596" />
+    <path class="stable-subspace" d="M70 492H250" />
+    <circle class="initial-set" cx="250" cy="492" r="24" />
+    <ellipse class="flow-image" cx="250" cy="492" rx="156" ry="10" transform="rotate(-2 250 492)" />
+    <path class="stable-direction" d="M234 492H246 M242 488L246 492L242 496" />
+    <circle class="state" cx="230" cy="492" r="4" />
+    <circle class="axis" cx="250" cy="492" r="2.8" />
+    <circle class="state" cx="406" cy="486.6" r="5.5" />
+  </g>
+
+  <!-- M07: one card, two equal-scale synchronized views with the same solid offset vector. -->
+  <g aria-label="M07 synchronized two-view composition sketch">
+    <path class="separator" d="M724 354V554" />
+    <path class="axis" d="M535 467H708 M621 382V535 M741 467H914 M828 382V535" />
+    <polyline class="reference-path" points="655.1,452.6 651.5,446.1 646.8,440.5 641,435.9 634.4,432.5" />
+    <circle class="reference" cx="648" cy="442" r="5" />
+    <circle class="state" cx="676" cy="426" r="5.5" />
+    <path class="deviation" d="M648 442L676 426" />
+    <circle class="axis" cx="828" cy="467" r="4" />
+    <circle class="state" cx="856" cy="451" r="5.5" />
+    <path class="deviation" d="M828 467L856 451" />
+    <path class="time-rail" d="M548 565H906 M548 558V572 M906 558V572" />
+    <circle class="state" cx="712" cy="565" r="4" />
+  </g>
+</svg>

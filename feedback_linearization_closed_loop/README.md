@@ -118,7 +118,7 @@ F_s(x_1,x_2)=(x_1,\ x_2+s x_1^2),\qquad s:1\to0 .
 
 图层顺序（z_index）：网 0 → 轴 1 → 轴端箭头 2 → 轴标签 3 → 淡色全轨迹 4 → 亮尾迹 5 → 状态点 6 → 读数底板 9 → 公式 10（`FORMULA_Z_INDEX`）。
 
-背景流线由 `stability_defin atone/_shared/mapped_flow_field.py` 积分后冻结，源场是物理闭环
+背景流线由 `stability_definatone/_shared/mapped_flow_field.py` 积分后冻结，源场是物理闭环
 `closed_rhs(x)`。每个固定 \(s\) 显示
 \[
 \dot y=DF_s(x)\,closed\_rhs(x),\qquad y=F_s(x),
