@@ -713,6 +713,11 @@ class PendulumScene(Scene):
             self.disturbance_arrow, bob, direction, DISTURBANCE_ARROW_SCALE * d
         )
 
+        self.net_force_arrow.set_opacity(0.0)
+        self.para_line_3.set_opacity(0.0)
+        self.para_line_4.set_opacity(0.0)
+        self.friction_label.set_opacity(0.0)
+        self.force_label.set_opacity(0.0)
 
         self._update_disturbance_mark(bob, t)
         self.pivot_cue.set_stroke(
