@@ -11,6 +11,18 @@ C_BLUE = "#286DB4"
 C_RED  = "#C23B4A"
 C_GRAY = "#77828B"
 
+# ── Composition: 3:2 canvas around the projected attractor ──────────────
+# Projected content (both trails, axes, tips and labels) spans 9.08 x 6.45
+# frame units; this frame leaves ~0.71 horizontal and ~0.28 vertical units.
+FRAME_HEIGHT = 7.0
+config.pixel_width, config.pixel_height = 1200, 800
+config.frame_rate = 30
+config.frame_height = FRAME_HEIGHT
+config.frame_width = FRAME_HEIGHT * config.pixel_width / config.pixel_height
+# Camera aim point that centres the projected attractor in that frame
+# (solved against the renderer's projection: 0.70 horizontal, 0.28 vertical).
+FRAME_CENTER = np.array([-0.021134, 0.185133, 0.274309])
+
 
 
 # ── Lorenz integration ───────────────────────────────────────────
@@ -26,7 +38,7 @@ class LorenzChaos(ThreeDScene):
         self.set_camera_orientation(
             phi=62 * DEGREES,
             theta=-45 * DEGREES,
-            frame_center=np.array([0.0, 0.0, 0.0]),
+            frame_center=FRAME_CENTER,
         )
 
         axes = ThreeDAxes(

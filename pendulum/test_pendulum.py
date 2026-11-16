@@ -282,6 +282,7 @@ def test_display_radius_rod_width_and_frame_containment() -> None:
     assert TRAJECTORY.controller_enabled_at(CAPTURE_TIME + 1e-6)
     assert not TRAJECTORY.controller_enabled_at(END_TIME)
 
+    center = scene_module.FRAME_CENTER
     half_width = config.frame_width / 2.0
     half_height = config.frame_height / 2.0
     margin = 0.30
@@ -303,8 +304,8 @@ def test_display_radius_rod_width_and_frame_containment() -> None:
         for origin, vector_direction, signed_length in vectors:
             end = origin + signed_length * vector_direction
             for point in (origin, end):
-                assert abs(point[0]) + margin <= half_width
-                assert abs(point[1]) + margin <= half_height
+                assert abs(point[0] - center[0]) + margin <= half_width
+                assert abs(point[1] - center[1]) + margin <= half_height
 
 
 def test_single_clock_synchronizes_geometry_without_frame_integration() -> None:
@@ -367,10 +368,11 @@ def test_single_clock_synchronizes_geometry_without_frame_integration() -> None:
 
 
 def test_output_configuration_and_timeline() -> None:
-    expected = (960, 540, 15) if PREVIEW else (1280, 720, 30)
+    expected = (700, 630, 15) if PREVIEW else (1400, 1260, 30)
     assert (config.pixel_width, config.pixel_height, config.frame_rate) == expected
     assert config.background_color.to_hex().lower() == "#ffffff"
-    assert config.frame_height == pytest.approx(6.6)
+    assert config.frame_height == pytest.approx(6.3)
+    assert config.frame_width == pytest.approx(7.0)
 
     assert INTRODUCTION_S == 0.0
     assert CROSSFADE_S == pytest.approx(0.0)
