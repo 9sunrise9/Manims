@@ -84,13 +84,17 @@ def _cli_resolution_requested() -> bool:
 
 if not _cli_resolution_requested():
     if PREVIEW:
-        config.pixel_width, config.pixel_height, config.frame_rate = 960, 540, 15
+        config.pixel_width, config.pixel_height, config.frame_rate = 700, 630, 15
     else:
-        config.pixel_width, config.pixel_height, config.frame_rate = 1280, 720, 30
+        config.pixel_width, config.pixel_height, config.frame_rate = 1400, 1260, 30
 config.background_color = WHITE
-FRAME_HEIGHT = 6.6
+# Tight 10:9 composition.  Across the whole animation the ink spans
+# x in [-3.13, 2.94] and y in [-2.89, 2.72] scene units; this frame keeps at
+# least 0.34 units of clearance on every side at every swing phase.
+FRAME_HEIGHT = 6.3
 config.frame_height = FRAME_HEIGHT
 config.frame_width = FRAME_HEIGHT * config.pixel_width / config.pixel_height
+FRAME_CENTER = np.array([-0.09, -0.085, 0.0])
 
 if not _cli_flag_present(("--media_dir",)):
     config.media_dir = str(Path(__file__).resolve().parent / "media")
@@ -495,6 +499,7 @@ def theta_arc_points(angle: float, radius: float) -> np.ndarray:
 
 class PendulumScene(Scene):
     def construct(self):
+        self.camera.frame_center = FRAME_CENTER
         self.clock = ValueTracker(0.0)
         theta0, _ = TRAJECTORY.state_at(0.0)
         start = state_to_scene(theta0)
