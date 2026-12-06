@@ -382,7 +382,7 @@ c2a7bfa197c0f499db08f54ac7885b23f18c5b5821e5eb4c16240074a5d47bd3  Lecture2_3/ani
 方程、初值 `(1,2,3)`/`(1.5,2,3)`、RK4 `dt=0.005`、相机 `phi=62°/theta=-45°`、坐标轴与轨迹配色、
 27 s 与 720p30 均未改动；未添加任何文字。
 
-渲染（父执行）：`manim -qm --disable_caching chaos_lorenz/lorenz_chaos.py LorenzChaos`，退出码 0。
+渲染（父执行）：`manim --disable_caching chaos_lorenz/lorenz_chaos.py LorenzChaos`，退出码 0。
 
 | 路径 | 说明 |
 |---|---|
