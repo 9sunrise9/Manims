@@ -16,7 +16,7 @@ cd /workspace/Manims/involutivity
 export PATH=/workspace/.venvs/manim/bin:$PATH
 PYTHONDONTWRITEBYTECODE=1 python -B -m unittest test_involutivity -v
 INVOLUTIVITY_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 \
-  /workspace/.venvs/manim/bin/manim -ql --format mp4 --media_dir ./media \
+  /workspace/.venvs/manim/bin/manim --format mp4 --media_dir ./media \
   involutivity.py Involutivity
 PYTHONDONTWRITEBYTECODE=1 \
   /workspace/.venvs/manim/bin/manim --format mp4 --media_dir ./media \

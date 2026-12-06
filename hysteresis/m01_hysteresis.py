@@ -38,7 +38,7 @@ virtualenv and no ``.manim-env.sh``.
 Preview only -- fast iteration, NOT the deliverable (960x720@15, 4:3 kept so the
 framing is identical to the master):
 
-    M01_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 manim -ql --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis
+    M01_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis
 
 Final deliverable (1440x1080@30, 14.0 s, 420 frames):
 

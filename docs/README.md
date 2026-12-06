@@ -51,7 +51,7 @@ manim-slides render --CE -- lyapunov/Laypnuov.py LyapunovGuidance2DSlide -qh
 单初值李雅普诺夫稳定性演示：
 
 ```bash
-manim render -q h --resolution 1440,1080 --frame_rate 30 \
+manim render \
   "Manims/stability_definatone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 ```
 全局稳定但非吸引（保守 Duffing，`GlobalStability`）：
@@ -65,7 +65,7 @@ manim render -q h --resolution 1440,1080 --frame_rate 30 \
 全局渐近稳定（阻尼 Duffing，`GlobalAsymptoticStability`）：
 
 ```bash
-manim render -q h --resolution 1440,1080 --frame_rate 30 \
+manim render \
   --media_dir 'stability_definatone/global_asymptotic_stability' \
   'stability_definatone/global_asymptotic_stability/global_asymptotic_stability.py' GlobalAsymptoticStability
 ```

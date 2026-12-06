@@ -106,7 +106,7 @@ ffmpeg -f null -: 全片解码无错
 渲染命令（模块已钉死 1920×1440 / 30 fps，媒体目录固定在本目录的 `media/`）：
 
 ```bash
-manim -qh --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
+manim --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
 ```
 
 ### 资产与 SHA-256
@@ -158,7 +158,7 @@ python3 -B -m unittest test_lyapunov_level_surface_3d
 
 # 渲染（模块已钉死 1920x1440 / 30 fps，媒体目录固定在本目录的 media/）
 # 注意：-qh 本身不改变输出分辨率，模块级 config 才是权威；渲染后必须实测 ffprobe 与哈希。
-manim -qh --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
+manim --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
 
 # 交付件：复制成片，抽海报与末帧
 cp media/videos/LyapunovLevelSurface3D.mp4 lyapunov_level_surface_3d.mp4

@@ -56,7 +56,7 @@ PYTHONDONTWRITEBYTECODE=1 python -B -m unittest test_involutivity -v
 
 # low-res preview (optional, 960x540 15fps; no -p)
 INVOLUTIVITY_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 \
-  /workspace/.venvs/manim/bin/manim -ql --format mp4 --media_dir ./media \
+  /workspace/.venvs/manim/bin/manim --format mp4 --media_dir ./media \
   involutivity.py Involutivity
 
 # final render (1920x1080 30fps, local media tree)
