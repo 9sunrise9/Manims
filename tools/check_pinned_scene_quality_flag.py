@@ -399,10 +399,14 @@ def scan(root: Path) -> list[str]:
                 for name, policy in policies.items():
                     if re.search(rf"(?<![\w.]){re.escape(name)}(?![\w])", command) is None:
                         continue
+                    overwritten = _overwritten_fields(policy, flags)
+                    # A quality preset also sets frame rate. Delete it only when
+                    # every field it sets is overwritten, so a pixel-only pin
+                    # does not drop a frame rate the preset still applies.
                     swallowed = [
                         flag
                         for flag in flags
-                        if _fields_for_flag(flag) & _overwritten_fields(policy, flags)
+                        if _fields_for_flag(flag) <= overwritten
                     ]
                     if not swallowed:
                         continue

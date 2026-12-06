@@ -138,7 +138,9 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "scene.py",
                 "PREVIEW = False\n"
                 "if not PREVIEW:\n"
-                "    config.pixel_width = 1400\n",
+                "    config.pixel_width = 1400\n"
+                "    config.pixel_height = 1260\n"
+                "    config.frame_rate = 30\n",
             )
             _write(root, "README.md", "manim -qh scene.py Scene\n")
             errors = CHECK.scan(root)
@@ -192,6 +194,22 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("lyapunov_level_surface_3d.py", errors[0])
+
+    def test_quality_preset_stays_when_frame_rate_still_applies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root,
+                "scene.py",
+                "config.pixel_width = 1920\n"
+                "config.pixel_height = 1440\n",
+            )
+            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            self.assertEqual(CHECK.scan(root), [])
+            _write(root, "README.md", "manim -r 1920,1440 scene.py Scene\n")
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("-r 1920,1440", errors[0])
 
     def test_repository_commands_do_not_target_a_pinned_scene(self) -> None:
         self.assertEqual(CHECK.scan(ROOT), [])
