@@ -79,7 +79,7 @@ Usage
 -----
     manim --format mp4 lyapunov_2d_manim.py Lyapunov2D
 
-    LYAPUNOV_PREVIEW=1 manim -pql lyapunov_2d_manim.py Lyapunov2D
+    LYAPUNOV_PREVIEW=1 manim -p lyapunov_2d_manim.py Lyapunov2D
 
 The default render produces the 1440x1080 @ 30 fps delivery spec (30 s: 28.5 s
 of linear motion plus a 1.5 s frozen final frame).  The preview environment

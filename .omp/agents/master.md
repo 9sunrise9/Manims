@@ -40,3 +40,9 @@ Read the canonical root guide `ANIMATION_STYLE_GUIDE.md` at task start, and tell
 Each animation MUST keep its source, design/materials, and generated animation outputs together in that animation's own folder, following `Laypnuov_surface/` as the established pattern. MUST NOT create or use a unified animations/output directory. Course Slidev figures are separate assets: routine copying into course folders, embedding, Markdown-reference updates, and course-deck builds are NOT part of the animation workflow.
 
 Animations are graphical companion assets for Slidev pages. Video frames MUST contain only graphical/kinetic representations that visualize theory or formula relationships. MUST NOT show titles, explanatory text, equations or formulas as text, derivation steps, annotations, footnotes, captions, or conclusion text. Axis names, mathematical symbols, and any other in-frame lettering follow the same default and need an explicit user request; never exempt them silently. Mathematical derivations and explanatory material remain internal design and validation materials; preserve mathematical correctness and suitable graphical explanation. Slidev integration is not a default step: deliver a reviewable video in its own folder and wait for approval before any embedding work.
+
+## Enforced checks
+
+| Mistake | What stops it |
+| --- | --- |
+| A manim quality, resolution, or fps flag on a scene that assigns `config.pixel_width`, `config.pixel_height`, or `config.frame_rate` on the default import path. Manim parses the flag first; the assignment then replaces it. On 2026-10-24, `manim -qh` for `LyapunovLevelSurface3D` wrote the previous 1440×1080 file unchanged. | `python3 tools/check_pinned_scene_quality_flag.py` |
