@@ -94,19 +94,104 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             )
             self.assertEqual(CHECK.scan(root), [])
 
-    def test_cli_guard_keeps_an_explicit_quality_flag(self) -> None:
+    def test_cli_guard_keeps_only_the_flags_it_checks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _write(
                 root,
                 "pendulum.py",
+                "import sys\n"
                 "def _cli_resolution_requested():\n"
-                "    return False\n"
+                "    for arg in sys.argv[1:]:\n"
+                "        if arg.startswith('-q'):\n"
+                "            return True\n"
+                "    return '--quality' in sys.argv or '--fps' in sys.argv\n"
                 "if not _cli_resolution_requested():\n"
                 "    config.pixel_width, config.pixel_height, config.frame_rate = 1400, 1260, 30\n",
             )
             _write(root, "README.md", "manim -ql pendulum.py Pendulum\n")
             self.assertEqual(CHECK.scan(root), [])
+            _write(root, "README.md", "manim -r 1920,1080 pendulum.py Pendulum\n")
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("-r 1920,1080", errors[0])
+
+    def test_quoted_quality_preset_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "scene.py", HISTORICAL_ASSIGNMENT)
+            _write(
+                root,
+                "README.md",
+                "manim --quality='h' scene.py Scene\nmanim -q 'h' scene.py Scene\n",
+            )
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(any("--quality='h'" in error for error in errors))
+            self.assertTrue(any("-q 'h'" in error for error in errors))
+
+    def test_not_preview_body_is_the_default_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root,
+                "scene.py",
+                "PREVIEW = False\n"
+                "if not PREVIEW:\n"
+                "    config.pixel_width = 1400\n",
+            )
+            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("-qh", errors[0])
+
+    def test_uncalled_function_does_not_pin_the_scene(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root,
+                "scene.py",
+                "def unused():\n"
+                "    config.pixel_width = 1400\n",
+            )
+            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            self.assertEqual(CHECK.scan(root), [])
+            _write(
+                root,
+                "scene.py",
+                "def _apply_pane_size():\n"
+                "    config.pixel_width = 1920\n"
+                "    config.pixel_height = 1440\n"
+                "class Scene:\n"
+                "    def __init__(self):\n"
+                "        _apply_pane_size()\n",
+            )
+            _write(root, "README.md", "manim -r 1920,1440 scene.py Scene\n")
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("-r 1920,1440", errors[0])
+
+    def test_chained_commands_keep_their_own_flags(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, "global_stability.py", "x = 1\n")
+            _write(root, "lyapunov_level_surface_3d.py", HISTORICAL_ASSIGNMENT)
+            _write(
+                root,
+                "README.md",
+                "manim -qh global_stability.py GlobalStability && "
+                "manim lyapunov_level_surface_3d.py LyapunovLevelSurface3D\n",
+            )
+            self.assertEqual(CHECK.scan(root), [])
+            _write(
+                root,
+                "README.md",
+                "manim global_stability.py GlobalStability && "
+                "manim -qh lyapunov_level_surface_3d.py LyapunovLevelSurface3D\n",
+            )
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("lyapunov_level_surface_3d.py", errors[0])
 
     def test_repository_commands_do_not_target_a_pinned_scene(self) -> None:
         self.assertEqual(CHECK.scan(ROOT), [])
