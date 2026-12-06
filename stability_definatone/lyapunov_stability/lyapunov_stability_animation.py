@@ -43,13 +43,13 @@ T_ORBIT_START + T_ORBIT_MOVE].  The 14-second interval displays two full laps at
 
 Render (run from repository root; media is stored beside this topic):
 
-    manim render -q h --resolution 1440,1080 --frame_rate 30 \
+    manim render \
         --media_dir "stability_definatone/lyapunov_stability" \
         "stability_definatone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 
 Quick low-resolution smoke render (identical timing):
 
-    LYAPUNOV_SMOKE=1 manim render -ql \
+    LYAPUNOV_SMOKE=1 manim render \
         --media_dir "stability_definatone/lyapunov_stability" \
         "stability_definatone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 """

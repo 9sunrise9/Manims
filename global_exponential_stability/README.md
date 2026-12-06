@@ -96,9 +96,9 @@ manim --media_dir ./media/resize-release --fps 30 --disable_caching --progress_b
 显式重复规格（与上面等价）：
 
 ```bash
-manim --media_dir ./media/resize-release -r 1920,1440 --fps 30 \
+manim --media_dir ./media/resize-release --fps 30 \
   global_exponential_stability.py GlobalExponentialStability
-manim --media_dir ./media/resize-release -r 1920,720 --fps 30 \
+manim --media_dir ./media/resize-release --fps 30 \
   global_exponential_stability.py ExponentialDistanceComparison
 ```
 
@@ -217,7 +217,7 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 以下为上一轮命令，仅作历史记录；本轮请使用第 7/8 节重新渲染两片并合成的命令：
 
 ```bash
-manim --media_dir ./media/current-release -r 1920,1080 --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/current-release --fps 30 --disable_caching --progress_bar none \
   global_exponential_stability.py GlobalExponentialStability ExponentialDistanceComparison
 ffmpeg -y -v error -i media/current-release/videos/global_exponential_stability/1080p30/GlobalExponentialStability.mp4 \
   -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -an -movflags +faststart global_exponential_stability.mp4
@@ -239,7 +239,7 @@ python -m pytest -q -o cache_dir=./media/pytest-cache test_global_exponential_st
 - 当前产物 SHA-256：`exponential_distance_comparison.mp4` 76210 bytes，`4fa3f8dfedf16cfd5c34df3a2344aaa9311aef2acec94b24262ee1eff902a`；当前 `global_exponential_stability.py` `7bab1f9ca9879c3c43ed4aeeeedfc2597d38a9bde495d25123c584868abc1800`；测试 `test_global_exponential_stability.py` `e2b7f8d4c72e48d1998661c192adaeedd27077e059ac25247363a14727ec39ed`。此轮第一片未重渲染，旧片哈希沿用 `87d8fd1e1c055f95c0fdd14fd0dddcab841c37d1a1feb7bd608b2b23b1ad4bdc`。
 渲染与交付命令：
 ```bash
-manim --media_dir ./media/decay-release -r 1920,720 --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/decay-release --fps 30 --disable_caching --progress_bar none \
   global_exponential_stability.py ExponentialDistanceComparison
 ffmpeg -y -v error -i media/decay-release/videos/global_exponential_stability/720p30/ExponentialDistanceComparison.mp4 \
   -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -an -movflags +faststart exponential_distance_comparison.mp4

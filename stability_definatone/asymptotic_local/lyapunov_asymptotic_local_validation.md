@@ -135,7 +135,7 @@ nb_frames=1410   nb_streams=1   duration=47.000000   size=1312597 B
 
 ```bash
 cd "stability_definatone/asymptotic_local"
-LYAPUNOV_SMOKE=1 manim render -ql --media_dir . \
+LYAPUNOV_SMOKE=1 manim render --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
 
@@ -145,7 +145,7 @@ LYAPUNOV_SMOKE=1 manim render -ql --media_dir . \
 
 ```bash
 cd "stability_definatone/asymptotic_local"
-manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir . \
+manim render --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
 
@@ -153,7 +153,7 @@ manim render -q h --resolution 1440,1080 --frame_rate 30 --media_dir . \
 
 ```bash
 cd "stability_definatone/asymptotic_local"
-manim render -q h --resolution 1440,1080 --frame_rate 30 -s --media_dir . \
+manim render -s --media_dir . \
     lyapunov_asymptotic_local.py LyapunovAsymptoticLocal
 ```
 
@@ -320,7 +320,7 @@ manim render -q h --resolution 1440,1080 --frame_rate 30 -s --media_dir . \
 
 - 源码现状（复核时间 2026-10-12）：`model_eqs`、`state_x1/x2`、`tag_x1/x2` 组成的 `state_panel` 早已存在，经 `to_corner(UL, buff=0.2)` 放在左上角；`refresh_state()` 读 `axes.p2c(partial_orbit.get_end())` 写入两位 `DecimalNumber`；唯一的 updater 先更新 `partial_orbit`、再 `dot.move_to(partial_orbit.get_end())`、最后调 `refresh_state(partial_orbit.get_end())`，所以面板数字、状态点、曲线末端三者同帧一致。面板随点一起淡入（9.0 s 前），运动段 9.0–16.0 s 全程跟随，此后冻结。
 - rev.3 旧成片核验（2026-10-12）：文件时间戳为 2026-10-11 23:15、305354 B；该旧文件与当时源码不符。t=8.0 s 与 t=13.0 s 的旧片左上角 300×400 px 区域均无墨迹。以下旧截图测量不代表 rev.6。
-  `manim render -q h --resolution 1440,1080 --frame_rate 30 lyapunov_stability_animation.py LyapunovStabilityAnimation`
+  `manim render lyapunov_stability_animation.py LyapunovStabilityAnimation`
 - rev.6 新成片实测：`codec_name=h264 profile=High pix_fmt=yuv420p width=1440 height=1080 r_frame_rate=30/1 nb_frames=600 duration=20.000000 size=425377 B`；整片 `ffmpeg -xerror` 全解码无错。打开成片检查首帧、读数帧与末帧，布局完整且未见裁切；本次未做浏览器播放测试。
 - **像素换算（版本界定）**：旧成片的 313.875 px/状态单位与本节以下像素点坐标/OCR表格均属于此前版式，只能视为历史证据。rev.6 单初值场景的坐标轴 `x_length=11.7` 对应状态范围 `[-1.82, 1.82]`，故比例为 `11.7 / 3.64 × 101.25 = 325.45 px/状态单位`（1440×1080、14.2222×10.6667 相机画幅）；旧表格不得用此新比例重新解释。
 

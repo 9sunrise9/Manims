@@ -178,7 +178,7 @@ Raster-grade diagnostics (σ level): fixed-geometry peak at σ=−0.1 (t=0.789) 
 
 ## 渲染与编码（真实命令，命令与输出路径同见 `media/single-clock/verification.json`）
 
-- 正式顶部：`cd local_exponential_stability && /opt/miniconda3/bin/python -m manim render --quality h --disable_caching local_exponential_stability.py LocalExponentialStability`，模块自身把画幅定成 1920×1440@30，日志 `media/single-clock/logs/formal_render.log`；manim.cfg 的 `video_dir=./media/videos` 使输出落在 `media/videos/LocalExponentialStability.mp4`，再复制到场景根目录。
+- 正式顶部：`cd local_exponential_stability && /opt/miniconda3/bin/python -m manim render --disable_caching local_exponential_stability.py LocalExponentialStability`，模块自身把画幅定成 1920×1440@30，日志 `media/single-clock/logs/formal_render.log`；manim.cfg 的 `video_dir=./media/videos` 使输出落在 `media/videos/LocalExponentialStability.mp4`，再复制到场景根目录。
 - 预览：同命令加 `LOCAL_ES_PREVIEW=1`，960×720@15，133 帧。
 - 合成：`ffmpeg -i local_exponential_stability.mp4 -i local_exponential_distance.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS[top];[1:v]setpts=PTS-STARTPTS[bottom];[top][bottom]vstack=inputs=2[v]" -map "[v]" -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -fps_mode cfr -r 30 -an -movflags +faststart local_exponential_stability_composite.mp4`。逐行同宽拼接，不缩放。
 

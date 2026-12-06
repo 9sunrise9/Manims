@@ -188,7 +188,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest test_m01_hysteresis -v
 Preview only — fast iteration, **not** the deliverable:
 
 ```bash
-M01_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 manim -ql --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis
+M01_PREVIEW=1 PYTHONDONTWRITEBYTECODE=1 manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis
 ```
 
 Final deliverable:
@@ -223,7 +223,7 @@ were made by the parent agent on the 2026-11-01 working tree:
   geometry/mapping regressions (`SceneMappingTest` ×1, `BackgroundGridTest` ×5,
   `AxisFramingTest` ×1). The first run of this build reported 25 tests OK; that run predates
   the hardening of the clearance check and is history (§8).
-* `M01_PREVIEW=1 … manim -ql --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis`
+* `M01_PREVIEW=1 … manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis`
   → exit code 0; preview written to `media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`
   (960×720@15, 4:3 kept). It exists for fast framing checks and is not the deliverable; no
   separate review of it is claimed here.
