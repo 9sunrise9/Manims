@@ -37,6 +37,7 @@ class RasterCalibrationTests(unittest.TestCase):
                 self.set_camera_orientation(
                     phi=scene.CAMERA_PHI, theta=scene.CAMERA_THETA,
                     zoom=scene.CAMERA_ZOOM,
+                    focal_distance=scene.CAMERA_FOCAL_DISTANCE,
                     frame_center=np.array(scene.CAMERA_FRAME_CENTER,
                                           dtype=float),
                 )

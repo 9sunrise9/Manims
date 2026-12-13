@@ -23,35 +23,35 @@ $$A=\begin{bmatrix}0&1&0\\0&0&1\\-2&-4&-3\end{bmatrix}.$$
 
 ## Two-axis homotopy
 
-For $s\in[0,1]$, $\beta=0.4$, and $\lambda(s)=16\beta s^2(1-s)^2$, the approved chart is
+For $s\in[0,1]$, the chart is the plain linear blend of identity and the chart map,
 
-$$H_s(x)=(1-s)x+s\Phi(x)+\lambda(s)x_2^2e_3
-=\begin{bmatrix}x_1\\x_2+s x_1^2\\x_3+2s x_1(x_2+x_1^2)+\lambda(s)x_2^2\end{bmatrix}.$$
+$$H_s(x)=(1-s)x+s\Phi(x)
+=\begin{bmatrix}x_1\\x_2+s x_1^2\\x_3+2s x_1(x_2+x_1^2)\end{bmatrix}.$$
 
-Thus $H_0=\mathrm{id}$ and $H_1=\Phi$ exactly, while $\lambda$ and $\lambda'$ vanish at both endpoints. Its triangular inverse is
+Thus $H_0=\mathrm{id}$ and $H_1=\Phi$ exactly, and there is **no extra, purely visual term**: every drawn object is the $H_s$ image of one fixed source line. Its triangular inverse is
 
 $$a=q_1,\quad b=q_2-sa^2,\quad p=q_2+(1-s)a^2,\quad
-x=H_s^{-1}(q)=\begin{bmatrix}a\\b\\q_3-2sap-\lambda(s)b^2\end{bmatrix}.$$
+x=H_s^{-1}(q)=\begin{bmatrix}a\\b\\q_3-2sap\end{bmatrix}.$$
 
 The Jacobian and determinant are
 
-$$DH_s(x)=\begin{bmatrix}1&0&0\\2sx_1&1&0\\2sx_2+6sx_1^2&2sx_1+2\lambda(s)x_2&1\end{bmatrix},\qquad \det DH_s=1.$$
+$$DH_s(x)=\begin{bmatrix}1&0&0\\2sx_1&1&0\\2sx_2+6sx_1^2&2sx_1&1\end{bmatrix},\qquad \det DH_s=1.$$
 
 The explicit global inverse proves each $H_s$ is a global diffeomorphism. The transported physical axes are
 
 $$x_1\text{-axis}: (a,sa^2,2sa^3),\qquad
-x_2\text{-axis}: (0,b,\lambda(s)b^2),\qquad
+x_2\text{-axis}: (0,b,0),\qquad
 x_3\text{-axis}: (0,0,c).$$
 
-Both $x_1$ and $x_2$ axes bend for $0<s<1$. The $x_2$ axis is straight at $s=1$ because $H_1=\Phi$ maps it to a line. In the opening design-chart phase, the three $z$ axes are drawn **dashed** (13 dashes, dash/void ratio 0.62) with a **hollow** arrowhead, while the physical axes are drawn **solid black** with a **solid filled** arrowhead; the distinction is carried by the stroke style alone, with no geometric offset, because at $s=1$ the $z_2$ and $z_3$ axes are exactly coincident with the $x_2$ and $x_3$ axes. The design axes are drawn above the physical axes so the coloured dashes stay visible where the two frames overlap. The six labels are pushed to opposite sides of their common axis direction ($0.72$ inside the tip, $0.66$ further along, $0.20$ across) and are drawn fixed-orientation: they are **never rotated**, so each keeps one fixed, screen-upright orientation for the whole timeline and only its position follows the axis tip. Neither the axis stroke, nor the arrowhead, nor the other label overprints them, and no label is ever drawn on the equation card. The black physical axes are drawn from the longer span `PHYSICAL_AXIS_SPANS = ((-8.00,8.00),(-42.00,42.00),(-4.00,4.00))`, the coloured dashed axes keeping the design span `AXIS_SPANS = ((-6.00,6.00),(-32.00,32.00),(-3.20,3.20))`; the two frames stay collinear at $s=1$ and differ only in stroke style and extent. During the transition the dashed $z$ axes disappear and only the black physical axes deform through $H_s$ to $s=0$.
+Only the $x_1$ axis bends, and it stays the cubic for the whole morph; the $x_2$ axis is straight at *every* chart parameter. In the opening design-chart phase, the three $z$ axes are drawn **dashed** (13 dashes, dash/void ratio 0.62) with a **hollow** arrowhead, while the physical axes are drawn **solid black** with a **solid filled** arrowhead; the distinction is carried by the stroke style alone, with no geometric offset, because at $s=1$ the $z_2$ and $z_3$ axes are exactly coincident with the $x_2$ and $x_3$ axes. The design axes are drawn above the physical axes so the coloured dashes stay visible where the two frames overlap. The six labels are pushed to opposite sides of their common axis direction ($0.72$ inside the tip, $0.66$ further along, $0.20$ across) and are drawn fixed-orientation: they are **never rotated**, so each keeps one fixed, screen-upright orientation for the whole timeline and only its position follows the axis tip. Neither the axis stroke, nor the arrowhead, nor the other label overprints them, and no label is ever drawn on the equation card. The black physical axes are drawn from the longer span `PHYSICAL_AXIS_SPANS = ((-8.00,8.00),(-42.00,42.00),(-4.00,4.00))`, the coloured dashed axes keeping the design span `AXIS_SPANS = ((-6.00,6.00),(-32.00,32.00),(-3.20,3.20))`; the two frames stay collinear at $s=1$ and differ only in stroke style and extent. During the transition the dashed $z$ axes disappear and only the black physical axes deform through $H_s$ to $s=0$.
 
 ### Axis visibility, direction and continuity
 
-An axis is the $H_s$ image of a straight source segment, so its *visible* part is the set of source parameters whose image lies inside the clip box. That set is bounded by **roots** of the box constraints, and the roots are computed by bisection on a fine bracket, so the visible end is a continuous function of $s$. Concretely, for the $x_2$ axis the transported curve is $(0,b,\lambda(s)b^2)$, and the constraint that bounds it is $\lvert\lambda(s)b^2\rvert\leq 3.30$, whose root is $b=\pm\sqrt{3.30/\lambda(s)}$ -- a smooth function of $s$ that diverges as $\lambda\to0$.
+An axis is the $H_s$ image of a straight source segment, so its *visible* part is the set of source parameters whose image lies inside the clip box. That set is bounded by **roots** of the box constraints, and the roots are computed by bisection on a fine bracket, so the visible end is a continuous function of $s$. Concretely, for the $x_2$ axis the transported curve is $(0,b,0)$ and the constraint that bounds it is $\lvert b\rvert\leq$ the $x_2$ bound of the axis box -- a constant, so the $x_2$ tip no longer moves with the chart parameter at all.
 
 Sampling the clipped points and keeping the last surviving sample instead makes the visible end jump a whole sample whenever the boundary crosses one. On the $x_2$ axis the source sampling step is $0.7$ chart units, about $94$ raster pixels, and the measured discontinuity was **$161.9$ px in a single frame** near $s\approx0.71$ (and again near $s\approx0.29$, where the surviving-sample count changed from eleven to nine). The root-based interval removes this: the largest second difference of the tip trajectory over the whole morph is now $37.7$ px, against $155.0$ px for the sampled clip.
 
-The **direction** of an axis at its positive end is the transported direction $DH_s e_i$, and the drawn arrowhead points along the projection of exactly that vector. For the $x_2$ axis, $DH_s e_2=(0,1,2\lambda(s)b)$, so the head points along the transported $x_2$ direction at every chart parameter -- verified to agree with the analytic $DH_s e_2$ projection to within $10^{-9}$. The head is a **screen-facing triangle**: the apex is the visible positive end, the base is a fixed distance behind it along the projected tangent, and the whole triangle is lifted back into the scene at the tip's own depth. A three-dimensional cone, by contrast, put its base ring in the plane perpendicular to the transported tangent; on the receding $x_2$ axis that ring projected almost onto the apex, so the arrow degenerated to a blob, and the helper vector used to orient the ring switched branch whenever the tangent came within $0.9$ of $e_z$ -- which, since $\lvert 2\lambda b\rvert/\sqrt{1+4\lambda^2b^2}>0.9$ for much of the morph, made the head flip orientation in mid-morph.
+The **direction** of an axis at its positive end is the transported direction $DH_s e_i$, and the drawn arrowhead points along the projection of exactly that vector. For the $x_2$ axis, $DH_s e_2=(0,1,0)$, so the head points along the transported $x_2$ direction at every chart parameter -- verified to agree with the analytic $DH_s e_2$ projection to within $10^{-9}$. The head is a **screen-facing triangle**: the apex is the visible positive end, the base is a fixed distance behind it along the projected tangent, and the whole triangle is lifted back into the scene at the tip's own depth. A three-dimensional cone, by contrast, put its base ring in the plane perpendicular to the transported tangent; under the old homotopy the $x_2$ tangent carried a $2\lambda(s)b$ third component, so the ring projected almost onto the apex, the arrow degenerated to a blob, and the helper vector used to orient the ring switched branch in mid-morph. With $DH_s e_2=(0,1,0)$ that failure mode is gone.
 
 Finally, the axis, its arrowhead and its label all read the **same** geometry helper. The axis was previously clipped to the axis box while the label anchor was clipped to the narrower subject box, so at $s=0$ the $x_2$ head and the $x_2$ label were $217$ raster pixels apart; sharing one helper removes that class of disagreement by construction.
 

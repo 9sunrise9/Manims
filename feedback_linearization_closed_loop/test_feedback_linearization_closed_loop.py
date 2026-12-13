@@ -7,7 +7,8 @@ from scipy.integrate import solve_ivp
 from scipy.linalg import expm
 from sympy import sympify
 import sympy
-from manim import Axes, MathTex, ValueTracker, FadeIn, FadeOut, config
+from manim import (Axes, DashedVMobject, ManimColor, MathTex, ValueTracker,
+                   FadeOut, config)
 from manim.animation.animation import prepare_animation
 import feedback_linearization_closed_loop as scene_module
 from feedback_linearization_closed_loop import FeedbackLinearizationClosedLoop
@@ -16,113 +17,27 @@ from feedback_linearization_closed_loop import (
     AXES_X_LENGTH, AXES_Y_LENGTH,
     GRID_COLOR, GRID_STEP_X, GRID_STEP_Y, TRAIL_SEGMENTS, TRAIL_WINDOW,
     T_MODEL_MORPH, T_MODEL_END, T_MODEL_START, T_MORPH, T_OPENING, T_REPLAY,
-    T_TWISTED_RUN, T_RESTORE, T_LABEL_SWITCH_SHARE_IN, T_LABEL_SWITCH_SHARE_OUT,
+    T_TWISTED_RUN, T_RESTORE, T_FRAME_SHOW, T_TOTAL,
     closed_rhs, phi, phi_inv, alpha, v, analytic_z, analytic_state, F_s, DF_s,
-    initial_state, build_trajectory_data, _partial_history, make_instantaneous_field,
-    mapped_minimum_clearance, DISPLAY_CLEARANCE_SCENE,
+    initial_state, build_trajectory_data, _partial_history,
     make_history_curve, make_recent_trail, make_state_dot, make_warped_net,
     make_warped_x_axis, make_warped_y_axis, make_fs_axis_decor,
-    make_formula, visible_fs_x_endpoint, x_label_position,
+    make_formula, make_legend, make_legend_rows, make_z_axes,
+    make_z_axis_labels, _stage_opacity, _z_axes_reveal,
+    visible_fs_x_endpoint, x_label_position,
     AXES_COLOR, AXIS_LABEL_FONT_SIZE, AXIS_TIP_LENGTH, BOLD_TEX_TEMPLATE,
-    LABEL_FRAME_MARGIN, Y_LABEL_OFFSET, FORMULA_CONTENT_CLEARANCE,
-    FORMULA_COORD_CHANGE, FORMULA_FRAMES,
-    FORMULA_FONT_SIZE, FORMULA_MARGIN, FORMULA_REL_FONT_SIZE, FORMULA_REL_OPACITY,
-    FORMULA_SYSTEM,
+    Z_AXES_COLOR, LABEL_FRAME_MARGIN, Y_LABEL_OFFSET, FORMULA_CONTENT_CLEARANCE,
+    FORMULA_COORD_CHANGE, FORMULA_FRAMES, FORMULA_HOMOTOPY,
+    FORMULA_FONT_SIZE, FORMULA_MARGIN, FORMULA_SYSTEM,
 )
 
 
-
-class InstantaneousFieldTests(unittest.TestCase):
-    def test_segment_clearance_detects_crossings(self):
-        from feedback_linearization_closed_loop import _polyline_segment_distance
-        self.assertAlmostEqual(_polyline_segment_distance(
-            np.array([[-1., 0.], [1., 0.]]),
-            np.array([[0., -1.], [0., 1.]]),
-        ), 0.0)
-
-    def test_field_uses_frozen_pushforward_and_mapped_source_geometry(self):
-        axes = Axes(x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
-                    x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False)
-        warp, clock = ValueTracker(1.), ValueTracker(2.)
-        data = build_trajectory_data()
-        field = make_instantaneous_field(axes, warp, clock, data)
-        self.assertGreater(field.streamline_count, 0)
-        sample = np.array([0.7, -0.3])
-        expected = DF_s(sample, 1.) @ closed_rhs(sample)
-        z2 = sample[1] + sample[0] ** 2
-        assert_allclose(expected, [z2, -sample[0] - .8 * z2], atol=1e-12)
-        before = np.asarray(field[0].get_all_points()).copy()
-        warp.set_value(.4)
-        field.update(0)
-        after = np.asarray(field[0].get_all_points()).copy()
-        self.assertFalse(np.allclose(before, after))
-        self.assertEqual(clock.get_value(), 2.)
-
-    def test_local_layer_increases_near_trajectory_coverage_without_crossings(self):
-        from stability_flow_field import polyline_distance
-        axes = Axes(x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
-                    x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False)
-        data = build_trajectory_data()
-        field = make_instantaneous_field(axes, ValueTracker(1.), ValueTracker(0.), data)
-        background = field.background_field.source_lines
-        local = field.near_trajectory_field.source_lines
-        self.assertGreater(len(local), 0)
-        self.assertLessEqual(len(local), len(background) * 2.0)
-        self.assertEqual(field.near_trajectory_field.streamline_count, len(local))
-        paths = [np.asarray(md["states"]) for md in data]
-        prepared_paths = scene_module._PreparedClearancePaths(paths, axes)
-        clearances = {
-            id(line): mapped_minimum_clearance(
-                np.asarray(line.points)[:, :2], paths, axes, prepared_paths,
-            )
-            for line in (*background, *local)
-        }
-        self.assertTrue(all(
-            clearance >= DISPLAY_CLEARANCE_SCENE
-            for clearance in clearances.values()
-        ))
-        self.assertTrue(all(clearances[id(line)] < 1.5 for line in local))
-        # Measure unique path samples reached by nearby filaments. Local
-        # coverage must be substantial, while the sparse background stays sparse.
-        def mapped_polyline(points, s):
-            return np.asarray([axes.c2p(*F_s(point, s))[:2] for point in points])
-
-        def covered_fraction(lines, radius, s):
-            covered = total = 0
-            for path in paths:
-                sample = mapped_polyline(path[::20], s)
-                total += len(sample)
-                for point in sample:
-                    covered += min(float(np.min(polyline_distance(
-                        point[None, :], mapped_polyline(line.points[:, :2], s)
-                    ))) for line in lines) <= radius
-            return covered / total
-
-        for s in (0.0, 0.5, 1.0):
-            self.assertGreaterEqual(covered_fraction(local, 0.45, s), 0.25)
-            self.assertGreater(covered_fraction(local, 0.45, s),
-                               covered_fraction(background, 0.45, s))
-    def test_field_uses_frozen_pushforward_and_mapped_source_geometry(self):
-        axes = Axes(x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
-                    x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False)
-        warp, clock = ValueTracker(1.), ValueTracker(2.)
-        data = build_trajectory_data()
-        field = make_instantaneous_field(axes, warp, clock, data)
-        self.assertGreater(field.streamline_count, 0)
-        sample = np.array([0.7, -0.3])
-        expected = DF_s(sample, 1.) @ closed_rhs(sample)
-        z2 = sample[1] + sample[0] ** 2
-        assert_allclose(expected, [z2, -sample[0] - .8 * z2], atol=1e-12)
-        before = np.asarray(field[0][0].get_all_points()).copy()
-        warp.set_value(.4)
-        field.update(0)
-        after = np.asarray(field[0][0].get_all_points()).copy()
-        self.assertFalse(np.allclose(before, after))
-        self.assertEqual(clock.get_value(), 2.)
-    def test_formula_relation_matches_system_size_and_opacity(self):
-        formula = make_formula("z")
-        self.assertEqual(FORMULA_REL_FONT_SIZE, FORMULA_FONT_SIZE)
-        self.assertEqual(FORMULA_REL_OPACITY, 1.)
+class FieldRemovalTests(unittest.TestCase):
+    def test_no_streamline_layer_remains(self):
+        for name in ("make_instantaneous_field", "mapped_minimum_clearance",
+                     "_PreparedClearancePaths", "mapped_flow",
+                     "DISPLAY_CLEARANCE_SCENE"):
+            self.assertFalse(hasattr(scene_module, name), msg=name)
 
 
 def _vertical_count():
@@ -335,14 +250,14 @@ class AxisLabelLayoutTests(unittest.TestCase):
                 and points[:, 1].max() <= self.half_h - LABEL_FRAME_MARGIN)
 
     def test_x_label_stays_inside_the_frame_for_every_warp(self):
-        label = self._label("z_1")
+        label = self._label("x_1")
         for s in np.linspace(0., 1., 21):
             label.move_to(x_label_position(self.axes, float(s)))
             with self.subTest(s=round(float(s), 3)):
                 self.assertTrue(self._inside_frame(label.get_all_points()))
 
     def test_x_label_never_sits_on_the_frame_tip(self):
-        label = self._label("z_1")
+        label = self._label("x_1")
         for s in np.linspace(0., 1., 21):
             s = float(s)
             label.move_to(x_label_position(self.axes, s))
@@ -361,7 +276,7 @@ class AxisLabelLayoutTests(unittest.TestCase):
                     )
 
     def test_y_label_stays_inside_the_frame_and_off_the_tip(self):
-        label = self._label("z_2")
+        label = self._label("x_2")
         label.move_to(self.axes.c2p(*(np.array([0.0, Y_MAX]) + Y_LABEL_OFFSET)))
         points = label.get_all_points()
         self.assertTrue(self._inside_frame(points))
@@ -375,7 +290,7 @@ class AxisLabelLayoutTests(unittest.TestCase):
             )
 
     def test_x_label_never_sits_on_the_bent_axis(self):
-        label = self._label("z_1")
+        label = self._label("x_1")
         warp = ValueTracker(1.0)
         axis = make_warped_x_axis(self.axes, warp)
         for s in np.linspace(0., 1., 21):
@@ -394,7 +309,7 @@ class AxisLabelLayoutTests(unittest.TestCase):
                     )
 
     def test_x_label_clears_the_moving_trajectories(self):
-        label = self._label("z_1")
+        label = self._label("x_1")
         for s in np.linspace(0., 1., 21):
             s = float(s)
             label.move_to(x_label_position(self.axes, s))
@@ -517,10 +432,9 @@ class DryPlayScene(FeedbackLinearizationClosedLoop):
         self.model_clock = None
         self.replay_clock = None
         self.saw_replay = False
-        self.x1_label = None
-        self.x1_target_center = None
         self.snapshots = []
         self.plays = []
+        self.readout = None
 
     def play(self, *animations, **kwargs):
         animations = [prepare_animation(animation) for animation in animations]
@@ -539,8 +453,7 @@ class DryPlayScene(FeedbackLinearizationClosedLoop):
             animation.interpolate(1.0)
         self.update_mobjects(0.0)
 
-        record = {"x1_label": False, "restore": False, "formula_in": set(),
-                  "formula_out": set()}
+        record = {"restore": False, "marker_fade": False}
         for animation in value_animations:
             target = getattr(animation, "target_mobject", None)
             if target is None:
@@ -565,20 +478,16 @@ class DryPlayScene(FeedbackLinearizationClosedLoop):
                 record["restore"] = True
 
         for animation in animations:
-            target = getattr(animation, "target_mobject", None)
-            if isinstance(target, MathTex) and getattr(target, "tex_string", "") == "x_1":
-                self.x1_label = animation.mobject
-                self.x1_target_center = target.get_center().copy()
-                record["x1_label"] = True
             if isinstance(animation, FadeOut):
-                frame = _formula_frame(animation.mobject)
-                if frame is not None:
-                    record["formula_out"].add(frame)
-            if isinstance(animation, FadeIn):
-                frame = _formula_frame(animation.mobject)
-                if frame is not None:
-                    record["formula_in"].add(frame)
+                record["marker_fade"] = True
             animation.finish()
+        if self.readout is not None:
+            # which system the card shows while this play runs (the card is
+            # driven by the chart parameter, so its own opacity is the state)
+            record["z_opacity"] = float(
+                self.readout.z_system.get_stroke_opacity())
+            record["x_opacity"] = float(
+                self.readout.x_system.get_stroke_opacity())
         self.plays.append(record)
         self.update_mobjects(0.0)
         self.snapshots.append(self._net_geometry())
@@ -601,16 +510,6 @@ class DryPlayScene(FeedbackLinearizationClosedLoop):
 
     def wait(self, duration=1.0, stop_condition=None, frozen_frame=None):
         self.update_mobjects(0.0)
-
-
-def _formula_frame(mob):
-    """Coordinate frame of the readout carried by `mob`, or None."""
-    for sub in mob.get_family():
-        tex = getattr(sub, "tex_string", None)
-        for frame, system_tex in FORMULA_SYSTEM.items():
-            if tex == system_tex:
-                return frame
-    return None
 
 
 def _displayed_rows(system_tex):
@@ -652,10 +551,6 @@ class FormulaReadoutTests(unittest.TestCase):
             x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
             x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False,
         )
-
-    def _readout_tex(self, block):
-        return {sub.tex_string for sub in block.get_family()
-                if getattr(sub, "tex_string", None)}
 
     def _content_envelope(self):
         """Scene-space extent of the histories, trails and state dots over the run."""
@@ -705,77 +600,221 @@ class FormulaReadoutTests(unittest.TestCase):
                 atol=1e-12,
             )
 
-    def test_each_version_carries_only_its_own_system(self):
-        for frame in FORMULA_FRAMES:
-            block = make_formula(frame)
-            tex = self._readout_tex(block)
-            self.assertEqual(tex, {FORMULA_COORD_CHANGE, FORMULA_SYSTEM[frame]})
-            font_sizes = [sub.font_size for sub in block.get_family()
-                          if getattr(sub, "tex_string", None)
-                          and hasattr(sub, "font_size")]
-            self.assertEqual(len(font_sizes), 2)
-            for actual, expected in zip(sorted(font_sizes),
-                                        sorted((FORMULA_REL_FONT_SIZE,
-                                                FORMULA_FONT_SIZE))):
-                self.assertAlmostEqual(actual, expected)
+    def test_panel_stages_are_the_endpoints_and_the_homotopy(self):
+        clock, warp = ValueTracker(T_MODEL_START), ValueTracker(1.0)
+        panel = make_formula(clock, warp)
+        self.assertEqual(panel.z_system.tex_string, FORMULA_SYSTEM['z'])
+        self.assertEqual(panel.x_system.tex_string, FORMULA_SYSTEM['x'])
+        self.assertEqual(panel.q_system.tex_string, FORMULA_HOMOTOPY)
+        self.assertEqual(panel.relation.tex_string, FORMULA_COORD_CHANGE)
+        # the stages are exclusive: z only at s=1, x only at s=0, q strictly
+        # between -- including arbitrarily close to the endpoints
+        for s, shown in ((1.0, (1.0, 0.0, 0.0)),
+                         (0.999, (0.0, 1.0, 0.0)),
+                         (0.5, (0.0, 1.0, 0.0)),
+                         (0.001, (0.0, 1.0, 0.0)),
+                         (0.0, (0.0, 0.0, 1.0))):
+            warp.set_value(s)
+            panel.update(0)
+            actual = (float(panel.z_system.get_stroke_opacity()),
+                      float(panel.q_system.get_stroke_opacity()),
+                      float(panel.x_system.get_stroke_opacity()))
+            with self.subTest(s=s):
+                assert_allclose(actual, shown, atol=1e-9)
+        # mid-restore the endpoint ODEs are hidden and the clock is frozen
+        for s in (0.001, 0.2, 0.5, 0.8, 0.999):
+            self.assertAlmostEqual(_stage_opacity(s, 'z'), 0.0)
+            self.assertAlmostEqual(_stage_opacity(s, 'x'), 0.0)
+            self.assertAlmostEqual(_stage_opacity(s, 'q'), 1.0)
+        # the frozen-time marker rides next to the live held t exactly while
+        # 0 < s < 1, and the digit family stays above the opaque card
+        clock.set_value(T_MODEL_MORPH)
+        warp.set_value(0.5)
+        panel.update(0)
+        self.assertAlmostEqual(float(panel.t_const.get_stroke_opacity()), 1.0)
+        self.assertGreaterEqual(float(panel.t_value.get_z_index()),
+                                scene_module.FORMULA_Z_INDEX - 1)
+        for leaf in panel.t_value.family_members_with_points():
+            self.assertGreaterEqual(float(leaf.get_z_index()),
+                                    scene_module.FORMULA_Z_INDEX - 1)
+        for s in (0.0, 1.0):
+            warp.set_value(s)
+            panel.update(0)
+            self.assertAlmostEqual(float(panel.t_const.get_stroke_opacity()), 0.0)
 
-    def test_both_versions_share_one_top_left_anchor(self):
-        anchors = []
-        for frame in FORMULA_FRAMES:
-            points = make_formula(frame).get_all_points()
-            anchors.append([points[:, 0].min(), points[:, 1].max()])
-        for anchor in anchors[1:]:
-            assert_allclose(anchor, anchors[0], atol=1e-9)
+    def test_panel_readout_tracks_the_clock_and_the_chart_parameter(self):
+        clock, warp = ValueTracker(T_MODEL_START), ValueTracker(1.0)
+        panel = make_formula(clock, warp)
+        clock.set_value(T_MODEL_MORPH)
+        warp.set_value(0.44)
+        panel.update(0)
+        self.assertAlmostEqual(panel.t_value.get_value(), T_MODEL_MORPH)
+        self.assertAlmostEqual(panel.s_value.get_value(), 0.44)
+        # mid-restore only s moves: the readout shows the frozen model time
+        warp.set_value(0.11)
+        panel.update(0)
+        self.assertAlmostEqual(panel.t_value.get_value(), T_MODEL_MORPH)
+        self.assertAlmostEqual(panel.s_value.get_value(), 0.11)
 
-    def test_readout_fits_the_frame_and_clears_the_motion(self):
+    def test_readout_and_legend_stay_out_of_the_motion_envelope(self):
         min_x, max_x, min_y, max_y = self._content_envelope()
         half_w, half_h = config.frame_width / 2, config.frame_height / 2
-        for frame in FORMULA_FRAMES:
-            points = make_formula(frame).get_all_points()
-            left, right = points[:, 0].min(), points[:, 0].max()
-            bottom, top = points[:, 1].min(), points[:, 1].max()
-            with self.subTest(frame=frame):
-                self.assertGreaterEqual(left, -half_w + FORMULA_MARGIN - 1e-9)
-                self.assertLessEqual(right, half_w - FORMULA_MARGIN + 1e-9)
-                self.assertLessEqual(top, half_h - FORMULA_MARGIN + 1e-9)
-                self.assertGreaterEqual(bottom, -half_h + FORMULA_MARGIN - 1e-9)
-                # The readout sits fully above the moving trajectories, tails
-                # and dots, so it never occludes them. The enlarged picture
-                # moves the motion band, so the contract is stated as a
-                # vertical separation plus a real box non-overlap.
-                self.assertGreaterEqual(bottom, max_y + FORMULA_CONTENT_CLEARANCE)
-                overlaps = (left <= max_x and right >= min_x
-                            and bottom <= max_y and top >= min_y)
-                self.assertFalse(overlaps, "readout overlaps the motion envelope")
+        points = make_formula(ValueTracker(T_MODEL_START),
+                              ValueTracker(1.0)).card.get_all_points()
+        left, right = points[:, 0].min(), points[:, 0].max()
+        bottom, top = points[:, 1].min(), points[:, 1].max()
+        # the card carries the panel padding, so allow for it on every edge
+        self.assertGreaterEqual(left, -half_w + FORMULA_MARGIN
+                                - 2 * scene_module.FORMULA_PANEL_PADDING)
+        self.assertLessEqual(right, half_w - FORMULA_MARGIN + 1e-9)
+        self.assertLessEqual(top, half_h + 2 * scene_module.FORMULA_PANEL_PADDING)
+        # The readout sits fully above the moving trajectories, tails and
+        # dots, so it never occludes them.
+        self.assertGreaterEqual(bottom, max_y + FORMULA_CONTENT_CLEARANCE)
+        overlaps = (left <= max_x and right >= min_x
+                    and bottom <= max_y and top >= min_y)
+        self.assertFalse(overlaps, "readout overlaps the motion envelope")
+        # and the legend card is on its own paper below the readout
+        legend = make_legend(ValueTracker(1.0))
+        points = legend.card.get_all_points()
+        left, right = points[:, 0].min(), points[:, 0].max()
+        bottom, top = points[:, 1].min(), points[:, 1].max()
+        # the card carries the panel padding, so allow for it here
+        self.assertGreaterEqual(left, -half_w + FORMULA_MARGIN
+                                - 2 * scene_module.FORMULA_PANEL_PADDING)
+        self.assertLessEqual(right, half_w - FORMULA_MARGIN + 1e-9)
+        self.assertGreaterEqual(bottom, -half_h + FORMULA_MARGIN - 1e-9)
+        self.assertLessEqual(top, half_h - FORMULA_MARGIN + 1e-9)
+        self.assertLessEqual(right, min_x, "legend overlaps the motion envelope")
 
     def test_readout_switches_with_the_coordinate_frame(self):
         scene = DryPlayScene()
         scene.construct()
-        switches = [i for i, record in enumerate(scene.plays) if record["x1_label"]]
-        self.assertEqual(len(switches), 1, "exactly one z→x frame switch expected")
-        index = switches[0]
         restores = [i for i, record in enumerate(scene.plays) if record["restore"]]
         self.assertEqual(len(restores), 1)
-        self.assertLess(restores[0], index, "readout must switch after the restore")
-        # The twisted stage reads the z system, the replay reads the x system.
-        self.assertEqual(scene.plays[0]["formula_in"], {"z"})
-        for record in scene.plays[:index]:
-            self.assertNotIn("x", record["formula_in"])
-            self.assertNotIn("z", record["formula_out"])
-        # The z system leaves with the frame labels, the x system arrives right
-        # after: the two coordinate frames are never on screen together.
-        self.assertEqual(scene.plays[index]["formula_out"], {"z"})
-        self.assertEqual(scene.plays[index]["formula_in"], set())
-        self.assertEqual(scene.plays[index + 1]["formula_in"], {"x"})
-        self.assertEqual(scene.plays[index + 1]["formula_out"], set())
-        for record in scene.plays[index + 1:]:
-            self.assertNotIn("z", record["formula_in"])
+        fades = [i for i, record in enumerate(scene.plays) if record["marker_fade"]]
+        self.assertEqual(len(fades), 1)
+        self.assertEqual(fades[0], restores[0] + 1,
+                         "the twisted-chart markers leave after the restore")
+        # the readout is driven by the chart parameter itself: the z system
+        # is on the card during the twisted run, the x system during the
+        # replay, and the two never share a play
+        self.assertAlmostEqual(scene.plays[0]["z_opacity"], 1.0)
+        self.assertAlmostEqual(scene.plays[0]["x_opacity"], 0.0)
+        self.assertAlmostEqual(scene.plays[-1]["x_opacity"], 1.0)
+        self.assertAlmostEqual(scene.plays[-1]["z_opacity"], 0.0)
+        for record in scene.plays:
+            z, x = record.get("z_opacity"), record.get("x_opacity")
+            if z is not None:
+                self.assertNotAlmostEqual(z, x)
 
-    def test_readout_swap_shares_the_label_switch_window(self):
-        self.assertAlmostEqual(
-            T_LABEL_SWITCH_SHARE_OUT + T_LABEL_SWITCH_SHARE_IN, 1.)
-        for share in (T_LABEL_SWITCH_SHARE_OUT, T_LABEL_SWITCH_SHARE_IN):
-            self.assertGreater(share, 0.)
+    def test_the_label_switch_window_is_gone(self):
+        """The frame labels never swap: they are mapped-original throughout."""
+        self.assertFalse(hasattr(scene_module, "T_LABEL_SWITCH"))
+        self.assertFalse(hasattr(scene_module, "T_LABEL_SWITCH_SHARE_OUT"))
+        self.assertFalse(hasattr(scene_module, "T_LABEL_SWITCH_SHARE_IN"))
+        self.assertGreater(T_FRAME_SHOW, 0.0)
+
+
+class DualAxisTests(unittest.TestCase):
+    """Black mapped axes keep their identity; the blue dashed frame is z."""
+
+    def setUp(self):
+        self.axes = Axes(x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
+                         x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False)
+
+    def _data(self, mob):
+        return np.array([self.axes.p2c(np.array([*p[:2], 0.0]))[:2]
+                         for p in mob.get_all_points()])
+
+    def test_z_axes_are_the_true_straight_chart_axes(self):
+        warp = ValueTracker(1.0)
+        group = make_z_axes(self.axes, warp)
+        z1, z2 = group[0], group[1]
+        self.assertIsInstance(z1, DashedVMobject)
+        z1_data = self._data(z1)
+        z2_data = self._data(z2)
+        # z1 is the horizontal line z2 = 0, not the bent image of x1
+        assert_allclose(z1_data[:, 1], 0.0, atol=1e-9)
+        self.assertAlmostEqual(float(z1_data[:, 0].min()), X_MIN, places=6)
+        self.assertAlmostEqual(float(z1_data[:, 0].max()), X_MAX, places=6)
+        # z2 is the vertical line z1 = 0
+        assert_allclose(z2_data[:, 0], 0.0, atol=1e-9)
+        self.assertAlmostEqual(float(z2_data[:, 1].min()), Y_MIN, places=6)
+        self.assertAlmostEqual(float(z2_data[:, 1].max()), Y_MAX, places=6)
+        # the mapped x1 image is the parabola z2 = z1^2 at s=1, so it is
+        # never relabelled as z1; the x2 image coincides with z2
+        x_axis = make_warped_x_axis(self.axes, warp)
+        x_axis.update(0)
+        self.assertGreater(float(np.max(np.abs(self._data(x_axis)[:, 1]))), 0.5)
+        y_axis = make_warped_y_axis(self.axes, warp)
+        y_axis.update(0)
+        assert_allclose(self._data(y_axis)[:, 0], 0.0, atol=1e-9)
+        # the blue labels sit on the true axes
+        z1_label, z2_label = make_z_axis_labels(self.axes)
+        self.assertLess(abs(float(self.axes.p2c(z1_label.get_center())[1])), 0.4)
+        self.assertLess(abs(float(self.axes.p2c(z2_label.get_center())[0])), 0.5)
+        self.assertEqual(z1_label.get_color(), ManimColor(Z_AXES_COLOR))
+        # and neither label ever covers a trajectory point
+        for label in (z1_label, z2_label):
+            box = label.get_all_points()
+            data = np.array([self.axes.p2c(np.array([*p[:2], 0.0]))[:2] for p in box])
+            left, right = data[:, 0].min(), data[:, 0].max()
+            bottom, top = data[:, 1].min(), data[:, 1].max()
+            for md in build_trajectory_data():
+                for t in np.linspace(T_MODEL_START, T_MODEL_MORPH, 121):
+                    state = analytic_state(t, md['x0'])
+                    for s in np.linspace(0.0, 1.0, 41):
+                        point = F_s(state, s)
+                        inside = (left <= point[0] <= right
+                                  and bottom <= point[1] <= top)
+                        self.assertFalse(inside,
+                                         msg=f"a z label covers the motion at s={s}")
+
+    def test_the_z_frame_leaves_with_the_restore(self):
+        warp = ValueTracker(1.0)
+        group = make_z_axes(self.axes, warp)
+        z1 = group[0]
+        self.assertAlmostEqual(_z_axes_reveal(1.0), 1.0)
+        self.assertAlmostEqual(_z_axes_reveal(0.0), 0.0)
+        # the z frame belongs to the twisted chart only: shown at s = 1,
+        # hidden at every interior parameter, however close to s = 1
+        for s in (0.0, 0.03, 0.5, 0.9, 0.999):
+            self.assertAlmostEqual(_z_axes_reveal(s), 0.0)
+        self.assertAlmostEqual(_z_axes_reveal(1.0), 1.0)
+        for s, opacity in ((1.0, 1.0), (0.5, 0.0), (0.0, 0.0)):
+            warp.set_value(s)
+            group.update(0)
+            self.assertAlmostEqual(float(z1.get_stroke_opacity()), opacity,
+                                   places=6)
+
+    def test_legend_separates_black_mapped_axes_from_blue_new_coordinates(self):
+        x_row, z_row, grid_row = make_legend_rows()
+        self.assertEqual(x_row[0].get_stroke_color(), ManimColor(AXES_COLOR))
+        self.assertNotIsInstance(x_row[0], DashedVMobject)
+        # the black entry names the mapped axis set, not scalar coordinates
+        self.assertIn(r"F_s(x\text{-axes})", x_row[1].tex_string)
+        self.assertIsInstance(z_row[0], DashedVMobject)
+        self.assertEqual(z_row[0].get_stroke_color(), ManimColor(Z_AXES_COLOR))
+        self.assertEqual(z_row[1].tex_string, r"z_1,\ z_2")
+        # the faint mapped source grid is named on its own row
+        self.assertEqual(grid_row[0].get_stroke_color(),
+                         ManimColor(scene_module.GRID_COLOR))
+        self.assertIn(r"F_s(\text{source grid})", grid_row[1].tex_string)
+        for mob in (x_row[1], z_row[1], grid_row[1]):
+            self.assertAlmostEqual(mob.font_size, scene_module.LEGEND_FONT_SIZE)
+
+    def test_legend_hides_its_blue_row_when_the_z_frame_leaves(self):
+        warp = ValueTracker(1.0)
+        legend = make_legend(warp)
+        z_row = legend.rows[1]
+        warp.set_value(0.0)
+        legend.update(0)
+        self.assertAlmostEqual(float(z_row.get_stroke_opacity()), 0.0)
+        warp.set_value(1.0)
+        legend.update(0)
+        self.assertAlmostEqual(float(z_row.get_stroke_opacity()), 1.0)
+        self.assertAlmostEqual(float(legend.rows[0].get_stroke_opacity()), 1.0)
 
 
 class SceneLifecycleTests(unittest.TestCase):
@@ -787,9 +826,13 @@ class SceneLifecycleTests(unittest.TestCase):
         self.assertTrue(scene.saw_restore)
         self.assertTrue(scene.morph_physics_frozen)
         self.assertTrue(scene.saw_replay)
-        self.assertIsNotNone(scene.x1_label)
-        assert_allclose(scene.x1_label.get_center(), scene.x1_target_center, atol=1e-6)
-        self.assertFalse(scene.x1_label.updaters)
+        # the frame labels are the mapped original axes from the first frame
+        # and never change identity: the readout, not the labels, switches
+        self.assertFalse(hasattr(scene_module, "T_LABEL_SWITCH"))
+        self.assertEqual(scene.frame_labels[0].tex_string, "x_1")
+        self.assertEqual(scene.frame_labels[1].tex_string, "x_2")
+        self.assertFalse(scene.frame_labels[0].updaters)
+        self.assertFalse(scene.frame_labels[1].updaters)
         # The background net bends with the twisted frame and straightens with it.
         deviations = [max(snap) for snap in scene.snapshots if snap]
         self.assertTrue(deviations, "no background-net snapshots captured")

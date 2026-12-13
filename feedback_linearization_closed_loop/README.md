@@ -1,5 +1,17 @@
 # 闭环反馈线性化：拧歪坐标下运动 → 还原 → 再运动
 
+## 当前成片
+
+开场在真实直线型 \(z\) 轴上展示线性闭环运动，同时保留标为 \(x_1,x_2\) 的黑色原轴像。逆变换期间模型时间冻结于 \(t=10\)，面板显示 \(q=F_s(x)\) 和当前 \(s\)。到达 \(x\) 坐标后切换为非线性闭环方程，从同一初始状态重放。背景仅保留映射网格。
+
+`feedback_linearization_closed_loop.mp4` 与 `FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4` 逐字节一致。实测 H.264/yuv420p、1920×1080、30 fps、968 帧、32.266667 s。SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。海报取自 5 s，末帧截图取自 32.2 s。
+
+`python -m pytest -q -p no:cacheprovider` 通过 39 项，含两套屏幕方程的符号核验。Manim CE 0.22.0 以 `--disable_caching -r 1920,1080 --fps 30` 重渲染，FFmpeg 全片解码无错。抽查 5、16、26 s 三个阶段。Chromium 以原速播至片尾，无媒体错误，浏览器报告 5 个掉帧。
+
+## 历史版本记录
+
+以下标签切换时间表、流线配置与校验值保留供查阅，对应旧版成片。
+
 独立 Manim 场景 `FeedbackLinearizationClosedLoop`。在 X 相平面用 **随坐标一起变换的背景坐标网** + \(F_s\) **拧歪坐标轴** 先跑闭环轨迹与动点；再 \(s:1\to0\) **还原**到直立 X 轴（旧轨保留成欧氏像）；最后运动点从各 \(x_0\) **重跑**（只显点）。此目录独立运行，不导入 `feedback_linearization_warp`。
 
 ## 数学模型
