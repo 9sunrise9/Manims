@@ -13,16 +13,21 @@ The video first presents the linear closed loop in the design coordinates z,
 the exact conversion z = Phi(x), colored straight z axes, and black physical
 x axes drawn through H_1. The colored z axes then disappear as the black
 physical axes deform through H_s back to the x chart; the video ends with the
-coupled physical-coordinate closed-loop equations. The approved homotopy is
+coupled physical-coordinate closed-loop equations. The homotopy is the plain
+linear blend of identity and the chart map,
 
-    H_s(x) = (1-s)x + s Phi(x) + lambda(s) x_2^2 e_3,
-    lambda(s) = 16(0.4)s^2(1-s)^2,    s in [0,1].
+    H_s(x) = (1-s) x + s Phi(x),    s in [0,1],
 
-It has the exact endpoints H_0=id and H_1=Phi. The coordinate net, black
-physical axes, complete highlighted paths and state dots share H_s. Colored
-z axes are straight and are shown only in the opening design-chart phase.
-There is no vector-field or streamline overlay. The model clock freezes
-during the chart morph.
+with exact endpoints H_0=id and H_1=Phi. There is no extra, purely visual
+term: every drawn object is the H_s image of a fixed source line. In
+particular the physical x2 axis maps to (0, b, 0) for every s, so it stays
+straight while the x1 axis bends into the cubic (a, a^2, 2a^3). The
+coordinate net, black physical axes, complete highlighted paths and state
+dots share H_s. Colored z axes are straight and are shown only in the
+opening design-chart phase; a fixed top-right legend names the two axis
+families (black = H_s image of the physical x axes, colored = the straight z
+axes). There is no vector-field or streamline overlay. The model clock
+freezes during the chart morph.
 Timeline: the picture opens in the design chart (s = 1) and the closed loop
 runs there; the model clock is then frozen and the chart morphs back to the
 physical chart (s = 1 -> 0) with every object deforming together.  The
@@ -39,7 +44,8 @@ Drawing contract
   dynamics clock.
 * The model clock is frozen while the chart morphs.
 * Colored straight z axes disappear as the black physical x axes deform by
-  H_s; labels identify their respective coordinates truthfully.
+  H_s; labels identify their respective coordinates truthfully. A fixed
+  legend card names both families for the whole opening phase.
 * A strengthened blue-gray coordinate net remains mapped by H_s throughout.
   The lattice is defined in the physical chart with one uniform coordinate
   step, so the x-space endpoint shows square front-facing cells; the z-space
@@ -59,9 +65,13 @@ from pathlib import Path
 import numpy as np
 from manim import (
     DashedVMobject,
+    DecimalNumber,
     DEGREES,
     DOWN,
+    LEFT,
+    RIGHT,
     Dot3D,
+    Line,
     MathTex,
     Rectangle,
     TexTemplate,
@@ -73,6 +83,7 @@ from manim import (
     WHITE,
     config,
 )
+from manim.mobject.text.numbers import string_to_mob_map
 # Model.
 # --------------------------------------------------------------------------- #
 
@@ -227,23 +238,14 @@ def lyapunov_Wdot(x):
 # The chart homotopy.
 # --------------------------------------------------------------------------- #
 
-CHART_BETA = 0.4
-
-
-def chart_lambda(s):
-    """Interior x2-axis bend, vanishing at both chart endpoints."""
-    s = float(s)
-    return 16.0 * CHART_BETA * s * s * (1.0 - s) ** 2
-
-
 def H_s(x, s):
-    """Approved chart homotopy ``(1-s)x + s Phi(x) + lambda x2^2 e3``."""
+    """Unified chart homotopy ``(1-s) x + s Phi(x)``."""
     x = np.asarray(x, dtype=float)
     s = float(s)
     x1, x2, x3 = x[..., 0], x[..., 1], x[..., 2]
     q1 = x1
     q2 = x2 + s * x1 * x1
-    q3 = x3 + 2.0 * s * x1 * (x2 + x1 * x1) + chart_lambda(s) * x2 * x2
+    q3 = x3 + 2.0 * s * x1 * (x2 + x1 * x1)
     return np.stack([q1, q2, q3], axis=-1)
 
 
@@ -255,7 +257,7 @@ def H_s_inv(q, s):
     a = q1
     b = q2 - s * a * a
     p = q2 + (1.0 - s) * a * a
-    c = q3 - 2.0 * s * a * p - chart_lambda(s) * b * b
+    c = q3 - 2.0 * s * a * p
     return np.stack([a, b, c], axis=-1)
 
 
@@ -264,13 +266,12 @@ def D_H_s(x, s):
     x = np.asarray(x, dtype=float)
     s = float(s)
     x1, x2 = x[..., 0], x[..., 1]
-    lam = chart_lambda(s)
     jac = np.zeros(x.shape[:-1] + (3, 3), dtype=float)
     jac[..., 0, 0] = 1.0
     jac[..., 1, 0] = 2.0 * s * x1
     jac[..., 1, 1] = 1.0
     jac[..., 2, 0] = 2.0 * s * x2 + 6.0 * s * x1 * x1
-    jac[..., 2, 1] = 2.0 * s * x1 + 2.0 * lam * x2
+    jac[..., 2, 1] = 2.0 * s * x1
     jac[..., 2, 2] = 1.0
     return jac
 
@@ -371,25 +372,34 @@ FRAME_WIDTH = FRAME_HEIGHT * PIXEL_WIDTH / PIXEL_HEIGHT
 # project to equal screen spacing, so the endpoint grid gaps are uniform
 # rather than shrinking with depth.
 #
-# ``phi = 88`` and ``theta = -88`` are chosen for the *opening* coverage, not
-# for the endpoint.  Under this orthographic near-front view the projected
-# screen ``x`` of a point of the lattice plane depends on the chart pair
-# ``(a, c)`` only through the first coordinate: ``screen_x = R00 a + R01 a^2``
-# with ``R02 = 0``.  The constant-``x_3`` offset ``c`` therefore *cannot* move
-# a line horizontally; it only decides where the line sits vertically.  That
-# parabola has a vertex at ``a* = -R00 / (2 R01)``, and everything left of
-# its image is unreachable no matter what offsets are used.
+# ``theta = -88`` is chosen for the *opening* coverage, not for the endpoint.
+# Manim builds the orientation as ``Rz(gamma) @ Rx(-phi) @ Rz(-theta - 90)``
+# with ``gamma = 0``, so the third column of the first row is ``R02 = 0``
+# *independently of phi*: the projected screen ``x`` of a point of the
+# lattice plane depends on the chart pair ``(a, c)`` only through the first
+# coordinate, ``screen_x = R00 a + R01 a^2``.  The constant-``x_3`` offset
+# ``c`` therefore cannot move a line horizontally; it only decides where the
+# line sits vertically.  That parabola has a vertex at ``a* = -R00 / (2R01)``,
+# and everything left of its image is unreachable no matter what offsets are
+# used -- so the horizontal fold is a property of *theta* alone.
 #
-# At ``phi = 86``, ``theta = -84`` the vertex lands at pixel ``x = 629``, so a
-# third of the frame could never be covered and widening the offset range
-# only stacked strokes into a dark band at that fold.  Near-square cells need
-# ``phi = theta + 180``, and pushing that pair towards ``88 / -88`` moves the
-# vertex out of the raster entirely (``x = -40``) while keeping the projected
+# At ``theta = -84`` the vertex lands at pixel ``x = 629``, so a third of the
+# frame could never be covered and widening the offset range only stacked
+# strokes into a dark band at that fold.  ``theta = -88`` moves the vertex
+# out of the raster entirely (``x = -40``) while keeping the projected
 # ``x_1``/``x_3`` pitches equal to within 0.1 % and leaving ``x_2`` clearly
-# separable from ``x_1`` (about 30 degrees above the horizontal, versus 34
-# at the old pair).  The full frame width is then reachable from a fixed
-# offset range of roughly ``c in [-270, 1880]``.
-CAMERA_PHI = 88 * DEGREES
+# separable from ``x_1``.  The full frame width is then reachable from a
+# fixed offset range of roughly ``c in [-270, 1880]``.
+#
+# ``phi`` is *decoupled* from that fold: it only rotates the scene about the
+# horizontal screen axis, i.e. it sets how much of the receding ``x_2``
+# direction survives the projection.  ``phi = 88`` foreshortened one chart
+# unit of ``x_2`` to 6.9 px; ``phi = 87.75`` lifts that to 7.3 px and the
+# screen tilt of ``x_2``/``z_2`` to 48.3 degrees, while the front-plane
+# aspect stays 1.0002, ``R02`` stays 0, the fold stays at ``x = -40`` and the
+# near-orthographic depth behaviour is unchanged.  That is the whole effect
+# of the "less foreshortened ``x_2``/``z_2``" revision.
+CAMERA_PHI = 87.75 * DEGREES
 CAMERA_THETA = -88 * DEGREES
 CAMERA_ZOOM = 0.90
 CAMERA_FOCAL_DISTANCE = 1.0e6
@@ -620,6 +630,12 @@ AXIS_TIP_BASE = AXIS_TIP_BASE_PX * FRAME_HEIGHT / PIXEL_HEIGHT
 #: z labels of a coincident axis are pushed to *opposite* sides, so neither
 #: the axis stroke nor the other label overprints them.
 AXIS_LABEL_SIDE_OFFSET = 0.20
+
+#: The receding design ``z_2`` axis passes straight through the highlighted
+#: trajectory cluster near the origin, so its label hugs the axis tip and
+#: rides beside the shaft instead of sitting deep inside the cluster.
+Z2_LABEL_INSET = 0.15          # scene units inside the tip
+Z2_LABEL_SIDE_OFFSET = 0.50    # scene units across the shaft
 
 #: Per-axis screen-space push for the black ``x`` labels, in units of
 #: ``LABEL_SEPARATION``.  These are chosen against the *fixed* coloured
@@ -1956,11 +1972,167 @@ def make_design_axis_labels():
             normal = np.array([-unit[1], unit[0]])
             along = -(AXIS_LABEL_GAP + AXIS_LABEL_SEPARATION) * unit
             side = -AXIS_LABEL_SIDE_OFFSET * normal
+            if index == 1:
+                # the receding z2 axis runs through the trajectory cluster
+                # near the origin: hug the tip and ride beside the shaft so
+                # the glyph stays clear of the magenta ink
+                along = -Z2_LABEL_INSET * unit
+                side = Z2_LABEL_SIDE_OFFSET * normal
             target = tip + screen_offset_to_scene(along, tip) \
                 + screen_offset_to_scene(side, tip)
             _place_label(label, target, pristine)
         labels.append(label)
     return VGroup(*labels)
+
+
+#: fixed legend card at the top-right of the raster.  Like the two equation
+#: cards it is opaque white paper, so the background net is masked out of it;
+#: its rectangle is a fixed constant, so the mask never depends on how a
+#: particular font happens to measure.
+LEGEND_RESERVED_PX = (1470.0, 24.0, 1900.0, 240.0)
+LEGEND_FONT_SIZE = 19
+LEGEND_SAMPLE_WIDTH = 0.48       # scene units, one legend stroke sample
+LEGEND_ROW_BUFF = 0.10
+LEGEND_SAMPLE_GAP = 0.14
+LEGEND_PADDING_PX = 16.0
+
+
+def prewarm_numeric_glyphs():
+    """Compile the legend readout digits before the first wait."""
+    for character in "0123456789.-":
+        if character not in string_to_mob_map:
+            string_to_mob_map[character] = MathTex(character)
+
+
+def _legend_readout(clock):
+    """``t = <model time>`` row, driven by the model clock.
+
+    The same idiom the two planar scenes use for their card readouts: one
+    bold ``t=`` label and a live two-decimal number, so the audience can see
+    the physics freeze during the chart morph and resume at the replay.
+    """
+    label = MathTex(r"t=", color=AXES_COLOR, font_size=LEGEND_FONT_SIZE,
+                    tex_template=BOLD_TEX_TEMPLATE)
+    number = DecimalNumber(float(clock.get_value()), num_decimal_places=2,
+                           font_size=LEGEND_FONT_SIZE, color=AXES_COLOR)
+    row = VGroup(label, number).arrange(RIGHT, buff=0.12)
+    row.number = number
+    return row
+
+
+def make_legend(clock, camera=None):
+    """Fixed card naming the two axis families.
+
+    ``camera`` is the scene's ``ThreeDCamera``: ``DecimalNumber.set_value``
+    replaces the digit submobjects on every update, and the camera registered
+    the *previous* family as fixed-in-frame, so the updater must unregister
+    the old family and re-register the new one -- otherwise the fresh digits
+    are projected as ordinary 3D geometry and vanish.
+
+    Black solid = the ``H_s`` image of the physical ``x`` axes.  They never
+    stop being those axes: even at ``s=1`` the ``x_1`` image is the cubic
+    ``(a, a^2, 2a^3)``, not the Cartesian ``z_1`` line.  Colored dashed =
+    the straight design ``z`` axes, one colour per coordinate, shown while
+    the opening chart is the design chart.
+
+    The rows are laid out inside one fixed raster rectangle, so the net mask
+    that keeps the card legible is a module constant.
+    """
+    left_px, top_px, right_px, bottom_px = LEGEND_RESERVED_PX
+    unit_x = FRAME_WIDTH / PIXEL_WIDTH
+    unit_y = FRAME_HEIGHT / PIXEL_HEIGHT
+
+    def sample(color, dashed):
+        line = Line(LEFT * LEGEND_SAMPLE_WIDTH / 2,
+                    RIGHT * LEGEND_SAMPLE_WIDTH / 2,
+                    color=color, stroke_width=AXIS_WIDTH)
+        if not dashed:
+            return line
+        return DashedVMobject(line, num_dashes=Z_DASH_COUNT,
+                              dashed_ratio=Z_DASH_RATIO, color=color)
+
+    rows = [VGroup(
+        sample(AXES_COLOR, False),
+        MathTex(r"H_s(x\text{-axes})", color=AXES_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    )]
+    for tex, color in zip((r"z_1", r"z_2", r"z_3"), Z_AXIS_COLORS):
+        rows.append(VGroup(
+            sample(color, True),
+            MathTex(tex, color=color, font_size=LEGEND_FONT_SIZE,
+                    tex_template=BOLD_TEX_TEMPLATE),
+        ))
+    # The faint mapped source grid gets its own row, drawn with the net's
+    # own colour and stroke so the sample names the real thing.  It is
+    # appended *before* the arrangement loop so its sample and its label
+    # are laid out exactly like the other rows.
+    net_sample = Line(LEFT * LEGEND_SAMPLE_WIDTH / 2,
+                      RIGHT * LEGEND_SAMPLE_WIDTH / 2,
+                      color=NET_COLOR, stroke_width=NET_WIDTH)
+    rows.append(VGroup(
+        net_sample,
+        MathTex(r"H_s(\text{source grid})", color=NET_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ))
+    for row in rows:
+        row.arrange(RIGHT, buff=LEGEND_SAMPLE_GAP)
+    # The fade must target an existing member of the scene family so Manim
+    # keeps the card intact when it adds animation targets.
+    z_rows = VGroup(*rows[1:4]).arrange(DOWN, buff=LEGEND_ROW_BUFF,
+                                        aligned_edge=LEFT)
+    readout = _legend_readout(clock)
+    block = VGroup(rows[0], z_rows, rows[4], readout).arrange(
+        DOWN, buff=LEGEND_ROW_BUFF, aligned_edge=LEFT)
+
+    # The block's top-left lands one padding inside the reserved rectangle;
+    # the pixel -> scene map is the same one ``projected_to_pixels`` inverts.
+    pad = LEGEND_PADDING_PX
+    block.shift(np.array([
+        (left_px + pad) * unit_x - FRAME_WIDTH / 2 - float(block.get_left()[0]),
+        (PIXEL_HEIGHT / 2 - (top_px + pad)) * unit_y
+        - float(block.get_top()[1]),
+        0.0,
+    ]))
+    card = Rectangle(
+        width=(right_px - left_px) * unit_x,
+        height=(bottom_px - top_px) * unit_y,
+        stroke_width=0., fill_color=WHITE, fill_opacity=1.,
+    )
+    card.move_to(np.array([
+        ((left_px + right_px) / 2) * unit_x - FRAME_WIDTH / 2,
+        (PIXEL_HEIGHT / 2 - (top_px + bottom_px) / 2) * unit_y,
+        0.0,
+    ]))
+    card.set_z_index(9)
+    block.set_z_index(10)
+    legend = VGroup(card, block)
+    legend.card = card
+    legend.block = block
+    legend.x_row = rows[0]
+    legend.z_rows = z_rows
+    legend.grid_row = rows[4]
+    legend.readout = readout
+    legend.t_value = readout.number
+    legend.card_pixel_bbox = LEGEND_RESERVED_PX
+
+    def update_readout(mobject):
+        if camera is not None:
+            # set_value replaces the digit family, and the camera registered
+            # the *previous* family as fixed-in-frame: unregister the old
+            # glyphs, then register the fresh ones after the style fix-up
+            camera.remove_fixed_in_frame_mobjects(readout.number)
+        readout.number.set_value(float(clock.get_value()))
+        # set_value regenerates the digit glyphs at z_index 0, which would
+        # drop them behind the opaque card: keep the whole family above it
+        readout.number.set_z_index(block.z_index)
+        if camera is not None:
+            camera.add_fixed_in_frame_mobjects(readout.number)
+        return mobject
+
+    # The readout keeps tracking the clock independently of the z-row fade.
+    readout.add_updater(update_readout)
+    update_readout(readout)
+    return legend
 
 
 # Both systems are typeset left-aligned as a block: an ``array`` with a
@@ -2032,7 +2204,8 @@ PANEL_RESERVED_PX = (26.0, 16.0, 734.3, 205.3)
 #: than the printed equations, which sit at ``CONVERSION_PANEL_LEFT_PX``
 #: from the left and ``CONVERSION_PANEL_BOTTOM_PX`` from the bottom.
 RESERVED_CARD_PX = (PANEL_RESERVED_PX,
-                    (26.0, 786.8, 364.3, 1064.0))
+                    (26.0, 786.8, 364.3, 1064.0),
+                    LEGEND_RESERVED_PX)
 
 #: raster position of the *equations* on the bottom-left conversion card,
 #: measured from the left and from the bottom edge of the raster.
@@ -2220,6 +2393,7 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
     """Closed-loop feedback linearization of a relative-degree-three plant."""
 
     def construct(self):
+        prewarm_numeric_glyphs()
         self.camera.background_color = WHITE
         self.set_camera_orientation(
             phi=CAMERA_PHI, theta=CAMERA_THETA, zoom=CAMERA_ZOOM,
@@ -2249,6 +2423,8 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
         self.design_labels = design_labels
         equations = make_equation_panel(warp)
         self.equations = equations
+        legend = make_legend(clock, self.camera)
+        self.legend = legend
         equations.design.set_opacity(1.)
         equations.physical.set_opacity(0.)
         # The coordinate conversion is independent of both systems: it stays
@@ -2264,7 +2440,7 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
         equations.update(0)
         self.add(net, frame, design_axes, origin, paths, dots)
         self.add_fixed_orientation_mobjects(*labels, *design_labels)
-        self.add_fixed_in_frame_mobjects(equations)
+        self.add_fixed_in_frame_mobjects(equations, legend)
         self.wait(T_ESTABLISH)
 
         self.stage_history = [("design", equations.phase)]
@@ -2278,6 +2454,7 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
         self.play(warp.animate.set_value(0.0),
                   design_axes.animate.set_opacity(0.),
                   design_labels.animate.set_opacity(0.),
+                  legend.z_rows.animate.set_opacity(0.),
                   equations.design.animate.set_opacity(0.),
                   run_time=T_MORPH, rate_func=smooth_rate)
         self.play(dots.animate.set_opacity(0.0),
@@ -2302,6 +2479,8 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
         for label in (*labels, *design_labels):
             label.clear_updaters()
         equations.clear_updaters()
+        legend.clear_updaters()
+        legend.readout.clear_updaters()
         self.wait(T_FREEZE)
 
 

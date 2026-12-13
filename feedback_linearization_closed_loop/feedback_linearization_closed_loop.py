@@ -12,27 +12,20 @@ frame edge.
 """
 from __future__ import annotations
 from pathlib import Path
-import sys
-shared = next((parent / "stability_definatone" / "_shared"
-               for parent in Path(__file__).resolve().parents
-               if (parent / "stability_definatone" / "_shared" /
-                   "mapped_flow_field.py").is_file()), None)
-if shared is None:
-    raise RuntimeError("Could not find mapped_flow_field.py")
-sys.path.insert(0, str(shared))
-import mapped_flow_field as mapped_flow
-
-from stability_flow_field import polyline_distance
 import numpy as np
 from manim import (Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle,
-                   ValueTracker, FadeOut, Transform, linear, smooth,
-                   config, WHITE, MathTex, TexTemplate, UL, DOWN, LEFT)
+                   ValueTracker, FadeOut, linear, smooth, config, WHITE,
+                   DashedVMobject, DecimalNumber, Line, MathTex, TexTemplate,
+                   DL, DOWN, LEFT, RIGHT)
+from manim.mobject.text.numbers import string_to_mob_map
 
 A = np.array([[0.0, 1.0], [-1.0, -0.8]])
 X_MIN, X_MAX = -3.1, 3.1
 Y_MIN, Y_MAX = -2.2, 2.2
 GRID_Y_MIN = Y_MIN - X_MAX**2
 GRID_COLOR, AXES_COLOR, PATH_COLOR = "#8C99A6", "#333333", "#C026A7"
+#: the new coordinates: straight, dashed, above the black mapped axes
+Z_AXES_COLOR = "#4C78A8"
 TEXT_COLOR = "#2B2B2B"
 # Plot box: the coordinate net and the frame fill almost the whole 16:9 canvas,
 # so the picture no longer floats in a wide white margin.
@@ -75,13 +68,15 @@ FORMULA_SYSTEM = {
     # x coordinates: the same trajectories in the physical plane.
     "x": (
         r"\begin{cases}\dot x_1=x_2+x_1^2\\[2pt]"
-        r"\dot x_2=-x_1-0.8\,(x_2+x_1^2)-2x_1\,(x_2+x_1^2)\end{cases}"
+        r"\dot x_2=-2x_1\,(x_2+x_1^2)-x_1-0.8\,(x_2+x_1^2)\end{cases}"
     ),
 }
+#: the intermediate chart, shown only while 0 < s < 1
+FORMULA_HOMOTOPY = r"q_1=x_1,\quad q_2=x_2+s\,x_1^2"
+FORMULA_ROW_BUFF = 0.12
+LEGEND_FONT_SIZE = 20
+LEGEND_SAMPLE = 0.42
 FORMULA_FONT_SIZE = 23
-FORMULA_REL_FONT_SIZE = FORMULA_FONT_SIZE
-FORMULA_REL_OPACITY = 1.
-FORMULA_BLOCK_BUFF = .18
 FORMULA_MARGIN = .30
 FORMULA_Z_INDEX = 10
 # White quiet zone under the readout: the net reaches the frame edge, so the
@@ -94,11 +89,10 @@ FORMULA_CONTENT_CLEARANCE = .2
 T_ESTABLISH = .75
 T_TWISTED_RUN = 10.   # wall time: closed-loop under F_s(s=1) twisted axes
 T_RESTORE = 11.       # wall time: F_s axes+trails s:1→0; clock frozen
-T_LABEL_SWITCH = .35
-# The readout swaps inside the label-switch window: the z system leaves first,
-# the x system arrives second, so the two frames are never both on screen.
-T_LABEL_SWITCH_SHARE_OUT = .5
-T_LABEL_SWITCH_SHARE_IN = .5
+# The readout now switches with the homotopy itself (the card is driven by
+# the chart parameter), so the only fixed beat left is a short hold on the
+# restored x frame while the old markers leave.
+T_FRAME_SHOW = .6
 T_REPLAY = 9.         # wall time for Euclidean re-run from x0
 T_FREEZE = .9
 T_MODEL_START = 0.
@@ -109,7 +103,7 @@ T_OPENING = T_TWISTED_RUN
 T_MORPH = T_RESTORE
 T_TOTAL = (
     T_ESTABLISH + T_TWISTED_RUN + T_RESTORE
-    + T_LABEL_SWITCH + T_REPLAY + T_FREEZE
+    + T_FRAME_SHOW + T_REPLAY + T_FREEZE
 )
 
 
@@ -167,86 +161,6 @@ def DF_s(x, s):
 
 def initial_state(a, b):
     return phi_inv((a, b))
-
-
-DISPLAY_CLEARANCE_SCENE = 0.045
-DISPLAY_CLEARANCE_SAMPLES = 101
-
-
-def _polyline_segment_distance(first, second):
-    """Exact minimum over segment pairs, pruning pairs by conservative AABBs."""
-    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
-    if len(first) == 1:
-        first = np.vstack((first, first))
-    if len(second) == 1:
-        second = np.vstack((second, second))
-    a, b, c, d = first[:-1], first[1:], second[:-1], second[1:]
-    u, v = b - a, d - c
-    c_min, c_max = np.minimum(c, d), np.maximum(c, d)
-    best_sq = float("inf")
-    # Bound temporary arrays: only AABB-near pairs in these small chunks get
-    # exact geometry, while the conservative lower bound safely prunes others.
-    for offset in range(0, len(a), 32):
-        ends = min(offset + 32, len(a))
-        aa, bb = a[offset:ends], b[offset:ends]
-        lo, hi = np.minimum(aa, bb), np.maximum(aa, bb)
-        gap = np.maximum(np.maximum(lo[:, None, :] - c_max[None, :, :],
-                                    c_min[None, :, :] - hi[:, None, :]), 0.0)
-        ii, jj = np.nonzero(np.sum(gap * gap, axis=2) < best_sq)
-        if not len(ii):
-            continue
-        ii += offset
-        p, q, r, t = a[ii], u[ii], c[jj], v[jj]
-        w = r - p
-        cross = q[:, 0] * t[:, 1] - q[:, 1] * t[:, 0]
-        nonparallel = np.abs(cross) > 1e-24
-        divisor = np.where(nonparallel, cross, 1.0)
-        along_p = (w[:, 0] * t[:, 1] - w[:, 1] * t[:, 0]) / divisor
-        along_q = (w[:, 0] * q[:, 1] - w[:, 1] * q[:, 0]) / divisor
-        crossing = (nonparallel & (along_p >= 0.) & (along_p <= 1.)
-                    & (along_q >= 0.) & (along_q <= 1.))
-        distance_sq = np.full(len(ii), np.inf)
-        for point, origin, direction in (
-            (p, r, t), (p + q, r, t),
-            (r, p, q), (r + t, p, q),
-        ):
-            delta = point - origin
-            length_sq = np.sum(direction * direction, axis=1)
-            fraction = np.clip(np.sum(delta * direction, axis=1) /
-                               np.maximum(length_sq, 1e-24), 0., 1.)
-            residual = delta - fraction[:, None] * direction
-            distance_sq = np.minimum(distance_sq, np.sum(residual * residual, axis=1))
-        distance_sq[crossing] = 0.0
-        best_sq = min(best_sq, float(np.min(distance_sq)))
-        if best_sq == 0.0:
-            return 0.0
-    return float(np.sqrt(best_sq))
-
-
-class _PreparedClearancePaths:
-    """Mapped trajectory polylines shared by all candidate lines in a field."""
-    def __init__(self, paths, axes):
-        self.samples = tuple(
-            (float(s), tuple(
-                np.asarray([axes.c2p(*F_s(point, s))[:2] for point in path])
-                for path in paths
-            ))
-            for s in np.linspace(0.0, 1.0, DISPLAY_CLEARANCE_SAMPLES)
-        )
-
-
-def mapped_minimum_clearance(streamline, paths, axes, prepared_paths=None):
-    """Exact segment gap at each of the inclusive 101 sampled homotopy values."""
-    streamline = np.asarray(streamline, dtype=float)[:, :2]
-    prepared = prepared_paths or _PreparedClearancePaths(paths, axes)
-    best = float("inf")
-    for s, mapped_paths in prepared.samples:
-        mapped_line = np.asarray([
-            axes.c2p(*F_s(point, s))[:2] for point in streamline
-        ])
-        for mapped_path in mapped_paths:
-            best = min(best, _polyline_segment_distance(mapped_line, mapped_path))
-    return best
 
 
 def get_grid_sources():
@@ -326,53 +240,6 @@ def make_warped_strokes(axes, sources, warp, color, width, opacity=1.):
     return group
 
 
-def make_instantaneous_field(axes, warp, clock, trajectory_data):
-    """Frozen source streamlines mapped by F_s with the instantaneous DF_s f."""
-    def pushed(x, s, field):
-        return DF_s(x, s) @ field
-
-    source_paths = tuple(np.asarray(md["states"], dtype=float) for md in trajectory_data)
-    prepared_paths = _PreparedClearancePaths(source_paths, axes)
-
-    def clear_of_trajectories(line, minimum_distance=DISPLAY_CLEARANCE_SCENE,
-                              maximum_distance=None):
-        distance = mapped_minimum_clearance(
-            np.asarray(line.points, dtype=float)[:, :2], source_paths, axes,
-            prepared_paths,
-        )
-        return distance >= minimum_distance and (
-            maximum_distance is None or distance < maximum_distance
-        )
-
-    def make_field(cell, minimum_distance, maximum_distance=None,
-                   opacity_scale=1.0, color="#9AA7B2"):
-        return mapped_flow.mapped_streamline_group(
-            axes, closed_rhs, pushed, F_s, warp, clock,
-            source_half=(X_MAX, abs(GRID_Y_MIN)),
-            cell=cell, clip=(5.95, 3.45), color=color,
-            opacity_scale=opacity_scale,
-            line_filter=lambda line: clear_of_trajectories(
-                line, minimum_distance, maximum_distance
-            )
-        )
-
-    # De-emphasize the broad field; the local filaments use a darker, modestly
-    # denser stroke so they read beside the magenta paths without a swirl carpet.
-    background = make_field((3.0, 2.9), DISPLAY_CLEARANCE_SCENE,
-                            opacity_scale=0.34)
-    near_trajectory = make_field(
-        (1.05, 1.05), DISPLAY_CLEARANCE_SCENE, 1.5,
-        opacity_scale=0.75, color="#758491",
-    )
-
-    field = VGroup(background, near_trajectory)
-    field.background_field = background
-    field.near_trajectory_field = near_trajectory
-    field.streamline_count = background.streamline_count + near_trajectory.streamline_count
-    field.source_lines = background.source_lines + near_trajectory.source_lines
-    return field
-
-
 def make_warped_net(axes, warp):
     """Background coordinate net: same F_s map as the frame and the closed paths."""
     net = make_warped_strokes(
@@ -429,9 +296,11 @@ def make_fs_axis_decor(axes, warp):
     ty = Arrow(axes.c2p(0, 0), axes.c2p(0, AXIS_TIP_LENGTH), buff=0,
                color=AXES_COLOR, stroke_width=AXIS_TIP_WIDTH,
                max_tip_length_to_length_ratio=0.45)
-    lx = MathTex("z_1", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
+    # The black labels name the *mapped original* axes for the whole film:
+    # at s=1 the x1 image is the bent F_1(x1) curve, never Cartesian z1.
+    lx = MathTex("x_1", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
                  tex_template=BOLD_TEX_TEMPLATE)
-    ly = MathTex("z_2", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
+    ly = MathTex("x_2", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
                  tex_template=BOLD_TEX_TEMPLATE)
 
     def update_x_tip(mob):
@@ -521,40 +390,232 @@ def make_state_dot(axes, md, clock, warp):
     return dot
 
 
-def make_formula(frame):
-    """Top-left readout of the closed loop written in the coordinates on screen.
+def _z_axes_reveal(warp_value):
+    """Opacity of the new-coordinate frame: the twisted chart's axes only.
 
-    `frame` selects the coordinate system the *picture* is drawn in, so the
-    twisted z-frame stages read the z-system and the restored x-frame stages
-    read its x-coordinate image; the change of coordinates on top states that
-    the two are the same closed loop. Both versions share the UL anchor, so
-    swapping them keeps the block fixed while only the system changes.
-
-    The readout sits on a white knockout panel: the coordinate net now reaches
-    the frame edge, and the panel is the quiet zone that keeps the equations
-    legible. It lives in the top-left corner, where the motion envelope never
-    reaches, so it never covers a trajectory, a trail or a state dot.
+    The dashed blue frame belongs to the design chart, so it is shown *only*
+    at ``s = 1`` and hidden at every interior parameter: it never poses as
+    the axes of the intermediate ``q`` chart.
     """
-    if frame not in FORMULA_FRAMES:
-        raise ValueError(f"frame must be one of {FORMULA_FRAMES}, got {frame!r}")
-    relation = MathTex(FORMULA_COORD_CHANGE, color=TEXT_COLOR,
-                       font_size=FORMULA_REL_FONT_SIZE,
-                       tex_template=BOLD_TEX_TEMPLATE
-                       ).set_opacity(FORMULA_REL_OPACITY)
-    system = MathTex(FORMULA_SYSTEM[frame], color=TEXT_COLOR,
-                     font_size=FORMULA_FONT_SIZE,
-                     tex_template=BOLD_TEX_TEMPLATE)
-    block = VGroup(relation, system).arrange(
-        DOWN, buff=FORMULA_BLOCK_BUFF, aligned_edge=LEFT)
-    block.to_corner(UL, buff=FORMULA_MARGIN + FORMULA_PANEL_PADDING)
-    block.set_z_index(FORMULA_Z_INDEX)
-    panel = Rectangle(
-        width=block.width + 2 * FORMULA_PANEL_PADDING,
-        height=block.height + 2 * FORMULA_PANEL_PADDING,
+    return 1.0 if float(warp_value) >= 1.0 else 0.0
+
+
+def _stage_opacity(warp_value, stage):
+    """Exactly which equation stage the chart parameter calls for.
+
+    The stages are exclusive: the z system is shown *only* at ``s = 1``, the
+    x system *only* at ``s = 0``, and at every interior parameter only the
+    intermediate-coordinate relations (plus the frozen model time).  There
+    is no crossfade.
+    """
+    s = float(warp_value)
+    if stage == "x":
+        return 1.0 if s <= 0.0 else 0.0
+    if stage == "z":
+        return 1.0 if s >= 1.0 else 0.0
+    return 1.0 if 0.0 < s < 1.0 else 0.0
+
+
+def make_z_axis_labels(axes):
+    """Labels on the *true* straight z axes, never on a bent x image."""
+    z1 = MathTex("z_1", color=Z_AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
+                 tex_template=BOLD_TEX_TEMPLATE)
+    z2 = MathTex("z_2", color=Z_AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
+                 tex_template=BOLD_TEX_TEMPLATE)
+    # z1 rides the horizontal axis beyond every trajectory's x1 reach; z2
+    # rides the vertical axis on the side opposite the black x2 label.
+    z1.move_to(axes.c2p(X_MAX - 0.25, 0.26))
+    z2.move_to(axes.c2p(-0.45, Y_MAX - 0.32))
+    return z1, z2
+
+
+def make_z_axes(axes, warp):
+    """Straight dashed z1 (z2=0) and z2 (z1=0), faded out on the restore.
+
+    ``z2`` is geometrically coincident with the image of the original ``x_2``
+    axis, so the black solid axis and the blue dashed axis are drawn on top
+    of each other and only the colour tells them apart.
+    """
+    z1_line = Line(axes.c2p(X_MIN, 0.0), axes.c2p(X_MAX, 0.0),
+                   color=Z_AXES_COLOR, stroke_width=AXIS_WIDTH)
+    z2_line = Line(axes.c2p(0.0, Y_MIN), axes.c2p(0.0, Y_MAX),
+                   color=Z_AXES_COLOR, stroke_width=AXIS_WIDTH)
+    z1 = DashedVMobject(z1_line, num_dashes=13, dashed_ratio=0.62,
+                        color=Z_AXES_COLOR)
+    z2 = DashedVMobject(z2_line, num_dashes=13, dashed_ratio=0.62,
+                        color=Z_AXES_COLOR)
+    z1_tip = Arrow(axes.c2p(X_MAX - 0.18, 0.0), axes.c2p(X_MAX, 0.0), buff=0,
+                   color=Z_AXES_COLOR, stroke_width=2.6,
+                   max_tip_length_to_length_ratio=0.45)
+    z2_tip = Arrow(axes.c2p(0.0, Y_MAX - 0.18), axes.c2p(0.0, Y_MAX), buff=0,
+                   color=Z_AXES_COLOR, stroke_width=2.6,
+                   max_tip_length_to_length_ratio=0.45)
+    z1_label, z2_label = make_z_axis_labels(axes)
+    group = VGroup(z1, z2, z1_tip, z2_tip, z1_label, z2_label)
+
+    def update(mobject):
+        opacity = _z_axes_reveal(warp.get_value())
+        for member in mobject:
+            member.set_opacity(opacity)
+        return mobject
+
+    group.add_updater(update)
+    update(group)
+    return group
+
+
+def make_legend_rows():
+    """Three-row colour key: mapped axes, new coordinates, mapped grid."""
+    solid = Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+                 color=AXES_COLOR, stroke_width=2.6)
+    dashed = DashedVMobject(
+        Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+             color=Z_AXES_COLOR, stroke_width=2.6),
+        num_dashes=7, dashed_ratio=0.62, color=Z_AXES_COLOR)
+    faint = Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+                 color=GRID_COLOR, stroke_width=GRID_WIDTH)
+    x_row = VGroup(
+        solid,
+        MathTex(r"F_s(x\text{-axes})", color=AXES_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    z_row = VGroup(
+        dashed,
+        MathTex(r"z_1,\ z_2", color=Z_AXES_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    grid_row = VGroup(
+        faint,
+        MathTex(r"F_s(\text{source grid})", color=GRID_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    return VGroup(x_row, z_row, grid_row).arrange(DOWN, buff=0.10,
+                                                  aligned_edge=LEFT)
+
+
+def make_legend(warp):
+    """Bottom-left colour key; the motion envelope never reaches this strip."""
+    rows = make_legend_rows()
+    rows.to_corner(DL, buff=FORMULA_MARGIN + FORMULA_PANEL_PADDING)
+    card = Rectangle(
+        width=rows.width + 2 * FORMULA_PANEL_PADDING,
+        height=rows.height + 2 * FORMULA_PANEL_PADDING,
         fill_color=WHITE, fill_opacity=FORMULA_PANEL_OPACITY, stroke_width=0,
-    )
-    panel.move_to(block.get_center()).set_z_index(FORMULA_Z_INDEX - 1)
-    return VGroup(panel, block)
+    ).move_to(rows)
+    card.set_z_index(FORMULA_Z_INDEX - 1)
+    rows.set_z_index(FORMULA_Z_INDEX)
+
+    def update(mobject):
+        rows[1].set_opacity(_z_axes_reveal(warp.get_value()))
+        return mobject
+
+    group = VGroup(card, rows)
+    group.add_updater(update)
+    update(group)
+    group.card = card
+    group.rows = rows
+    return group
+
+
+def _readout(variable, value, color):
+    """``variable = value`` with a live two-decimal number."""
+    label = MathTex(variable, font_size=FORMULA_FONT_SIZE, color=color,
+                    tex_template=BOLD_TEX_TEMPLATE)
+    number = DecimalNumber(value, num_decimal_places=2,
+                           font_size=FORMULA_FONT_SIZE, color=color)
+    return VGroup(label, number).arrange(RIGHT, buff=0.08)
+
+
+def prewarm_numeric_glyphs():
+    """Compile the readout digits before the first wait."""
+    for character in "0123456789.-":
+        if character not in string_to_mob_map:
+            string_to_mob_map[character] = MathTex(character)
+
+
+def make_formula(clock, warp):
+    """Top-left readout of the closed loop in the coordinates on screen.
+
+    The card carries the model clock ``t`` and the chart parameter ``s`` plus
+    the change of coordinates; the system underneath follows the picture:
+    the z system while the frame is twisted, the x system after the restore,
+    and only the intermediate-coordinate relations while it is being
+    restored.  ``t`` therefore visibly freezes for the whole homotopy.
+
+    The readout sits on a white knockout panel: the coordinate net reaches
+    the frame edge, and the panel is the quiet zone that keeps the equations
+    legible.  It lives in the top-left corner, above the motion envelope, so
+    it never covers a trajectory, a trail or a state dot.
+    """
+    t_row = _readout("t=", clock.get_value(), TEXT_COLOR)
+    s_row = _readout("s=", warp.get_value(), Z_AXES_COLOR)
+    # Shown next to the live (held) t during the homotopy only: the model
+    # time is frozen while the chart, not the state, moves.
+    t_const = MathTex(r"t=\text{const.}", font_size=FORMULA_FONT_SIZE,
+                      color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    readout = VGroup(t_row, t_const, s_row).arrange(RIGHT, buff=0.24)
+    relation = MathTex(FORMULA_COORD_CHANGE, color=TEXT_COLOR,
+                       font_size=FORMULA_FONT_SIZE,
+                       tex_template=BOLD_TEX_TEMPLATE)
+    z_system = MathTex(FORMULA_SYSTEM["z"], color=TEXT_COLOR,
+                       font_size=FORMULA_FONT_SIZE,
+                       tex_template=BOLD_TEX_TEMPLATE)
+    q_system = MathTex(FORMULA_HOMOTOPY, color=TEXT_COLOR,
+                       font_size=FORMULA_FONT_SIZE,
+                       tex_template=BOLD_TEX_TEMPLATE)
+    x_system = MathTex(FORMULA_SYSTEM["x"], color=TEXT_COLOR,
+                       font_size=FORMULA_FONT_SIZE,
+                       tex_template=BOLD_TEX_TEMPLATE)
+    systems = (z_system, q_system, x_system)
+
+    left = -config.frame_width / 2 + FORMULA_MARGIN
+    top = config.frame_height / 2 - FORMULA_MARGIN
+    width = max(mob.width for mob in (*systems, relation, readout))
+    readout.move_to([left + readout.width / 2, top - readout.height / 2, 0])
+    relation_top = top - readout.height - FORMULA_ROW_BUFF
+    relation.move_to([left + relation.width / 2,
+                      relation_top - relation.height / 2, 0])
+    stage_top = relation_top - relation.height - FORMULA_ROW_BUFF
+    stage_height = max(mob.height for mob in systems)
+    for mob in systems:
+        mob.move_to([left + mob.width / 2, stage_top - mob.height / 2, 0])
+    bottom = stage_top - stage_height
+    card = Rectangle(
+        width=width + 2 * FORMULA_PANEL_PADDING,
+        height=(top - bottom) + 2 * FORMULA_PANEL_PADDING,
+        fill_color=WHITE, fill_opacity=FORMULA_PANEL_OPACITY, stroke_width=0,
+    ).move_to([left + width / 2, 0.5 * (top + bottom), 0])
+    card.set_z_index(FORMULA_Z_INDEX - 1)
+    for mob in (readout, relation, z_system, q_system, x_system):
+        mob.set_z_index(FORMULA_Z_INDEX)
+
+    def update(mobject):
+        s = warp.get_value()
+        z_system.set_opacity(_stage_opacity(s, "z"))
+        q_system.set_opacity(_stage_opacity(s, "q"))
+        x_system.set_opacity(_stage_opacity(s, "x"))
+        t_const.set_opacity(_stage_opacity(s, "q"))
+        t_row[1].set_value(clock.get_value())
+        s_row[1].set_value(s)
+        # set_value regenerates the digit glyphs at z_index 0, which would
+        # drop them behind the opaque card: keep the whole family above it
+        t_row[1].set_z_index(FORMULA_Z_INDEX)
+        s_row[1].set_z_index(FORMULA_Z_INDEX)
+        return mobject
+
+    panel = VGroup(card, readout, relation, z_system, q_system, x_system)
+    panel.add_updater(update)
+    update(panel)
+    panel.card = card
+    panel.readout = readout
+    panel.relation = relation
+    panel.t_value = t_row[1]
+    panel.s_value = s_row[1]
+    panel.z_system = z_system
+    panel.q_system = q_system
+    panel.x_system = x_system
+    panel.t_const = t_const
+    return panel
 
 
 here = Path(__file__).resolve().parent
@@ -569,8 +630,11 @@ class FeedbackLinearizationClosedLoop(Scene):
     """Twisted-coord motion, restore to upright X, then replay dots from x0."""
 
     def construct(self):
+        prewarm_numeric_glyphs()
         clock = ValueTracker(T_MODEL_START)
         warp = ValueTracker(1.)  # F_s for net, axes and trails; 1=twisted, 0=Euclidean
+        self.clock = clock
+        self.warp = warp
         axes = Axes(
             x_range=[X_MIN, X_MAX, 1], y_range=[Y_MIN, Y_MAX, 1],
             x_length=AXES_X_LENGTH, y_length=AXES_Y_LENGTH, tips=False,
@@ -579,17 +643,21 @@ class FeedbackLinearizationClosedLoop(Scene):
                 'include_numbers': False, 'include_ticks': False,
             },
         )
-        formula_z = make_formula('z')   # the picture is the twisted z-frame here
+        formula = make_formula(clock, warp)   # picture opens in the twisted chart
+        legend = make_legend(warp)
+        self.readout = formula
+        self.legend = legend
 
         data = build_trajectory_data()
-        field = make_instantaneous_field(axes, warp, clock, data)
-        field.set_z_index(-1)
         net = make_warped_net(axes, warp)
         frame = VGroup(make_warped_x_axis(axes, warp), make_warped_y_axis(axes, warp))
         frame.set_z_index(1)
+        z_axes = make_z_axes(axes, warp)
+        z_axes.set_z_index(2)
         fs_tips, fs_labels = make_fs_axis_decor(axes, warp)
         fs_tips.set_z_index(2)
         fs_labels.set_z_index(3)
+        self.frame_labels = fs_labels
         histories, trails, dots = VGroup(), VGroup(), VGroup()
         for md in data:
             histories.add(make_history_curve(axes, md, clock, warp))
@@ -598,9 +666,11 @@ class FeedbackLinearizationClosedLoop(Scene):
         histories.set_z_index(4)
         trails.set_z_index(5)
         dots.set_z_index(6)
-        for g in (field, net, frame, fs_tips, fs_labels, histories, trails, dots):
+        for g in (net, frame, z_axes, fs_tips, fs_labels, histories, trails,
+                  dots, formula, legend):
             g.update(0)
-        self.add(field, net, frame, fs_tips, fs_labels, histories, trails, dots, formula_z)
+        self.add(net, frame, z_axes, fs_tips, fs_labels, histories, trails,
+                 dots, formula, legend)
         self.wait(T_ESTABLISH, frozen_frame=False)
 
         # 1) Motion under twisted coordinates (warp stays at 1)
@@ -609,7 +679,9 @@ class FeedbackLinearizationClosedLoop(Scene):
             run_time=T_TWISTED_RUN, rate_func=linear,
         )
 
-        # 2) Restore: net, frame and trails all follow F_s s:1→0; physics frozen
+        # 2) Restore: net, frame, z frame and trails all follow F_s s:1→0;
+        #    physics frozen.  The card follows the homotopy by itself, so the
+        #    z system is replaced by the q relations and then the x system.
         self.play(warp.animate.set_value(0.), run_time=T_RESTORE, rate_func=smooth)
 
         # The travelled history is now the Euclidean (x-plane) image: freeze it.
@@ -617,26 +689,11 @@ class FeedbackLinearizationClosedLoop(Scene):
         for mob in histories:
             mob.clear_updaters()
 
-        # 3) Switch the frame from the twisted z-frame back to x1/x2. The
-        #    readout follows: the z system leaves as the x system arrives, so
-        #    the two coordinate frames are never on screen at the same time.
-        xlab = MathTex("x_1", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
-                       tex_template=BOLD_TEX_TEMPLATE)
-        ylab = MathTex("x_2", color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
-                       tex_template=BOLD_TEX_TEMPLATE)
-        xlab.move_to(x_label_position(axes, 0.))
-        ylab.move_to(axes.c2p(*(np.array([0.0, Y_MAX]) + Y_LABEL_OFFSET)))
-        formula_x = make_formula('x')
-        self.play(
-            FadeOut(trails), FadeOut(dots), FadeOut(formula_z),
-            Transform(fs_labels[0], xlab), Transform(fs_labels[1], ylab),
-            run_time=T_LABEL_SWITCH * T_LABEL_SWITCH_SHARE_OUT, rate_func=linear,
-        )
-        self.remove(trails, dots, formula_z)
-        self.add(formula_x)
-        self.wait(
-            T_LABEL_SWITCH * T_LABEL_SWITCH_SHARE_IN, frozen_frame=False,
-        )
+        # 3) The restored frame and its x system get a short beat while the
+        #    twisted-chart markers leave; the labels never change identity.
+        self.play(FadeOut(trails), FadeOut(dots),
+                  run_time=T_FRAME_SHOW, rate_func=linear)
+        self.remove(trails, dots)
 
         # 4) Re-run the closed loop from x0 in the restored frame; old history stays
         replay_warp = ValueTracker(0.)
@@ -656,7 +713,8 @@ class FeedbackLinearizationClosedLoop(Scene):
             run_time=T_REPLAY, rate_func=linear,
         )
 
-        for g in (net, frame, fs_tips, fs_labels, histories, replay_trails, replay_dots):
+        for g in (net, frame, z_axes, fs_tips, fs_labels, histories,
+                  replay_trails, replay_dots, formula, legend):
             g.clear_updaters()
             for mob in g:
                 mob.clear_updaters()

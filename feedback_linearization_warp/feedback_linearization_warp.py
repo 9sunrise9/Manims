@@ -3,25 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 import numpy as np
 from manim import (
     Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle, ValueTracker,
-    linear, smooth, config, WHITE, Text, Transform, UL, MathTex, TexTemplate,
-    DOWN,
+    linear, smooth, config, WHITE, Text, DashedVMobject, DecimalNumber,
+    Line, MathTex, TexTemplate, DOWN, LEFT, RIGHT,
 )
+from manim.mobject.text.numbers import string_to_mob_map
 
-for parent in Path(__file__).resolve().parents:
-    shared = parent / "stability_definatone" / "_shared"
-    if (shared / "mapped_flow_field.py").is_file():
-        sys.path.insert(0, str(shared))
-        break
-else:
-    raise RuntimeError("Could not locate stability_definatone/_shared/mapped_flow_field.py")
 
-from mapped_flow_field import mapped_streamline_group
-
-from stability_flow_field import polyline_distance
 def open_rhs(x):
     """Original open-loop vector field, retained as a math-only reference."""
     x1, x2 = float(x[0]), float(x[1])
@@ -58,86 +48,6 @@ def DF_s(x, s):
     x1 = float(x[0])
     return np.array([[1.0, 0.0], [2.0 * float(s) * x1, 1.0]])
 
-DISPLAY_CLEARANCE_SCENE = 0.045
-DISPLAY_CLEARANCE_SAMPLES = 101
-
-
-def _polyline_segment_distance(first, second):
-    """Exact minimum over segment pairs, pruning pairs by conservative AABBs."""
-    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
-    if len(first) == 1:
-        first = np.vstack((first, first))
-    if len(second) == 1:
-        second = np.vstack((second, second))
-    a, b, c, d = first[:-1], first[1:], second[:-1], second[1:]
-    u, v = b - a, d - c
-    c_min, c_max = np.minimum(c, d), np.maximum(c, d)
-    best_sq = float("inf")
-    # Bound temporary arrays: only AABB-near pairs in these small chunks get
-    # exact geometry, while the conservative lower bound safely prunes others.
-    for offset in range(0, len(a), 32):
-        ends = min(offset + 32, len(a))
-        aa, bb, uu = a[offset:ends], b[offset:ends], u[offset:ends]
-        lo, hi = np.minimum(aa, bb), np.maximum(aa, bb)
-        gap = np.maximum(np.maximum(lo[:, None, :] - c_max[None, :, :],
-                                    c_min[None, :, :] - hi[:, None, :]), 0.0)
-        ii, jj = np.nonzero(np.sum(gap * gap, axis=2) < best_sq)
-        if not len(ii):
-            continue
-        ii += offset
-        p, q, r, t = a[ii], u[ii], c[jj], v[jj]
-        w = r - p
-        cross = q[:, 0] * t[:, 1] - q[:, 1] * t[:, 0]
-        nonparallel = np.abs(cross) > 1e-24
-        divisor = np.where(nonparallel, cross, 1.0)
-        along_p = (w[:, 0] * t[:, 1] - w[:, 1] * t[:, 0]) / divisor
-        along_q = (w[:, 0] * q[:, 1] - w[:, 1] * q[:, 0]) / divisor
-        crossing = (nonparallel & (along_p >= 0.) & (along_p <= 1.)
-                    & (along_q >= 0.) & (along_q <= 1.))
-        distance_sq = np.full(len(ii), np.inf)
-        for point, origin, direction in (
-            (p, r, t), (p + q, r, t),
-            (r, p, q), (r + t, p, q),
-        ):
-            delta = point - origin
-            length_sq = np.sum(direction * direction, axis=1)
-            fraction = np.clip(np.sum(delta * direction, axis=1) /
-                               np.maximum(length_sq, 1e-24), 0., 1.)
-            residual = delta - fraction[:, None] * direction
-            distance_sq = np.minimum(distance_sq, np.sum(residual * residual, axis=1))
-        distance_sq[crossing] = 0.0
-        best_sq = min(best_sq, float(np.min(distance_sq)))
-        if best_sq == 0.0:
-            return 0.0
-    return float(np.sqrt(best_sq))
-
-
-class _PreparedClearancePaths:
-    """Mapped trajectory polylines shared by all candidate lines in a field."""
-    def __init__(self, paths, axes):
-        self.samples = tuple(
-            (float(s), tuple(
-                np.asarray([axes.c2p(*F_s(point, s))[:2] for point in path])
-                for path in paths
-            ))
-            for s in np.linspace(0.0, 1.0, DISPLAY_CLEARANCE_SAMPLES)
-        )
-
-
-def mapped_minimum_clearance(streamline, paths, axes, prepared_paths=None):
-    """Exact segment gap at each of the inclusive 101 sampled homotopy values."""
-    streamline = np.asarray(streamline, dtype=float)[:, :2]
-    prepared = prepared_paths or _PreparedClearancePaths(paths, axes)
-    best = float("inf")
-    for s, mapped_paths in prepared.samples:
-        mapped_line = np.asarray([
-            axes.c2p(*F_s(point, s))[:2] for point in streamline
-        ])
-        for mapped_path in mapped_paths:
-            best = min(best, _polyline_segment_distance(mapped_line, mapped_path))
-    return best
-
-
 def pushforward_field(x, s, f):
     return DF_s(x, s) @ np.asarray(f, dtype=float)
 
@@ -168,25 +78,32 @@ Y_MIN, Y_MAX = -2.2, 2.2
 GRID_Y_MIN = Y_MIN - X_MAX ** 2
 PATH_COLOR = "#C026A7"
 GRID_COLOR = "#8C99A6"
-AXES_COLOR = "#6B7A8C"
+AXES_COLOR = "#333333"
+#: the new coordinates: straight, dashed, above the black mapped axes
+Z_AXES_COLOR = "#4C78A8"
 TEXT_COLOR = "#2B2B2B"
-CLOSED_ARROW_COLOR = "#7890A0"
 T_ESTABLISH = 0.5
 T_PRETRAVEL_HOLD = 0.15
-T_OPENING = 4.5
+# One model-time rate for the whole film: MODEL_RATE model units per video
+# second, before and after the homotopy.  The opening is sized from the same
+# interval it always simulated, so the dots never change speed just because
+# the coordinates did.
+MODEL_RATE = 0.2
+T_OPENING = (2.65 - 0.35) / MODEL_RATE
 T_PRE_MORPH_HOLD = 0.5
 T_MORPH = 16.0
+T_AXES_SHOW = 0.6
 T_Z = 9.0
 T_FREEZE = 0.5
 T_MODEL_START = 0.0
 T_MODEL_OPENING = 0.35
 T_MODEL_MORPH = 2.65
 # Post-morph model endpoint: the z phase advances 2.65 -> 4.45 (1.8 model
-# units) at the established rate of 0.2 model units per video second, so
-# T_Z = 9.0 s keeps the previous simulation rate unchanged.
+# units) at MODEL_RATE, so T_Z = 9.0 s is the same simulation rate as the
+# x-phase opening.
 T_MODEL_END = 4.45
-T_LABEL_SWITCH = 0.35
-T_TOTAL = T_ESTABLISH + T_PRETRAVEL_HOLD + T_OPENING + T_PRE_MORPH_HOLD + T_MORPH + T_Z + T_FREEZE
+T_TOTAL = (T_ESTABLISH + T_PRETRAVEL_HOLD + T_OPENING + T_PRE_MORPH_HOLD
+           + T_MORPH + T_AXES_SHOW + T_Z + T_FREEZE)
 GRID_STEP_X = 0.42
 GRID_STEP_Y = 0.38
 # Tuples are (initial x1, invariant c); x2(0)=c-x1(0)^2.
@@ -194,7 +111,25 @@ SEEDS = [(-1.6, 0.70), (-0.85, 0.78), (1.10, -0.72)]
 
 BOLD_TEX_TEMPLATE = TexTemplate()
 BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
-FORMULA_FONT_SIZE = 32
+FORMULA_FONT_SIZE = 24
+LEGEND_FONT_SIZE = 20
+LEGEND_SAMPLE = 0.42
+FORMULA_MARGIN = 0.3
+FORMULA_PANEL_PADDING = 0.13
+FORMULA_ROW_BUFF = 0.12
+#: draw layer of everything printed on the readout card; the opaque card
+#: sits one layer below, and every leaf -- including freshly regenerated
+#: DecimalNumber digits -- must stay above it
+FORMULA_Z_INDEX = 10
+FORMULA_X_SYSTEM = (
+    r"\begin{cases}\dot x_1=x_2+x_1^2\\[2pt]"
+    r"\dot x_2=-2x_1\,(x_2+x_1^2)\end{cases}"
+)
+FORMULA_Z_SYSTEM = (
+    r"\begin{cases}\dot z_1=z_2\\[2pt]"
+    r"\dot z_2=v=0\end{cases}"
+)
+FORMULA_HOMOTOPY = r"q_1=x_1,\quad q_2=x_2+s\,x_1^2"
 
 
 def initial_state(a, c):
@@ -212,10 +147,6 @@ def get_grid_sources():
     for y in ys:
         sources.append(np.stack([np.linspace(X_MIN, X_MAX, 241), np.full(241, y)], axis=1))
     return sources
-
-
-def axis_source_x():
-    return np.column_stack([np.linspace(X_MIN, X_MAX, 241), np.zeros(241)])
 
 
 def axis_source_y():
@@ -240,9 +171,25 @@ def make_warped_strokes(axes, sources, warp_s, color, stroke_width, stroke_opaci
 
 
 def make_warped_axes(axes, warp_s):
-    source_x, source_y = axis_source_x(), axis_source_y()
-    x_axis = make_warped_strokes(axes, [source_x], warp_s, AXES_COLOR, 2.8)[0]
-    y_axis = make_warped_strokes(axes, [source_y], warp_s, AXES_COLOR, 2.8)[0]
+    """The two black mapped axes, with the arrow-carrying x arm clipped.
+
+    The positive ``x_1`` arm stops exactly at the same visible endpoint the
+    arrowhead rides (``visible_x_axis_endpoint``), so the shaft never runs
+    out through its own arrowhead; the negative arm keeps running off the
+    frame edge, where it reads as an axis that continues.
+    """
+    y_axis = make_warped_strokes(axes, [axis_source_y()], warp_s, AXES_COLOR, 2.8)[0]
+    x_axis = VMobject(color=AXES_COLOR, stroke_width=2.8, fill_opacity=0.0)
+
+    def update_axis(mobject):
+        s = warp_s.get_value()
+        limit = visible_x_axis_endpoint(s)
+        xs = np.linspace(X_MIN, limit, 241)
+        mobject.set_points_as_corners([axes.c2p(*F_s((x, 0.0), s)) for x in xs])
+        return mobject
+
+    x_axis.add_updater(update_axis)
+    update_axis(x_axis)
     return x_axis, y_axis
 
 
@@ -272,9 +219,16 @@ def make_axis_decorations(axes, warp_s):
     def update_y_tip(mob):
         mob.put_start_and_end_on(axes.c2p(0, Y_MAX - 0.18), axes.c2p(0, Y_MAX))
     def update_x_label(mob):
+        # Ride *outward* of the transported curve: the offset is along the
+        # right-hand normal of the bent axis at its tip, so the glyph keeps
+        # the same clearance from the sloped line at every chart parameter.
         s = warp_s.get_value()
         end_x = visible_x_axis_endpoint(s)
-        mob.move_to(axes.c2p(*F_s((end_x, 0), s) + np.array([-0.23, -0.28])))
+        tip = np.asarray(F_s((end_x, 0.0), s), dtype=float)
+        tangent = DF_s(np.array([end_x, 0.0]), s) @ np.array([1.0, 0.0])
+        normal = np.array([tangent[1], -tangent[0]])
+        normal = normal / np.linalg.norm(normal)
+        mob.move_to(axes.c2p(*(tip + X_LABEL_NORMAL_OFFSET * normal)))
     def update_y_label(mob):
         mob.move_to(axes.c2p(0.25, Y_MAX - 0.12))
     def attach_updater(mob, callback):
@@ -287,33 +241,218 @@ def make_axis_decorations(axes, warp_s):
     return x_tip, y_tip, x_label, y_label
 
 
-def make_z_axis_labels(axes, warp_s):
-    """Create positioned z-label Transform targets for the current coordinate warp."""
-    s = warp_s.get_value()
-    x = Text("z₁", color=AXES_COLOR, font_size=36, weight="BOLD")
-    y = Text("z₂", color=AXES_COLOR, font_size=36, weight="BOLD")
-    x_endpoint = visible_x_axis_endpoint(s)
-    x.move_to(axes.c2p(*F_s((x_endpoint, 0), s) + np.array([-0.23, -0.28])))
-    y.move_to(axes.c2p(0.25, Y_MAX - 0.12))
-    return x, y
+X_LABEL_NORMAL_OFFSET = 0.45
+
+
+def make_z_axis_labels(axes):
+    """Labels on the *true* straight z axes, never on a bent x image.
+
+    ``z_1`` is the horizontal line ``z_2 = 0`` and ``z_2`` the vertical line
+    ``z_1 = 0``; the mapped original ``x_2`` image coincides with ``z_2``,
+    so the two labels ride opposite sides of the same vertical axis.
+    """
+    z1 = MathTex(r"z_1", color=Z_AXES_COLOR, font_size=36,
+                 tex_template=BOLD_TEX_TEMPLATE)
+    z2 = MathTex(r"z_2", color=Z_AXES_COLOR, font_size=36,
+                 tex_template=BOLD_TEX_TEMPLATE)
+    # z1 rides the horizontal axis beyond every trajectory's x1 reach; z2
+    # rides the vertical axis on the side opposite the black x2 label.
+    z1.move_to(axes.c2p(X_MAX - 0.25, 0.26))
+    z2.move_to(axes.c2p(-0.45, Y_MAX - 0.32))
+    return z1, z2
+
+
+def _straight_axis(axes, start, end, color, width=2.8, dashed=False,
+                   num_dashes=13, dashed_ratio=0.62):
+    line = Line(axes.c2p(*start), axes.c2p(*end), color=color,
+                stroke_width=width)
+    if not dashed:
+        return line
+    return DashedVMobject(line, num_dashes=num_dashes,
+                          dashed_ratio=dashed_ratio, color=color)
+
+
+def _z_axes_reveal(warp_value):
+    """Opacity of the new-coordinate frame: the z chart's axes only.
+
+    The dashed blue frame belongs to the design chart, so it is shown *only*
+    at ``s = 1`` and hidden at every interior parameter: it never poses as
+    the axes of the intermediate ``q`` chart.
+    """
+    return 1.0 if float(warp_value) >= 1.0 else 0.0
+
+
+def make_z_axes(axes, warp_s):
+    """Straight dashed z1 (z2=0) and z2 (z1=0) axes, revealed towards s=1.
+
+    ``z2`` is geometrically coincident with the image of the original
+    ``x_2`` axis, so the black solid axis and the blue dashed axis are both
+    drawn on top of each other; only the colour tells them apart.
+    """
+    z1 = _straight_axis(axes, (X_MIN, 0.0), (X_MAX, 0.0), Z_AXES_COLOR,
+                        dashed=True, num_dashes=13, dashed_ratio=0.62)
+    z2 = _straight_axis(axes, (0.0, Y_MIN), (0.0, Y_MAX), Z_AXES_COLOR,
+                        dashed=True, num_dashes=13, dashed_ratio=0.62)
+    z1_tip = Arrow(axes.c2p(X_MAX - 0.18, 0.0), axes.c2p(X_MAX, 0.0), buff=0,
+                   color=Z_AXES_COLOR, stroke_width=2.6,
+                   max_tip_length_to_length_ratio=0.45)
+    z2_tip = Arrow(axes.c2p(0.0, Y_MAX - 0.18), axes.c2p(0.0, Y_MAX), buff=0,
+                   color=Z_AXES_COLOR, stroke_width=2.6,
+                   max_tip_length_to_length_ratio=0.45)
+    z1_label, z2_label = make_z_axis_labels(axes)
+    group = VGroup(z1, z2, z1_tip, z2_tip, z1_label, z2_label)
+
+    def update(mobject):
+        opacity = _z_axes_reveal(warp_s.get_value())
+        for member in mobject:
+            member.set_opacity(opacity)
+        return mobject
+
+    group.add_updater(update)
+    update(group)
+    return group
+
+
+def make_legend_rows():
+    """Three-row colour key: mapped axes, new coordinates, mapped grid."""
+    solid = Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+                 color=AXES_COLOR, stroke_width=2.6)
+    dashed = DashedVMobject(
+        Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+             color=Z_AXES_COLOR, stroke_width=2.6),
+        num_dashes=7, dashed_ratio=0.62, color=Z_AXES_COLOR)
+    faint = Line(LEFT * LEGEND_SAMPLE / 2, RIGHT * LEGEND_SAMPLE / 2,
+                 color=GRID_COLOR, stroke_width=1.7)
+    x_row = VGroup(
+        solid,
+        MathTex(r"F_s(x\text{-axes})", color=AXES_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    z_row = VGroup(
+        dashed,
+        MathTex(r"z_1,\ z_2", color=Z_AXES_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    grid_row = VGroup(
+        faint,
+        MathTex(r"F_s(\text{source grid})", color=GRID_COLOR,
+                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(RIGHT, buff=0.12)
+    return VGroup(x_row, z_row, grid_row).arrange(DOWN, buff=0.10,
+                                                  aligned_edge=LEFT)
+
+
+def _stage_opacity(warp_value, stage):
+    """Exactly which equation stage the chart parameter calls for.
+
+    The stages are exclusive: the original closed loop is shown *only* at
+    ``s = 0``, the linearized one *only* at ``s = 1``, and at every interior
+    parameter only the intermediate-coordinate relations (plus the frozen
+    model time).  There is no crossfade.
+    """
+    s = float(warp_value)
+    if stage == "x":
+        return 1.0 if s <= 0.0 else 0.0
+    if stage == "z":
+        return 1.0 if s >= 1.0 else 0.0
+    return 1.0 if 0.0 < s < 1.0 else 0.0
+
+
+def _readout(variable, value, color):
+    """``variable = value`` with a live two-decimal number."""
+    label = MathTex(variable, font_size=FORMULA_FONT_SIZE, color=color,
+                    tex_template=BOLD_TEX_TEMPLATE)
+    number = DecimalNumber(value, num_decimal_places=2,
+                           font_size=FORMULA_FONT_SIZE, color=color)
+    return VGroup(label, number).arrange(RIGHT, buff=0.08)
+
+
+def prewarm_numeric_glyphs():
+    """Compile the readout digits before the first wait."""
+    for character in "0123456789.-":
+        if character not in string_to_mob_map:
+            string_to_mob_map[character] = MathTex(character)
+
+
+def make_formula_panel(model_time, warp_s):
+    """Fixed top-left card: parameters, current equations, colour key.
+
+    ``t`` is the model clock and ``s`` the chart parameter, so the card shows
+    the physics frozen (``t`` stops) while only ``s`` moves.  Between the two
+    endpoints the card shows the intermediate-coordinate relations instead of
+    either state system.
+    """
+    t_row = _readout("t=", model_time.get_value(), TEXT_COLOR)
+    s_row = _readout("s=", warp_s.get_value(), Z_AXES_COLOR)
+    # Shown next to the live (held) t during the homotopy only: the model
+    # time is frozen while the chart, not the state, moves.
+    t_const = MathTex(r"t=\text{const.}", font_size=FORMULA_FONT_SIZE,
+                      color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    readout = VGroup(t_row, t_const, s_row).arrange(RIGHT, buff=0.24)
+
+    x_system = MathTex(FORMULA_X_SYSTEM, font_size=FORMULA_FONT_SIZE,
+                       color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    q_system = MathTex(FORMULA_HOMOTOPY, font_size=FORMULA_FONT_SIZE,
+                       color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    z_system = MathTex(FORMULA_Z_SYSTEM, font_size=FORMULA_FONT_SIZE,
+                       color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    systems = (x_system, q_system, z_system)
+    legend = make_legend_rows()
+
+    left = -config.frame_width / 2 + FORMULA_MARGIN
+    top = config.frame_height / 2 - FORMULA_MARGIN
+    width = max(mob.width for mob in (*systems, legend))
+    readout.move_to([left + readout.width / 2, top - readout.height / 2, 0])
+    stage_top = top - readout.height - FORMULA_ROW_BUFF
+    stage_height = max(mob.height for mob in systems)
+    for mob in systems:
+        mob.move_to([left + mob.width / 2, stage_top - mob.height / 2, 0])
+    legend_top = stage_top - stage_height - FORMULA_ROW_BUFF
+    legend.shift([left - legend.get_left()[0],
+                  legend_top - legend.get_top()[1], 0])
+    bottom = legend_top - legend.height
+    card = Rectangle(
+        width=width + 2 * FORMULA_PANEL_PADDING,
+        height=(top - bottom) + 2 * FORMULA_PANEL_PADDING,
+        stroke_width=0, fill_color=WHITE, fill_opacity=1.0,
+    ).move_to([left + width / 2, 0.5 * (top + bottom), 0])
+    card.set_z_index(FORMULA_Z_INDEX - 1)
+    for mob in (readout, x_system, q_system, z_system, legend):
+        mob.set_z_index(FORMULA_Z_INDEX)
+
+    z_row = legend[1]
+
+    def update(mobject):
+        s = warp_s.get_value()
+        x_system.set_opacity(_stage_opacity(s, "x"))
+        q_system.set_opacity(_stage_opacity(s, "q"))
+        z_system.set_opacity(_stage_opacity(s, "z"))
+        z_row.set_opacity(_z_axes_reveal(s))
+        t_const.set_opacity(_stage_opacity(s, "q"))
+        t_row[1].set_value(model_time.get_value())
+        s_row[1].set_value(s)
+        # set_value regenerates the digit glyphs at z_index 0, which would
+        # drop them behind the opaque card: keep the whole family above it
+        t_row[1].set_z_index(FORMULA_Z_INDEX)
+        s_row[1].set_z_index(FORMULA_Z_INDEX)
+        return mobject
+
+    panel = VGroup(card, readout, x_system, q_system, z_system, legend)
+    panel.add_updater(update)
+    update(panel)
+    panel.card = card
+    panel.readout = readout
+    panel.t_value = t_row[1]
+    panel.s_value = s_row[1]
+    panel.x_system = x_system
+    panel.q_system = q_system
+    panel.z_system = z_system
+    panel.legend = legend
+    panel.t_const = t_const
+    return panel
 
 
 GRID_SOURCES = get_grid_sources()
-
-
-
-
-def make_coordinate_formula():
-    """Bold fixed-screen coordinate relation, matching the displayed formula style."""
-    formula = MathTex(
-        r"z_1=x_1,\quad z_2=x_2+x_1^2",
-        color=TEXT_COLOR,
-        font_size=FORMULA_FONT_SIZE,
-        tex_template=BOLD_TEX_TEMPLATE,
-    )
-    formula.to_corner(UL, buff=0.3)
-    formula.set_z_index(10)
-    return formula
 
 
 def build_trajectory_data():
@@ -325,49 +464,6 @@ def build_trajectory_data():
         states = np.stack([closed_state(t, x0, c) for t in times])
         data.append({"x0": x0, "c": c, "times": times, "closed_phys": states})
     return data
-
-def make_mapped_fields(axes, warp, model_time):
-    """Sparse background plus a denser true-flow layer near trajectory families."""
-    common = dict(
-        axes=axes, rhs=closed_rhs, pushforward=pushforward_field,
-        map_state=F_s, warp=warp, clock=model_time,
-        source_half=(abs(X_MIN), abs(GRID_Y_MIN)),
-        clip=(abs(X_MIN), abs(Y_MAX)),
-        line_key=c_from_state,
-    )
-    paths = [item["closed_phys"] for item in build_trajectory_data()]
-    prepared_paths = _PreparedClearancePaths(paths, axes)
-
-    def display_clear(line):
-        return mapped_minimum_clearance(
-            np.asarray(line.points)[:, :2], paths, axes, prepared_paths,
-        ) >= DISPLAY_CLEARANCE_SCENE
-    background = mapped_streamline_group(
-        **common, cell=(2.15, 1.9), key_spacing=0.58,
-        color=CLOSED_ARROW_COLOR,
-        excluded_keys=tuple(c for _, c in SEEDS), exclusion_radius=0.55,
-        line_filter=display_clear, opacity_scale=0.34,
-    )
-
-    def near_trajectory_family(line):
-        key = c_from_state(line.seed[:2])
-        gap = min(abs(key - c) for _, c in SEEDS)
-        clearance = mapped_minimum_clearance(
-            np.asarray(line.points)[:, :2], paths, axes, prepared_paths,
-        )
-        return 0.08 < gap <= 0.55 and DISPLAY_CLEARANCE_SCENE <= clearance < 1.5
-
-    local = mapped_streamline_group(
-        **common, cell=(0.58, 0.52), key_spacing=0.11,
-        color="#617381",
-        excluded_keys=tuple(c for _, c in SEEDS), exclusion_radius=0.08,
-        line_filter=near_trajectory_family, opacity_scale=0.78,
-    )
-    fields = VGroup(background, local)
-    fields.background_field = background
-    fields.near_trajectory_field = local
-    return fields
-
 
 def _partial_history(md, t):
     """Travelled prefix only; include the exact analytic current endpoint."""
@@ -422,6 +518,7 @@ class FeedbackLinearizationWarp(Scene):
     """Curved closed-loop parabolas morph into horizontal z trajectories with axis labels."""
 
     def construct(self):
+        prewarm_numeric_glyphs()
         model_time = ValueTracker(T_MODEL_OPENING)
         warp_s = ValueTracker(0.0)
         axes = Axes(
@@ -444,53 +541,45 @@ class FeedbackLinearizationWarp(Scene):
             dots.add(make_closed_dot(axes, md, model_time, warp_s))
             trails.add(make_closed_trajectory_curve(axes, md, model_time, warp_s))
 
-        field = make_mapped_fields(axes, warp_s, model_time)
+        z_axes = make_z_axes(axes, warp_s)
         grid.set_z_index(-2)
 
+        # The black strokes are the F_s images of the original axes and keep
+        # their x identity for the whole film; the blue dashed frame is the
+        # new straight coordinate chart and sits on top where they coincide.
         axis_strokes = VGroup(axis_x, axis_y)
         axis_strokes.set_z_index(1)
+        z_axes.set_z_index(2)
         axis_tips.set_z_index(2)
         axis_labels = VGroup(x_label, y_label).set_z_index(3)
         trails.set_z_index(4)
         dots.set_z_index(5)
-        coordinate_formula = make_coordinate_formula()
-        formula_panel = Rectangle(
-            width=coordinate_formula.width + 0.26,
-            height=coordinate_formula.height + 0.22,
-            stroke_width=0,
-            fill_color=WHITE,
-            fill_opacity=1.0,
-        ).move_to(coordinate_formula).set_z_index(9)
-        coordinate_formula.set_z_index(10)
+        panel = make_formula_panel(model_time, warp_s)
         # Initialize every updater before display.
-        for group in (grid, dots, trails, field, axis_tips, axis_labels):
+        for group in (grid, dots, trails, axis_tips, axis_labels, z_axes, panel):
             group.update(0)
         for axis in (axis_x, axis_y):
             axis.update(0)
-        self.add(grid, field, axis_strokes, axis_tips, axis_labels, trails, dots,
-                 formula_panel, coordinate_formula)
+        self.add(grid, axis_strokes, z_axes, axis_tips, axis_labels, trails,
+                 dots, panel)
         self.wait(T_ESTABLISH, frozen_frame=False)
         self.wait(T_PRETRAVEL_HOLD)
 
-        # Genuine closed-loop motion reveals and extends the curved x histories.
+        # Genuine closed-loop motion reveals and extends the curved x
+        # histories at the one model rate the whole film uses.
         self.play(model_time.animate.set_value(T_MODEL_MORPH),
                   run_time=T_OPENING, rate_func=linear)
-        self.play(coordinate_formula.animate.set_opacity(1.0),
-                  run_time=T_PRE_MORPH_HOLD, rate_func=linear)
-        # Coordinate homotopy is the longest phase; physical clock remains frozen.
+        self.wait(T_PRE_MORPH_HOLD)
+        # Coordinate homotopy is the longest phase; physical clock remains
+        # frozen, so neither the dots nor the t readout move.
         self.play(warp_s.animate.set_value(1.0),
                   run_time=T_MORPH, rate_func=smooth)
-
-        z_x_label, z_y_label = make_z_axis_labels(axes, warp_s)
-        # Switch labels during the first part of the existing z-motion interval.
-        label_switch_time = T_MODEL_MORPH + (
-            (T_MODEL_END - T_MODEL_MORPH) * T_LABEL_SWITCH / T_Z)
-        self.play(model_time.animate.set_value(label_switch_time),
-                  Transform(x_label, z_x_label), Transform(y_label, z_y_label),
-                  run_time=T_LABEL_SWITCH, rate_func=linear)
+        # The new straight axes and the linear system are now on screen.
+        self.wait(T_AXES_SHOW)
         self.play(model_time.animate.set_value(T_MODEL_END),
-                  run_time=T_Z - T_LABEL_SWITCH, rate_func=linear)
-        for group in (grid, dots, trails, field, axis_strokes, axis_tips, axis_labels):
+                  run_time=T_Z, rate_func=linear)
+        for group in (grid, dots, trails, axis_strokes, axis_tips,
+                      axis_labels, z_axes, panel):
             group.clear_updaters()
             for mob in group:
                 mob.clear_updaters()
