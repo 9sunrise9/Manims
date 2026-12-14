@@ -9,54 +9,58 @@ and the design coordinates ``z = Phi(x) = (x1, x2 + x1**2, x3 + 2 x1 (x2 + x1**2
 turn the closed loop into the linear system ``zdot = A z`` with
 ``A = [[0, 1, 0], [0, 0, 1], [-2, -4, -3]]``.
 
-The video first presents the linear closed loop in the design coordinates z,
-the exact conversion z = Phi(x), colored straight z axes, and black physical
-x axes drawn through H_1. The colored z axes then disappear as the black
-physical axes deform through H_s back to the x chart; the video ends with the
-coupled physical-coordinate closed-loop equations. The homotopy is the plain
-linear blend of identity and the chart map,
+The video is a single continuous deformation from the physical chart to the
+design chart, ``q = H_s(x)`` with the plain linear blend
 
     H_s(x) = (1-s) x + s Phi(x),    s in [0,1],
 
-with exact endpoints H_0=id and H_1=Phi. There is no extra, purely visual
-term: every drawn object is the H_s image of a fixed source line. In
-particular the physical x2 axis maps to (0, b, 0) for every s, so it stays
-straight while the x1 axis bends into the cubic (a, a^2, 2a^3). The
-coordinate net, black physical axes, complete highlighted paths and state
-dots share H_s. Colored z axes are straight and are shown only in the
-opening design-chart phase; a fixed top-right legend names the two axis
-families (black = H_s image of the physical x axes, colored = the straight z
-axes). There is no vector-field or streamline overlay. The model clock
-freezes during the chart morph.
-Timeline: the picture opens in the design chart (s = 1) and the closed loop
-runs there; the model clock is then frozen and the chart morphs back to the
-physical chart (s = 1 -> 0) with every object deforming together.  The
-highlighted trajectories are complete static curves over the whole model
-interval: they never grow and they never carry a fading tail, so the whole
-solution set stays visible and comparable in both charts.  Only the solid
-state markers move; they fade out before the shared model clock rewinds and
-fade back in at the seeds for the physical-chart replay.
+so the endpoints are exact: ``H_0 = id`` and ``H_1 = Phi``.  There is no
+extra, purely visual term.  Everything drawn -- the two coordinate grids,
+the physical axis images, the highlighted trajectories and the state
+markers -- is the ``H_s`` image of a fixed source, so the deformation is one
+object at a time rather than a crossfade of unrelated pictures.
 
-Drawing contract
-----------------
-* One model-time ``ValueTracker`` drives the state dots. A second tracker
-  carries the chart parameter ``s``; it is a presentation parameter, never a
-  dynamics clock.
-* The model clock is frozen while the chart morphs.
-* Colored straight z axes disappear as the black physical x axes deform by
-  H_s; labels identify their respective coordinates truthfully. A fixed
-  legend card names both families for the whole opening phase.
-* A strengthened blue-gray coordinate net remains mapped by H_s throughout.
-  The lattice is defined in the physical chart with one uniform coordinate
-  step, so the x-space endpoint shows square front-facing cells; the z-space
-  opening and every intermediate frame show the same lattice warped by the
-  nonlinear transport. The net bleeds to the frame edges at the two chart
-  endpoints.  A fixed top-left card shows the design system, then the
-  expanded physical system; an independent fixed bottom-left card shows
-  both directions of the coordinate conversion at one shared rendered
-  size and style for the whole timeline, morph included.  No equations
-  are shown at intermediate s on the system card.
-* 16:9 output, 1920x1080.
+Timeline
+--------
+1. **Physical playback.** The chart sits at ``s = 0``; the four highlighted
+   states start at their seeds and the model clock runs ``0 -> 8`` with a
+   *linear* video-to-model map.  Only the state markers move; the
+   trajectories are complete static curves.
+2. **Chart warp.** The model clock is frozen at ``t = 8`` and ``s`` runs
+   ``0 -> 1``.  The grids, the gray dashed images of the physical axes, the
+   trajectories and the frozen state markers all deform together.
+3. **Reveal.** At ``s = 1`` the warped mesh is replaced by the orthogonal
+   design-coordinate grid, the straight deep-blue ``z`` axes appear, the
+   gray ``x`` axis images drop back to a ghost, and the physical system
+   card becomes the linear closed-loop card.
+4. **Reset and design playback.** The markers fade, the clock rewinds to
+   ``0``, the markers return at ``z(0) = Phi(x(0))``, and the same linear
+   time map replays the linear closed loop for exactly as long as the
+   physical run.
+
+Display
+-------
+* Camera ``phi = 60``, ``theta = 45``: the screen image of ``e_3`` points
+  straight up, while ``e_1`` and ``e_2`` diverge downwards to the left and
+  right respectively.  One uniform scene scale keeps the projection
+  undistorted.
+* Background: two sparse coordinate planes, ``x_2 = 0`` and ``x_3 = 0``,
+  drawn as thin low-opacity blue-gray lines.  At ``s = 1`` the same lines
+  have been carried onto the parabolic surfaces ``z_2 = z_1^2`` and
+  ``z_3 = 2 z_1 z_2``; the orthogonal ``z_2 = 0`` / ``z_3 = 0`` grid is
+  then revealed.
+* The original ``x`` axes are drawn as gray dashed images that follow
+  ``H_s``; the design axes are solid deep blue.  ``x_2``/``z_2`` and
+  ``x_3``/``z_3`` are exactly coincident -- no axis is offset -- and their
+  labels ride the same ray on opposite sides.
+* Four distinct colors identify the four highlighted trajectories, whose
+  markers share those colors.
+* One opaque top-left card carries the three phases: the physical system
+  with the control law (compensation and stabilization underbraced),
+  then the chart substitution ``q = H_s(x)`` with the live ``s`` and the
+  frozen model time, then the linear closed loop in ``z``.
+
+16:9 output, 1920x1080.
 """
 from __future__ import annotations
 
@@ -65,13 +69,8 @@ from pathlib import Path
 import numpy as np
 from manim import (
     DashedVMobject,
-    DecimalNumber,
     DEGREES,
-    DOWN,
-    LEFT,
-    RIGHT,
     Dot3D,
-    Line,
     MathTex,
     Rectangle,
     TexTemplate,
@@ -82,8 +81,8 @@ from manim import (
     VMobject,
     WHITE,
     config,
+    linear,
 )
-from manim.mobject.text.numbers import string_to_mob_map
 # Model.
 # --------------------------------------------------------------------------- #
 
@@ -295,9 +294,8 @@ HIGHLIGHT_SEEDS = (
 SEEDS = HIGHLIGHT_SEEDS
 
 # The drawing box the *background net* is allowed to cover in chart space.
-# It is deliberately much larger than the subject: the net is clipped in
-# screen space, not in chart space, so it can run past the raster border
-# and bleed to the frame edges instead of stopping mid-composition.
+# It is only used to centre the display transform; the grid sources carry
+# their own spans and are clipped in screen space.
 CHART_X_MIN, CHART_X_MAX = -14.0, 14.0
 CHART_Y_MIN, CHART_Y_MAX = -14.0, 14.0
 CHART_Z_MIN, CHART_Z_MAX = -20.0, 20.0
@@ -305,103 +303,54 @@ CHART_LO = np.array([CHART_X_MIN, CHART_Y_MIN, CHART_Z_MIN])
 CHART_HI = np.array([CHART_X_MAX, CHART_Y_MAX, CHART_Z_MAX])
 CHART_CENTER = 0.5 * (CHART_LO + CHART_HI)
 
-# The subject -- the three axes, the highlighted trajectories and the state
-# markers -- is clipped to its own box.  The subject must stay inside the
-# raster, while the net is free to run past the frame border.
-#
-# The box is sized so that at the *x-chart endpoint* ``s=0`` every physical
-# axis reaches out towards the frame edge: the ``x_1`` axis then runs
-# straight across the frame, the ``x_3`` axis straight up it, and the
-# ``x_2`` axis recedes diagonally to the left edge.  At ``s=1`` the same
-# box is what caps the transported ``x_1`` axis, which is the cubic
-# ``(a, a^2, 2a^3)``: its third coordinate is bounded by the ``z`` bound,
-# which keeps it inside the raster as well.
-#
-# The box is far wider than the trajectories need (their chart coordinates
-# stay within about +/-1.5, +/-2.4, +/-3.1): the extra room is what lets the
-# axes run out to the border instead of stopping near the origin.
-SUBJECT_X_MIN, SUBJECT_X_MAX = -6.10, 6.10
-SUBJECT_Y_MIN, SUBJECT_Y_MAX = -13.40, 13.40
-SUBJECT_Z_MIN, SUBJECT_Z_MAX = -3.30, 3.30
+# The subject -- axes, highlighted trajectories and state markers -- is
+# clipped to its own box so it stays on the raster.  The trajectories need
+# very little room (their chart coordinates stay inside about +/-1.5,
+# +/-2.4, +/-3.1); the box is a safety envelope around them.
+SUBJECT_X_MIN, SUBJECT_X_MAX = -1.80, 1.80
+SUBJECT_Y_MIN, SUBJECT_Y_MAX = -2.60, 1.00
+SUBJECT_Z_MIN, SUBJECT_Z_MAX = -3.10, 2.50
 SUBJECT_LO = np.array([SUBJECT_X_MIN, SUBJECT_Y_MIN, SUBJECT_Z_MIN])
 SUBJECT_HI = np.array([SUBJECT_X_MAX, SUBJECT_Y_MAX, SUBJECT_Z_MAX])
 
-# The axes get their own box.  The subject box above is what keeps the
-# trajectories on the raster, and widening it for the sake of one axis would
-# let the paths run off the frame.  The axis box is therefore wider along
-# ``x_2`` -- the receding direction, which the near-front view foreshortens
-# the most -- so the black ``x_2`` axis reads as a real axis in the opening
-# without touching the trajectory clipping.
-#
-# The near-front view at ``phi = 88`` puts ``x_2`` almost along the view
-# direction, so one chart unit of ``x_2`` projects to only ``6.9`` px: the
-# axis needs a long source span to read as an axis at all.  ``42`` gives
-# about ``580`` px of projected length, which is a real axis on the raster
-# while still keeping its shaft, arrowhead and label inside the frame.  The
-# span is bounded by the raster, not by taste: at this camera angle a
-# longer source would simply clip.
-AXIS_CLIP_Y = 42.0
-AXIS_LO = np.array([SUBJECT_X_MIN, -AXIS_CLIP_Y, SUBJECT_Z_MIN])
-AXIS_HI = np.array([SUBJECT_X_MAX, AXIS_CLIP_Y, SUBJECT_Z_MAX])
+# The axes get their own, wider box: the clip boundary is what sets the tip
+# of each drawn axis.  Measured with the camera below at the uniform display
+# scale, ``|x_1| = |x_2| = 7.8`` lands the tip 66 px inside the left/right
+# border and 94 px above the bottom border, while ``|x_3| = 3.4`` lands the
+# tip 63 px below the top border.  That leaves room for the arrowhead and
+# the label without letting a tip leave the raster.
+AXIS_X_LIMIT, AXIS_Y_LIMIT, AXIS_Z_LIMIT = 7.80, 7.80, 3.40
+AXIS_LO = np.array([-AXIS_X_LIMIT, -AXIS_Y_LIMIT, -AXIS_Z_LIMIT])
+AXIS_HI = np.array([AXIS_X_LIMIT, AXIS_Y_LIMIT, AXIS_Z_LIMIT])
 
-# Affine display scale from chart coordinates to scene coordinates.  It is
-# deliberately *uniform*: one and the same factor in all three directions,
-# so no direction is stretched into a parallelogram.  Uniform scale is what
-# makes the displayed lattice's cells square *at the physical x-chart
-# endpoint* ``s=0``, where the lattice lines are the straight physical
-# coordinate lines; at any other chart parameter ``H_s`` warps them and the
-# cells are curved, not square.  Unlike the model homotopy itself, this is
-# a display transformation and not a physical-coordinate transformation.
-SCENE_SCALE = np.array([1.15, 1.15, 1.15]) * 1.0
+# Uniform affine display scale from chart coordinates to scene coordinates.
+# One and the same factor in all three directions: no axis is stretched, so
+# the projection stays a genuine orthographic view of a rotated cube.
+SCENE_SCALE = np.array([1.2, 1.2, 1.2])
+
 #: delivered frame: 16:9, matching the planar reference
 PIXEL_WIDTH, PIXEL_HEIGHT, FRAME_RATE = 1920, 1080, 30
 FRAME_HEIGHT = 8.0
 FRAME_WIDTH = FRAME_HEIGHT * PIXEL_WIDTH / PIXEL_HEIGHT
 
-# Camera: a near-front view, orthographic in effect.  The third physical
-# axis ``x_3`` points straight up the screen, ``x_1`` is the
-# near-horizontal front axis, and ``x_2`` recedes into the screen with only
-# a modest screen tilt, so the physical ``x_1``-``x_3`` plane is seen very
-# close to face-on.  The frame centre is the chart origin, so the origin is
-# drawn at the centre of the frame.
+# Camera.  ``phi = 60``, ``theta = 45`` gives the screen images
 #
-# The focal distance is enormous on purpose: the projection factor is
-# ``f / (f - depth)``, so at this distance it differs from one by less than
-# 0.02 % across the whole scene and the projection is orthographic to
-# within a factor of ``1 + 2e-7``.  That is what makes equal world spacing
-# project to equal screen spacing, so the endpoint grid gaps are uniform
-# rather than shrinking with depth.
+#     e_1 -> (-0.707, -0.354),  e_2 -> (+0.707, -0.354),
+#     e_3 -> (0, +0.866)
 #
-# ``theta = -88`` is chosen for the *opening* coverage, not for the endpoint.
-# Manim builds the orientation as ``Rz(gamma) @ Rx(-phi) @ Rz(-theta - 90)``
-# with ``gamma = 0``, so the third column of the first row is ``R02 = 0``
-# *independently of phi*: the projected screen ``x`` of a point of the
-# lattice plane depends on the chart pair ``(a, c)`` only through the first
-# coordinate, ``screen_x = R00 a + R01 a^2``.  The constant-``x_3`` offset
-# ``c`` therefore cannot move a line horizontally; it only decides where the
-# line sits vertically.  That parabola has a vertex at ``a* = -R00 / (2R01)``,
-# and everything left of its image is unreachable no matter what offsets are
-# used -- so the horizontal fold is a property of *theta* alone.
+# (in camera coordinates, y up).  So the design axis ``z_3`` points straight
+# up the screen while ``z_1`` and ``z_2`` diverge *downwards* to the left and
+# to the right: the two planar coordinates open towards the viewer and the
+# vertical coordinate rises, which is the intended reading of the chart.
+# ``theta = -45`` would put ``e_2`` upwards instead and is rejected.
 #
-# At ``theta = -84`` the vertex lands at pixel ``x = 629``, so a third of the
-# frame could never be covered and widening the offset range only stacked
-# strokes into a dark band at that fold.  ``theta = -88`` moves the vertex
-# out of the raster entirely (``x = -40``) while keeping the projected
-# ``x_1``/``x_3`` pitches equal to within 0.1 % and leaving ``x_2`` clearly
-# separable from ``x_1``.  The full frame width is then reachable from a
-# fixed offset range of roughly ``c in [-270, 1880]``.
-#
-# ``phi`` is *decoupled* from that fold: it only rotates the scene about the
-# horizontal screen axis, i.e. it sets how much of the receding ``x_2``
-# direction survives the projection.  ``phi = 88`` foreshortened one chart
-# unit of ``x_2`` to 6.9 px; ``phi = 87.75`` lifts that to 7.3 px and the
-# screen tilt of ``x_2``/``z_2`` to 48.3 degrees, while the front-plane
-# aspect stays 1.0002, ``R02`` stays 0, the fold stays at ``x = -40`` and the
-# near-orthographic depth behaviour is unchanged.  That is the whole effect
-# of the "less foreshortened ``x_2``/``z_2``" revision.
-CAMERA_PHI = 87.75 * DEGREES
-CAMERA_THETA = -88 * DEGREES
-CAMERA_ZOOM = 0.90
+# The focal distance is enormous on purpose: the perspective factor
+# ``f / (f - depth)`` differs from one by less than 0.02 % across the whole
+# scene, so equal chart spacing projects to equal screen spacing and the
+# clipping arithmetic can treat the projection as orthographic.
+CAMERA_PHI = 60 * DEGREES
+CAMERA_THETA = 45 * DEGREES
+CAMERA_ZOOM = 1.0
 CAMERA_FOCAL_DISTANCE = 1.0e6
 CAMERA_FRAME_CENTER = np.array([0.0, 0.0, 0.0])
 
@@ -410,287 +359,123 @@ CAMERA_FRAME_CENTER = np.array([0.0, 0.0, 0.0])
 # Style tokens (ANIMATION_STYLE_GUIDE.md sections 2 and 4.2).
 # --------------------------------------------------------------------------- #
 
-#: axes, arrowheads and the equilibrium marker
-AXES_COLOR = "#333333"
-#: strengthened coordinate net, replacing the removed streamline layer
+#: text and the equilibrium marker
+TEXT_COLOR = "#1F2937"
+#: the gray dashed images of the *original* physical x axes
+X_AXIS_COLOR = "#94A3B8"
+#: the straight design-coordinate z axes, one deep blue for all three
+Z_AXIS_COLOR = "#174C80"
+#: thin low-opacity blue-gray coordinate grid
 NET_COLOR = "#718A9B"
-#: highlighted closed-loop trajectories
-PATH_COLOR = "#C026A7"
-#: distinct colors identify the three design-coordinate axes
-Z_AXIS_COLORS = ("#4C78A8", "#E39C37", "#5A9B72")
+NET_WIDTH, NET_OPACITY = 1.0, 0.28
+#: four distinct colors for the four highlighted trajectories
+TRAIL_COLORS = ("#C02683", "#078477", "#D08716", "#6D4AC4")
+TRAIL_WIDTH, TRAIL_OPACITY = 4.6, 0.90
 
-#: dash pattern of the design-coordinate axes; the coincident physical axes
-#: stay solid black so the two frames remain visually distinguishable without
-#: any geometric offset
-Z_DASH_COUNT = 13
-Z_DASH_RATIO = 0.62
+#: dash pattern of the gray physical-axis images.  The stroke is only
+#: broken into sub-curves; its geometry is never shifted or shortened.
+X_DASH_COUNT, X_DASH_RATIO = 15, 0.62
 
-#: draw order of the design-coordinate axes.  They sit above the black
-#: physical axes, which are geometrically coincident with them at s=1, so
-#: the coloured dashes stay visible where the two frames overlap.
-DESIGN_AXIS_Z_INDEX = 2
+#: axis stroke widths: the original axes are ghosts, the design axes are the
+#: real frame of the design chart and are drawn heavier
+X_AXIS_WIDTH, Z_AXIS_WIDTH = 2.2, 3.2
+#: opacity the gray x images fall back to once the z axes are revealed
+X_AXIS_GHOST_OPACITY = 0.55
 
-#: The design ``z`` axes and the physical ``x`` axes are geometrically
-#: coincident at ``s=1`` for ``x_2``/``z_2`` and ``x_3``/``z_3``.  Their
-#: labels therefore ride the same ray, on *opposite* screen sides, and are
-#: separated along it: the black ``x`` label sits just inside the tip, the
-#: coloured ``z`` label a further ``AXIS_LABEL_SEPARATION`` along the same
-#: direction.  No axis is offset; only the labels move.
-AXIS_LABEL_SEPARATION = 0.66
+#: draw order: the gray dashed physical images sit *above* the coincident
+#: solid design shafts, so both families stay readable without moving either
+#: axis; the gray arrowheads stay at the design level, so a coincident tip
+#: still reads as the solid deep-blue head
+Z_AXIS_Z_INDEX = 4
+X_AXIS_Z_INDEX = 5
 
-#: mapped coordinate net, visible but subordinate to axes and trajectories
-NET_WIDTH, NET_OPACITY = 1.4, .38
-AXIS_WIDTH = 2.6
+#: The design ``z`` axes and the gray physical images of ``x_2``/``x_3`` are
+#: *exactly* coincident at ``s = 1``.  Neither axis is offset; only the
+#: labels move: the x label sits just inside the tip, the z label a further
+#: ``AXIS_LABEL_SEPARATION`` along the same ray and on the opposite screen
+#: side.
+AXIS_LABEL_GAP = 0.72           # scene units inside the tip
+AXIS_LABEL_SEPARATION = 0.66    # extra scene units for the z label
+AXIS_LABEL_SIDE_OFFSET = 0.20   # scene units across the shaft
 
-#: a highlighted trajectory is one complete static stroke of defined weight
-PATH_WIDTH, PATH_OPACITY = 3.0, .85
-
-DOT_RADIUS, ORIGIN_RADIUS = .105, .07
-#: axis label font size.  The labels are drawn fixed-orientation, so they
-#: are seen upright and at full size whatever the projection does; the size
-#: is generous enough to stay legible at 1080p.
-AXIS_LABEL_FONT_SIZE = 44
-AXIS_LABEL_GAP = .72         # scene units inside the axis tip
+#: axis label font size.  Labels are drawn fixed-orientation, so they are
+#: upright and full size whatever the projection does.
+AXIS_LABEL_FONT_SIZE = 52
 BOLD_TEX_TEMPLATE = TexTemplate()
 BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
 
-# The background lattice is a *single* coordinate plane, not a stack of
-# three-dimensional layers.  It lies in the physical ``x_1``-``x_3`` plane
-# ``x_2 = 0`` and consists of two families of equally spaced straight
-# lines: constant ``x_3`` running along ``x_1``, and constant ``x_1``
-# running along ``x_3``.  One plane rather than many depth layers is what
-# keeps the endpoint frame free of overlapping ghost lattices.
-#
-# The lattice is defined once, in the physical chart, and never replaced:
-# every line the video draws at any chart parameter is the ``H_s`` image of
-# one of these fixed source lines, so the square endpoint grid and the
-# bent opening grid correspond one-to-one.  At ``s=0`` the drawn lines are
-# the straight physical lines themselves and, under the orthographic
-# near-front camera and the uniform display scale, their consecutive gaps
-# are equal horizontally and vertically -- the cells are square.  At any
-# other chart parameter the same lines are transported by ``H_s`` and bend,
-# and their spacing changes; that curvature is the point of the morph.
-#
-# The offsets carry one and the same coordinate step in both families.
-# The ``x_1`` family runs further because the frame is wider than it is
-# tall: an ``x_1`` offset is visible while ``|x_1| * pitch_x < 960`` px and
-# an ``x_3`` offset while ``|x_3| * pitch_y < 540`` px, with the pitches
-# differing by less than one pixel.  The spans overshoot both offset sets
-# so the lines run past the raster border and bleed to the frame edges at
-# ``s=0``.  The lattice stays deliberately sparse: it is a background
-# reference, not a field, well behind the black axes and magenta paths.
+DOT_RADIUS, ORIGIN_RADIUS = 0.105, 0.07
+
+#: two sparse coordinate planes: ``x_2 = 0`` and ``x_3 = 0``.  Both families
+#: use the same coordinate step, so the lattice reads as one square mesh in
+#: the physical chart.  The offsets are local: the grid is a reference near
+#: the origin, not a full-frame field.
 NET_STEP = 1.0
-#: Coordinate step shared by *both* grid families.
-#:
-#: At the endpoint ``s=0`` the plane is the identity chart, so a
-#: constant-``x_3`` line sits at raster row ``540 - pitch * c`` and a
-#: constant-``x_1`` line at column ``960 + pitch * b``, with the same
-#: ``pitch = 139.6`` px per chart unit.  Using one and the same step in both
-#: families is therefore exactly what makes the endpoint cells square.
-#:
-#: The step is 1 rather than 2 because the frame is only ``1080 / 139.6 =
-#: 7.7`` cells tall: at step 2 just three rows fit and the top and bottom
-#: bands stay empty (measured worst endpoint gap 217 px), while at step 1
-#: seven rows fit and the lattice reaches the border (worst gap 77 px).  The
-#: extra density is 10 more lines, not a dense field.
-NET_STEP = 1.0
-NET_X3_ENDPOINT_STEP = NET_STEP
-#: Uniform step of the *opening* crossing ``a0``, in chart units.
-#:
-#: Screen ``x`` of the lattice plane depends on the chart pair ``(a, c)``
-#: only through ``a`` (``R02 = 0``), so the opening pitch is set by the
-#: ``a0`` sampling, not by ``c``.  A uniform ``a0`` mesh therefore gives
-#: uniform opening screen columns, while a uniform ``c`` mesh does not: with
-#: ``c = -2 a0^3`` the mapping is cubic, so ``dc/da0`` vanishes at the
-#: origin and a uniform ``c`` step bunches strokes into a dark band there.
-NET_X3_A0_STEP = 0.5
-#: Range of the opening crossing ``a0``, in chart units.
-#:
-#: The viewport needs ``a0`` from ``-11.47`` (pixel 0) to ``+5.73`` (pixel
-#: 1920); the mesh runs a little past both so the lattice bleeds off the
-#: border instead of stopping short.
-NET_X3_A0_LO, NET_X3_A0_HI = -11.6, 5.9
+NET_X1_OFFSETS = tuple(float(v) for v in np.arange(-6.0, 6.0 + 1e-9,
+                                                   NET_STEP))
+NET_X2_OFFSETS = tuple(float(v) for v in np.arange(-4.0, 4.0 + 1e-9,
+                                                   NET_STEP))
+NET_X3_OFFSETS = tuple(float(v) for v in np.arange(-4.0, 4.0 + 1e-9,
+                                                   NET_STEP))
+NET_X1_SPAN = (-6.5, 6.5)
+NET_X2_SPAN = (-4.5, 4.5)
+NET_X3_SPAN = (-4.5, 4.5)
+#: Dense enough that the transported polyline follows the bent curve to well
+#: under a pixel; the lattice is sparse, so this is cheap.
+NET_SAMPLES = 401
 
-
-def _x3_offsets():
-    """Constant-``x_3`` offsets: uniform near the axis, ``a0``-uniform far out.
-
-    The two requirements are disjoint, not competing:
-
-    * the endpoint is square, and it only ever shows ``|c| <= 3.86``, so the
-      *small* offsets must keep a uniform ``c`` step;
-    * the opening needs uniform screen columns, and it reaches ``|c|`` of
-      hundreds, where the same lines are far off the raster at ``s=0``.
-
-    So the small offsets are taken from a uniform ``c`` mesh and the rest
-    from a uniform ``a0`` mesh, with the ``a0`` mesh's own ``c`` values
-    taking over strictly beyond the endpoint-visible band.  Every entry is still a
-    single fixed straight line ``x_3 = c`` in the same plane, so line
-    identity, the ``H_s`` correspondence and the one-plane construction are
-    untouched.
-    """
-    # The uniform band must be *purely* uniform: the crossing mesh is kept
-    # strictly outside it, so no ``a0`` offset can land between two band
-    # offsets and break the equal spacing the endpoint depends on.
-    band = 6.0
-    visible = np.arange(-band, band + 1e-9, NET_X3_ENDPOINT_STEP)
-    a0 = np.arange(NET_X3_A0_LO, NET_X3_A0_HI + 1e-9, NET_X3_A0_STEP)
-    outer = -2.0 * a0 ** 3
-    keep = np.abs(outer) > band + NET_X3_ENDPOINT_STEP + 1e-9
-    merged = np.concatenate([outer[keep], visible])
-    return tuple(float(v) for v in np.unique(np.round(merged, 9)))
-
-
-NET_X3 = _x3_offsets()
-NET_X1 = tuple(float(v) for v in np.arange(-6.0, 6.0 + 1e-9, NET_STEP))
-NET_SPAN_X1 = (-40.0, 40.0)
-#: Half-width of the ``x_3`` window sampled for each constant-``x_1`` line,
-#: centred on ``-2 x_1^3`` (see ``net_sources``).  Wide enough to span the
-#: raster vertically at the opening parameter.
-NET_X3_WINDOW = 40.0
-#: Floor for the per-line ``x_1`` half-window.  The window scales as
-#: ``2.5 / a0^2`` so it brackets the narrow on-raster band; the floor keeps
-#: near-axis lines sweeping a useful length.
-NET_X1_WINDOW_MIN = 0.12
-#: The ``x_3`` span the lattice is sampled over: past both the widest
-#: per-line window (``-2 x_1^3 +- NET_X3_WINDOW``) and the outermost offset,
-#: so every line can run off the raster border instead of stopping short.
-_NET_SPAN_X3_HALF = max(2.0 * max(abs(v) for v in NET_X1) ** 3 + NET_X3_WINDOW,
-                        max(abs(v) for v in NET_X3) + NET_X3_WINDOW)
-NET_SPAN_X3 = (-_NET_SPAN_X3_HALF, _NET_SPAN_X3_HALF)
-#: Dense enough that the drawn polyline follows the bent curve to well under
-#: a pixel (measured worst chord error 0.73 px at this density, against a
-#: 4 px bound), without paying for the far more expensive 2401-sample mesh:
-#: the widened lattice leaves hundreds of lines on screen at the opening, so
-#: per-line cost dominates the render.
-NET_SAMPLES = 601
-# The drawn axes are the H_s images of these physical source segments.  They
-# are clipped to the chart box, so their span controls how far the colored
-# design axes reach.  These are the *design* spans and stay as designed; the
-# black physical axes use the longer ``PHYSICAL_AXIS_SPANS`` below.
-#: The design (``z``) axes.  The ``z_2`` span is long for the same reason
-#: the physical ``x_2`` one is: at ``phi = 88`` the ``x_2`` direction is
-#: nearly the view direction, so one chart unit projects to only ``6.9`` px
-#: and a short source would draw a stub instead of an axis.  The axis clip
-#: box, not the span, decides where the tip lands.
+#: The straight source segments the axes are drawn from.  The clip box, not
+#: the span, decides where a tip lands.
 AXIS_SPANS = (
-    (-6.00, 6.00),
-    (-32.00, 32.00),
-    (-3.20, 3.20),
+    (-8.2, 8.2),
+    (-8.2, 8.2),
+    (-4.2, 4.2),
 )
-
-#: The black physical axes are lengthened so their tips approach the raster
-#: edges at the *x-chart endpoint* ``s=0``, where each axis is a straight
-#: physical line.  The spans are much longer than the subject box, so the
-#: box -- not the span -- decides where each tip lands, and the tip is the
-#: last point of the box crossing.
-#
-# The box bounds them from both directions.  At ``s=1`` the drawn ``x_1``
-#: axis is the cubic ``(a, a^2, 2a^3)``, so the ``z`` bound caps ``|a|``
-#: at ``(3.60 / 2)**(1/3) ~ 1.21`` and the axis stays inside the raster;
-#: the drawn ``x_2`` axis is ``(0, b, lambda b^2)`` with ``lambda`` peaking
-#: at ``0.4``, so ``|b|`` is capped at ``sqrt(3.60 / 0.4) ~ 3.00``.  The
-#: straight ``x_3`` axis is bounded only by the box.  Every end is the
-#: longest span that keeps the shaft, the arrowhead and both labels inside
-#: the frame with a safe margin at every chart parameter.
-PHYSICAL_AXIS_SPANS = (
-    (-8.00, 8.00),
-    (-42.00, 42.00),
-    (-4.00, 4.00),
-)
-#: Number of samples the *visible* part of an axis is drawn with.  The
-#: samples are spread uniformly over the visible source interval, so the
-#: drawn shaft is the exact image of the source line under ``H_s`` and its
-#: ends move continuously with the chart parameter.
+PHYSICAL_AXIS_SPANS = AXIS_SPANS
+#: samples across the *visible* part of an axis
 AXIS_SAMPLES = 121
-#: Arrowhead size, in raster pixels.  The head is built in *projected*
-#: space, so it stays a legible arrow even on an axis that recedes almost
-#: along the view direction, where a head of fixed scene size would project
-#: to a sliver.  ``AXIS_TIP_LENGTH_PX`` is the distance from the apex to
-#: the centre of the base; ``AXIS_TIP_BASE_PX`` is the *half* width of the
-#: base, so the full base of the triangle is twice this.
+#: arrowhead size in raster pixels: apex-to-base centre and half base width
 AXIS_TIP_LENGTH_PX = 36.0
 AXIS_TIP_BASE_PX = 13.0
-#: stroke width of the hollow design (z) arrowheads; the physical (x)
-#: arrowheads stay solid filled
-AXIS_TIP_STROKE_WIDTH = 2.0
-#: Number of samples used to *bracket* an axis clip boundary before it is
-#: refined by bisection.  The bracket only has to be fine enough to contain
-#: the boundary; the bisection then delivers the boundary itself, so the
-#: visible end of an axis is a continuous function of the chart parameter.
-AXIS_CLIP_SCAN = 1025
-#: Legacy scene-unit sizes of the arrowhead.  The drawn head is measured in
-#: raster pixels (``AXIS_TIP_LENGTH_PX`` / ``AXIS_TIP_BASE_PX``); these two
-#: are kept only as the scene-unit equivalent of those sizes, so external
-#: geometry checks can express the head size in scene units.
+#: scene-unit equivalent of those sizes
 AXIS_TIP_LENGTH = AXIS_TIP_LENGTH_PX * FRAME_WIDTH / PIXEL_WIDTH
 AXIS_TIP_BASE = AXIS_TIP_BASE_PX * FRAME_HEIGHT / PIXEL_HEIGHT
-
-#: perpendicular screen offset of an axis label, in scene units.  The x and
-#: z labels of a coincident axis are pushed to *opposite* sides, so neither
-#: the axis stroke nor the other label overprints them.
-AXIS_LABEL_SIDE_OFFSET = 0.20
-
-#: The receding design ``z_2`` axis passes straight through the highlighted
-#: trajectory cluster near the origin, so its label hugs the axis tip and
-#: rides beside the shaft instead of sitting deep inside the cluster.
-Z2_LABEL_INSET = 0.15          # scene units inside the tip
-Z2_LABEL_SIDE_OFFSET = 0.50    # scene units across the shaft
-
-#: Per-axis screen-space push for the black ``x`` labels, in units of
-#: ``LABEL_SEPARATION``.  These are chosen against the *fixed* coloured
-#: ``z`` geometry, which does not move with ``s``: the near-front view puts
-#: the ``z_3`` label close above the ``x_2`` tip, so ``x_2`` is pushed down
-#: and to the right of its own tip instead of up into that glyph.
-#:
-#: The ``x_2`` push is to the *right* and down.  With the corrected
-#: arrowhead the ``x_2`` axis now really ends at the positive source
-#: parameter, so its tip rides much higher on the raster than it used to,
-#: and the old leftward push drove the ``x_2`` glyph straight through the
-#: ``x_3`` glyph for the whole middle of the morph.  Pushing right and
-#: down separates the two at every chart parameter.
-_LABEL_SCREEN_OFFSETS = (
-    (-0.45, 1.0),
-    (2.8, -2.0),
-    (-1.0, 0.35),
-)
-
-#: most a label may move in one settle pass, in raster pixels.  Clamping
-#: keeps the resolve loop convergent: an unclamped split can jump a label
-#: to the far side of the frame in a single step.
-LABEL_SEPARATION = 0.26   # scene units; ~35 px
+#: bracket samples before bisection refines an axis clip boundary
+AXIS_CLIP_SCAN = 1025
 
 # sampling
 FINE_SAMPLES = 1201
 PATH_SAMPLES = 150
 
-# Narrative: design-chart run -> chart morph with frozen clock -> replay.
+# Timeline: physical playback -> warp with frozen clock -> reveal ->
+# reset -> identical linear replay.
 T_ESTABLISH = 1.0
-T_RUN = 12.0                # wall time of the design-chart run
-T_MORPH = 8.0               # wall time of the chart morph, clock frozen
-T_REPLAY_HANDOFF = 0.8       # fade old state markers before replay reset
-T_REPLAY = 9.0               # wall time of the physical-chart replay
-T_FREEZE = 1.2
+T_RUN = 10.0                # wall time of the physical playback
+T_WARP = 8.0                # wall time of the chart warp, clock frozen
+T_REVEAL = 1.2              # crossfade to the design chart
+T_RESET = 0.8               # fade markers, rewind clock, fade markers back
+T_REPLAY = 10.0             # wall time of the linear replay (== T_RUN)
+T_FREEZE = 1.5
 T_MODEL_START = 0.0
 T_MODEL_END = 8.0
-T_TOTAL = (T_ESTABLISH + T_RUN + T_MORPH + T_REPLAY_HANDOFF
+T_TOTAL = (T_ESTABLISH + T_RUN + T_WARP + T_REVEAL + T_RESET
            + T_REPLAY + T_FREEZE)
 
 
-def decelerating_rate(alpha):
-    """Video-to-model-time map ``t = T_MODEL_END * (video fraction)**2``.
+def run_rate(alpha):
+    """Video-to-model-time map: ``t = T_MODEL_END * alpha``, linear.
 
-    This is a playback choice only: it slows the early, still-large part of
-    the contraction down so the visible motion occupies most of the run.  The
-    dynamics are untouched, and the map is declared here and in the README.
+    The physical playback and the linear replay share this map and their
+    wall-clock run times, so equal fractions of the two runs correspond to
+    equal model times.  Nothing is slowed down or accelerated.
     """
-    return float(alpha) ** 2
+    return float(alpha)
 
 
 def model_time_at(video_fraction):
-    """Model time at a fraction of the run, under :func:`decelerating_rate`."""
+    """Model time at a fraction of a run, under :func:`run_rate`."""
     return T_MODEL_START + (T_MODEL_END - T_MODEL_START) \
-        * decelerating_rate(video_fraction)
+        * run_rate(video_fraction)
 
 
 # --------------------------------------------------------------------------- #
@@ -917,101 +702,53 @@ def axis_geometry(index, s, source_of=None, map_axis=None,
         "t_lo": t_lo,
     }
 
-def _opening_crossing(x3):
-    """The ``x_1`` at which a constant-``x_3`` line crosses the raster centre.
-
-    At the opening chart parameter the line ``x_3 = c`` maps to
-    ``(a, a^2, c + 2a^3)``.  Its raster row is
-    ``540 - pitch * (R10 a + R11 a^2 + R12 (c + 2a^3))``, so the crossing is
-    the root of a cubic in ``a``.  Sampling the line around that root is what
-    lets a few samples land inside the narrow on-raster band; the line itself
-    is unchanged.
-    """
-    camera = reference_camera()
-    rotation = camera.get_rotation_matrix()
-    r10, r11, r12 = rotation[1]
-    # f(a) = 2 r12 a^3 + r11 a^2 + r10 a + r12 x3, monotone enough near the
-    # crossing for a bracketed bisection over a window wide enough to hold
-    # every offset in use.
-    def f(a):
-        return 2.0 * r12 * a ** 3 + r11 * a * a + r10 * a + r12 * x3
-    lo, hi = -24.0, 24.0
-    for _ in range(200):
-        mid = 0.5 * (lo + hi)
-        if f(lo) * f(mid) <= 0.0:
-            hi = mid
-        else:
-            lo = mid
-    return 0.5 * (lo + hi)
-
-
 def net_sources():
-    """Lines of the physical ``x_1``-``x_3`` coordinate plane ``x_2 = 0``.
+    """Sources of the two sparse physical coordinate planes.
 
-    The lattice is a *single* plane holding two families of equally spaced
-    straight lines:
+    Plane ``x_2 = 0`` holds constant-``x_3`` lines running along ``x_1`` and
+    constant-``x_1`` lines running along ``x_3``.  Plane ``x_3 = 0`` holds
+    constant-``x_2`` lines running along ``x_1`` and constant-``x_1`` lines
+    running along ``x_2``.  The two planes share the ``x_1`` axis, which is
+    drawn once (the ``x_2 = 0`` line of the second plane is skipped).
 
-    * a constant-``x_3`` line, running along ``x_1``;
-    * a constant-``x_1`` line, running along ``x_3``.
-
-    Both families come first in the returned list as the ``x_3`` offsets
-    and then as the ``x_1`` offsets, which is the order the tests use to
-    tell them apart.  Every point has ``x_2 = 0``.
-
-    These sources are fixed for the whole video.  ``make_net`` draws their
-    ``H_s`` images, so a line keeps its identity across the morph and the
-    square endpoint grid is in exact one-to-one correspondence with the
-    bent opening grid -- nothing is rebuilt, crossfaded or snapped.
+    Every point is a fixed physical-chart source.  ``make_net`` draws its
+    ``H_s`` image, so line identity survives the warp and the same source
+    can be read as the orthogonal design grid at ``s = 1``.
     """
     sources = []
-    zero = np.zeros(NET_SAMPLES)
-    # A constant-``x_3`` line at ``x_3 = c`` maps at the opening parameter to
-    # ``(a, a^2, c + 2a^3)``, which stays on the raster only where
-    # ``c + 2a^3`` is small -- a very narrow band of ``a`` for the far
-    # offsets.  Sampling a fixed wide ``a`` window cannot land in that band
-    # (near ``a = -6`` the projected ``y`` moves thousands of pixels per
-    # sample), so each line is sampled over an ``x_1`` window *centred on*
-    # its own crossing ``a0 = -cbrt(c/2)``.  This is the same straight line
-    # in the same plane; only the sampled range differs, so line identity,
-    # pitch and the one-plane construction are all unchanged.
-    wide_x1 = np.linspace(*NET_SPAN_X1, NET_SAMPLES // 2)
-    for x3 in NET_X3:
-        centre = _opening_crossing(float(x3))
-        # Two different chart parameters want opposite sampling of the same
-        # straight line.  The endpoint (``s=0``) needs a wide ``x_1`` window
-        # to span the raster horizontally; the opening (``s=1``) needs dense
-        # samples inside a narrow band around ``a0 = cbrt(-c/2)``, because
-        # there ``y`` depends on ``c + 2a^3`` and moves thousands of pixels
-        # per unit of ``a``.  So the line is sampled over the union: a coarse
-        # wide sweep plus a fine cluster at the crossing.  It is still the
-        # same single straight line -- identity, pitch and the one-plane
-        # construction are untouched.
-        half = max(2.5 / max(centre * centre, 1e-9), 0.12)
-        fine_x1 = np.linspace(centre - half, centre + half, NET_SAMPLES // 2)
-        span_x1 = np.unique(np.concatenate([wide_x1, fine_x1]))
-        sources.append(np.column_stack(
-            [span_x1, np.zeros(len(span_x1)),
-             np.full(len(span_x1), x3)]))
-    # A constant-``x_1`` line at ``x_1 = b`` is drawn over a ``x_3`` window
-    # *centred on* ``-2 b^3``.  At the opening chart parameter such a line
-    # maps to ``(b, b^2, c + 2b^3)``, i.e. a vertical stroke whose screen
-    # ``y`` is set by ``c + 2b^3``; centring the window there is what keeps
-    # the stroke on the raster instead of projecting it thousands of pixels
-    # away.  The line is still the same straight physical line in the same
-    # ``x_2 = 0`` plane, at the same coordinate pitch -- only how much of it
-    # is sampled differs, which is a rendering range, not a new lattice.
-    wide_x3 = np.linspace(*NET_SPAN_X3, NET_SAMPLES // 2)
-    for x1 in NET_X1:
-        centre = -2.0 * float(x1) ** 3
-        # Same union argument as above, on the other axis: the endpoint needs
-        # the line sampled across the raster vertically, the opening needs a
-        # fine cluster where ``c + 2b^3`` cancels.
-        fine_x3 = np.linspace(centre - NET_X3_WINDOW,
-                              centre + NET_X3_WINDOW, NET_SAMPLES // 2)
-        span = np.unique(np.concatenate([wide_x3, fine_x3]))
-        sources.append(np.column_stack(
-            [np.full(len(span), x1), np.zeros(len(span)), span]))
+    along_x1 = np.linspace(*NET_X1_SPAN, NET_SAMPLES)
+    for x3 in NET_X3_OFFSETS:
+        sources.append(np.column_stack([
+            along_x1, np.zeros_like(along_x1),
+            np.full_like(along_x1, float(x3))]))
+    for x1 in NET_X1_OFFSETS:
+        along_x3 = np.linspace(*NET_X3_SPAN, NET_SAMPLES)
+        sources.append(np.column_stack([
+            np.full_like(along_x3, float(x1)), np.zeros_like(along_x3),
+            along_x3]))
+    for x2 in NET_X2_OFFSETS:
+        if x2 == 0.0:
+            continue
+        sources.append(np.column_stack([
+            along_x1, np.full_like(along_x1, float(x2)),
+            np.zeros_like(along_x1)]))
+    for x1 in NET_X1_OFFSETS:
+        along_x2 = np.linspace(*NET_X2_SPAN, NET_SAMPLES)
+        sources.append(np.column_stack([
+            np.full_like(along_x2, float(x1)), along_x2,
+            np.zeros_like(along_x2)]))
     return sources
+
+
+def z_net_sources():
+    """The orthogonal design grid: the same planes, read in ``z`` coordinates.
+
+    ``H_1`` carries the physical plane ``x_2 = 0`` onto the parabolic
+    surface ``z_2 = z_1^2``, not onto the plane ``z_2 = 0``.  The design grid
+    is therefore genuinely new geometry -- the same coordinate planes in the
+    design chart -- and is revealed, not morphed into.
+    """
+    return net_sources()
 
 
 def _axis_line(index, spans):
@@ -1127,40 +864,6 @@ def rects_overlap(a, b, margin=0.0):
     return not (a[1] + margin < b[0] or b[1] + margin < a[0]
                 or a[3] + margin < b[2] or b[3] + margin < a[2])
 
-
-
-def _label_obstacles(index, s):
-    """Raster box of the tip geometry a label must keep clear of.
-
-    Only the arrowhead and a short stub of shaft behind it count: the label
-    rides just inside its own tip, and the rest of a long shaft necessarily
-    passes the label area for the near-horizontal axes.
-
-    The box is built from the *same* :func:`axis_geometry` the drawn head
-    and the label use, so it measures the geometry that is really drawn.
-    """
-    geometry = axis_geometry(index, s, source_of=physical_axis_source,
-                             map_axis=lambda i, source, _s: H_s(source, _s),
-                             bounds=(AXIS_LO, AXIS_HI))
-    if geometry is None:
-        return None
-    scene = geometry["points"]
-    tip = geometry["tip"]
-    unit = geometry["screen_tangent"]
-    distances = np.linalg.norm(scene - tip, axis=1)
-    near = scene[distances <= 0.30]
-    if not len(near):
-        near = scene[-2:]
-    back = tip + screen_offset_to_scene(
-        -AXIS_TIP_LENGTH_PX / PIXELS_PER_SCENE_UNIT * unit, tip)
-    perpendicular = np.array([-unit[1], unit[0]])
-    side = screen_offset_to_scene(
-        AXIS_TIP_BASE_PX / PIXELS_PER_SCENE_UNIT * perpendicular, tip)
-    corners = [tip, back + side, back - side]
-    px = projected_to_pixels(project_to_camera(np.vstack([near, corners])))
-    pad = 2.0
-    return (float(px[:, 0].min()) - pad, float(px[:, 0].max()) + pad,
-            float(px[:, 1].min()) - pad, float(px[:, 1].max()) + pad)
 
 
 _TRAJECTORY_CACHE: dict = {}
@@ -1524,32 +1227,6 @@ def set_polyline_runs(mobject, runs):
     return mobject
 
 
-def _coarse_visible_sources(sources, s, coarse=41, pad=40.0):
-    """Vectorised ``could this source line touch the raster?`` mask.
-
-    Each source line is straight, so mapping a handful of points along it
-    and bounding their projection is a sound conservative test: a line whose
-    coarse box is far outside the raster cannot have any visible pixel.  The
-    survivors still go through the exact segment clip, so this only decides
-    what is worth clipping.
-    """
-    count = len(sources)
-    if count == 0:
-        return np.zeros(0, dtype=bool)
-    t = np.linspace(0.0, 1.0, int(coarse))[:, None]
-    stack = np.stack([src[0][None, :] * (1.0 - t) + src[-1][None, :] * t
-                      for src in sources])
-    mapped = chart_to_scene(H_s(stack.reshape(-1, 3), s)).reshape(
-        count, int(coarse), 3)
-    px = projected_to_pixels(project_to_camera(mapped.reshape(-1, 3))).reshape(
-        count, int(coarse), 2)
-    inside = ((px[:, :, 0].max(axis=1) >= -pad)
-              & (px[:, :, 0].min(axis=1) <= PIXEL_WIDTH + pad)
-              & (px[:, :, 1].max(axis=1) >= -pad)
-              & (px[:, :, 1].min(axis=1) <= PIXEL_HEIGHT + pad))
-    return inside
-
-
 def _could_reach_raster(scene_points, pad=2.0):
     """Whether a mapped line's bounding box can touch the raster at all.
 
@@ -1563,67 +1240,50 @@ def _could_reach_raster(scene_points, pad=2.0):
                 or px[:, 1].max() < -pad or px[:, 1].min() > PIXEL_HEIGHT + pad)
 
 
-def make_net(warp):
-    """The warped coordinate net: H_s images of the physical net.
-
-    The lattice geometry only depends on the chart parameter ``s``, so it
-    is rebuilt only when ``s`` actually moves.  During the long model
-    runs the parameter is constant and the whole lattice would otherwise
-    be re-mapped on every single frame.
-    """
-    net = VGroup()
-    sources = net_sources()
-    for _source in sources:
-        line = VMobject(color=NET_COLOR, stroke_width=NET_WIDTH, fill_opacity=0.)
+def _net_lines(sources, color=NET_COLOR, width=NET_WIDTH):
+    """Bare line mobjects for a set of grid sources."""
+    group = VGroup()
+    for _ in sources:
+        line = VMobject(color=color, stroke_width=width, fill_opacity=0.)
         line.set_stroke(opacity=NET_OPACITY)
-        net.add(line)
+        group.add(line)
+    return group
 
+
+def make_net(warp, reveal=None):
+    """The warped physical grid: ``H_s`` images of the two source planes.
+
+    Geometry is rebuilt only when ``s`` moves; the opacity follows the
+    reveal tracker on every frame, because the warped mesh fades out as the
+    orthogonal design mesh fades in.
+    """
+    sources = net_sources()
+    net = _net_lines(sources)
     cache = {"s": None}
+
+    def opacity_now():
+        factor = 1.0 if reveal is None else 1.0 - float(reveal.get_value())
+        return NET_OPACITY * max(factor, 0.0)
 
     def update(group):
         s = float(warp.get_value())
-        if cache["s"] == s:
-            return group
-        cache["s"] = s
-        # Vectorised coarse pre-pass.  Mapping and projecting every source
-        # line one at a time is the render's dominant cost once the lattice
-        # overshoots the raster (hundreds of lines reach the opening frame),
-        # so the cheap coarse decision is made for all of them at once and
-        # only the survivors go through the exact per-line clip.
-        keep = _coarse_visible_sources(sources, s)
-        for index, (line, source) in enumerate(zip(group, sources)):
-            if not keep[index]:
+        if cache["s"] != s:
+            cache["s"] = s
+            for line, source in zip(group, sources):
                 mapped = chart_to_scene(H_s(source, s))
-                degenerate = np.array([mapped[0], mapped[0]], dtype=float)
-                set_polyline_runs(line, [degenerate])
-                line.set_stroke(opacity=0.0)
-                continue
-            mapped = chart_to_scene(H_s(source, s))
-            if not _could_reach_raster(mapped):
-                # Cheap conservative rejection.  The lattice deliberately
-                # overshoots the raster so that its opening image can cover
-                # the whole frame, which leaves hundreds of source lines
-                # whose transported image is nowhere near the picture at
-                # this chart parameter.  Testing their bounding box costs a
-                # few microseconds; the exact segment clip below costs
-                # milliseconds.  A line is skipped only when its box is
-                # wholly outside the raster, so this can never hide visible
-                # geometry.
-                degenerate = np.array([mapped[0], mapped[0]], dtype=float)
-                set_polyline_runs(line, [degenerate])
-                line.set_stroke(opacity=0.0)
-                continue
-            runs = net_visible_runs(mapped)
-            if not runs:
-                # Fully masked out of the raster at this chart parameter:
-                # keep a degenerate span on the mapped curve rather than a
-                # zero point, so the anchors stay the H_s image.
-                degenerate = np.array([mapped[0], mapped[0]], dtype=float)
-                set_polyline_runs(line, [degenerate])
-                line.set_stroke(opacity=0.0)
-                continue
-            set_polyline_runs(line, runs)
-            line.set_stroke(opacity=NET_OPACITY)
+                if not _could_reach_raster(mapped):
+                    line.set_points_as_corners([mapped[0], mapped[0]])
+                    line.set_stroke(opacity=0.0)
+                    continue
+                runs = net_visible_runs(mapped)
+                if not runs:
+                    line.set_points_as_corners([mapped[0], mapped[0]])
+                    line.set_stroke(opacity=0.0)
+                    continue
+                set_polyline_runs(line, runs)
+        opacity = opacity_now()
+        for line in group:
+            line.set_stroke(opacity=opacity if _axis_is_visible(line) else 0.0)
         return group
 
     net.add_updater(update)
@@ -1633,43 +1293,82 @@ def make_net(warp):
     return net
 
 
-def make_frame(warp):
-    """The three black physical axes, transported through the chart map.
+def make_z_net(reveal):
+    """The orthogonal design grid, revealed as the warped mesh fades.
 
-    They use the lengthened ``PHYSICAL_AXIS_SPANS``, unlike the colored
-    ``z`` axes, which keep their design spans.
+    Its geometry is fixed -- the design chart is linear -- so the runs are
+    clipped once and only the opacity is updated.
     """
-    return _make_axis_frame(
-        warp, lambda index, source, s: H_s(source, s),
-        (AXES_COLOR, AXES_COLOR, AXES_COLOR),
-        source_of=physical_axis_source, bounds=(AXIS_LO, AXIS_HI))
+    sources = z_net_sources()
+    znet = _net_lines(sources)
+    for line, source in zip(znet, sources):
+        mapped = chart_to_scene(source)
+        runs = net_visible_runs(mapped)
+        if runs:
+            set_polyline_runs(line, runs)
+        else:
+            line.set_points_as_corners([mapped[0], mapped[0]])
+
+    def update(group):
+        opacity = NET_OPACITY * float(reveal.get_value())
+        for line in group:
+            line.set_stroke(opacity=opacity if _axis_is_visible(line) else 0.0)
+        return group
+
+    znet.add_updater(update)
+    update(znet)
+    znet.set_z_index(0)
+    znet.source_lines = tuple(sources)
+    return znet
 
 
-def make_design_frame():
-    """The straight, colored design-coordinate axes at s=1."""
+def _x_axis_opacity(reveal):
+    """Gray physical images: full while they are the frame, a ghost after."""
+    factor = 1.0 if reveal is None else float(reveal.get_value())
+    return 1.0 - (1.0 - X_AXIS_GHOST_OPACITY) * factor
+
+
+def make_frame(warp, reveal=None):
+    """The gray dashed images of the original physical axes.
+
+    They are dashed so that, where they coincide exactly with the solid
+    deep-blue design axes at ``s = 1``, the two families remain readable
+    without moving either axis.
+    """
     frame = _make_axis_frame(
-        None, lambda index, source, _s: source, Z_AXIS_COLORS,
-        dash=(Z_DASH_COUNT, Z_DASH_RATIO), source_of=axis_source,
-        bounds=(AXIS_LO, AXIS_HI))
-    # The design axes are drawn above the black physical axes: at s=1 the
-    # z_2 and z_3 axes are geometrically coincident with the x_2 and x_3
-    # axes, and the coloured dashes have to stay visible there.
-    frame.set_z_index(DESIGN_AXIS_Z_INDEX)
-    for member in frame.family_members_with_points():
-        member.set_z_index(DESIGN_AXIS_Z_INDEX)
+        warp, lambda index, source, s: H_s(source, s),
+        (X_AXIS_COLOR, X_AXIS_COLOR, X_AXIS_COLOR),
+        dash=(X_DASH_COUNT, X_DASH_RATIO),
+        source_of=physical_axis_source, bounds=(AXIS_LO, AXIS_HI),
+        opacity_source=lambda: _x_axis_opacity(reveal),
+        width=X_AXIS_WIDTH, z_index=X_AXIS_Z_INDEX)
+    for head in frame.arrowheads:
+        head.set_z_index(Z_AXIS_Z_INDEX)
     return frame
 
 
+def make_design_frame(reveal):
+    """The straight, solid deep-blue design-coordinate axes."""
+    return _make_axis_frame(
+        None, lambda index, source, _s: source,
+        (Z_AXIS_COLOR, Z_AXIS_COLOR, Z_AXIS_COLOR),
+        source_of=axis_source, bounds=(AXIS_LO, AXIS_HI),
+        opacity_source=lambda: float(reveal.get_value()),
+        width=Z_AXIS_WIDTH, z_index=Z_AXIS_Z_INDEX)
+
+
 def _make_axis_frame(warp, map_axis, colors, dash=None, source_of=axis_source,
-                     bounds=None):
+                     bounds=None, opacity_source=None, width=X_AXIS_WIDTH,
+                     z_index=1):
     """Build an axis frame whose lines are ``map_axis`` images of the axes.
 
-    ``dash`` is an optional ``(num_dashes, dashed_ratio)`` pattern.  Dashed
-    axes carry exactly the same geometry as solid ones: the stroke is only
-    broken into sub-curves, never shifted, shortened, or offset.
-    ``source_of`` selects which span the frame is drawn from: the black
-    physical axes and the colored design axes are deliberately different
-    lengths.  ``bounds`` is the clip box in chart coordinates.
+    ``dash`` is an optional ``(num_dashes, dashed_ratio)`` pattern.  A dashed
+    axis carries exactly the same geometry as a solid one: the stroke is only
+    broken into sub-curves, never shifted, shortened or offset.
+
+    ``opacity_source`` is a callable returning the current opacity, so a
+    frame can fade with the reveal tracker without an opacity animation
+    fighting the geometry updater.
 
     The frame, its arrowheads and the axis labels all read the same
     :func:`axis_geometry`, so the drawn shaft, the head and the label can
@@ -1678,22 +1377,18 @@ def _make_axis_frame(warp, map_axis, colors, dash=None, source_of=axis_source,
     frame = VGroup()
     lines, heads = [], []
     for color in colors:
-        line = VMobject(color=color, stroke_width=AXIS_WIDTH, fill_opacity=0.)
-        # The design axes carry a *hollow* arrowhead -- stroked, not filled --
-        # so that the tip of a dashed z axis is distinguishable from the
-        # solid filled tip of the coincident black x axis.  The physical
-        # axes keep a solid filled head.
-        if dash is None:
-            head = VMobject(color=color, stroke_width=0., fill_opacity=1.)
-        else:
-            head = VMobject(color=color, stroke_width=AXIS_TIP_STROKE_WIDTH,
-                            fill_opacity=0.)
+        line = VMobject(color=color, stroke_width=width, fill_opacity=0.)
+        head = VMobject(color=color, stroke_width=0., fill_opacity=1.)
         lines.append(line)
         heads.append(head)
         frame.add(line, head)
 
+    def base_opacity():
+        return 1.0 if opacity_source is None else float(opacity_source())
+
     def update(group):
         s = float(warp.get_value()) if warp is not None else 1.0
+        base = base_opacity()
         for index, (line, head, color) in enumerate(zip(lines, heads, colors)):
             geometry = axis_geometry(index, s, source_of=source_of,
                                      map_axis=map_axis, bounds=bounds)
@@ -1707,48 +1402,44 @@ def _make_axis_frame(warp, map_axis, colors, dash=None, source_of=axis_source,
                             geometry["screen_tangent"],
                             length=AXIS_TIP_LENGTH_PX / PIXELS_PER_SCENE_UNIT,
                             base=AXIS_TIP_BASE_PX / PIXELS_PER_SCENE_UNIT)
+            head.set_fill(color=color, opacity=base)
             if dash is None:
-                head.set_fill(color=color, opacity=1.)
+                line.set_stroke(color=color, width=width, opacity=base)
             else:
-                head.set_fill(opacity=0.)
-                head.set_stroke(color=color,
-                                width=AXIS_TIP_STROKE_WIDTH, opacity=1.)
+                line.set_stroke(opacity=0.0)
         return group
 
     frame.add_updater(update)
     update(frame)
     frame.axis_lines = tuple(lines)
     frame.arrowheads = tuple(heads)
-    frame.set_z_index(1)
+    frame.set_z_index(z_index)
     if dash is None:
         frame.dashed_lines = ()
         return frame
 
-    # Dashed design axes: the solid line keeps its exact geometry but is drawn
-    # invisible, and one dash holder per z axis carries the visible broken
-    # stroke.  Both spans run from the same first to the same last anchor.
+    # Dashed frame: the solid line keeps its exact geometry but is drawn
+    # invisible, and one dash holder per axis carries the visible stroke.
     dashes = []
     for line in lines:
         line.set_stroke(opacity=0.)
         holder = VMobject(color=line.get_stroke_color(),
-                          stroke_width=AXIS_WIDTH, fill_opacity=0.)
+                          stroke_width=width, fill_opacity=0.)
         dashes.append(holder)
         frame.add(holder)
 
     def update_dashes(group):
+        base = base_opacity()
         for line, holder in zip(lines, dashes):
-            if not _axis_is_visible(line):
+            if not _axis_is_visible(line) or base <= 0.0:
                 holder.set_points_as_corners([np.zeros(3)] * 3)
                 holder.set_stroke(opacity=0.)
                 continue
             holder.become(DashedVMobject(
-                line, num_dashes=Z_DASH_COUNT, dashed_ratio=Z_DASH_RATIO,
+                line, num_dashes=dash[0], dashed_ratio=dash[1],
                 color=line.get_stroke_color()))
-            # ``become`` copies the dash object's style, including its
-            # z-index; the design axes must stay above the coincident black
-            # physical axes so the dashes are actually visible.
-            holder.set_z_index(DESIGN_AXIS_Z_INDEX)
-            holder.set_stroke(width=AXIS_WIDTH, opacity=1.)
+            holder.set_z_index(z_index)
+            holder.set_stroke(width=width, opacity=base)
         return group
 
     frame.dashed_lines = tuple(dashes)
@@ -1839,22 +1530,22 @@ def _set_arrow_head(head, tip, direction, length=None, base=None):
 def make_origin_marker():
     """The equilibrium, drawn as a small solid dot at the chart origin."""
     dot = Dot3D(point=chart_to_scene(np.zeros(3)), radius=ORIGIN_RADIUS,
-                 color=AXES_COLOR, stroke_width=0., fill_opacity=1.)
-    dot.set_z_index(4)
+                color=TEXT_COLOR, stroke_width=0., fill_opacity=1.)
+    dot.set_z_index(5)
     return dot
 
 
+def make_trajectory_curve(x0, warp, color=TRAIL_COLORS[0]):
+    """One complete closed-loop trajectory, as a static ``H_s`` image.
 
-
-def make_trajectory_curve(x0, warp):
-    """The complete closed-loop trajectory of one seed, as a static curve.
-
-    The drawn curve is the H_s image of the exact physical solution over the
-    full model interval. It never reads the model clock: only the chart
-    parameter deforms this complete static path, with no history tail.
+    The drawn curve is the ``H_s`` image of the exact physical solution over
+    the full model interval.  It never reads the model clock: only the chart
+    parameter deforms this complete static path, with no history tail.  At
+    ``s = 0`` it is the physical solution; at ``s = 1`` it is the design
+    solution ``z(t) = Phi(x(t))``.
     """
     data = build_trajectory(x0)
-    curve = VMobject(color=PATH_COLOR, stroke_width=PATH_WIDTH, fill_opacity=0.)
+    curve = VMobject(color=color, stroke_width=TRAIL_WIDTH, fill_opacity=0.)
     cache = {"s": None, "mapped": None}
 
     def update(mob):
@@ -1868,7 +1559,7 @@ def make_trajectory_curve(x0, warp):
             mob.set_stroke(opacity=0.0)
             return mob
         mob.set_points_as_corners(chart_to_scene(mapped))
-        mob.set_stroke(opacity=PATH_OPACITY)
+        mob.set_stroke(opacity=TRAIL_OPACITY)
         return mob
 
     curve.add_updater(update)
@@ -1876,12 +1567,13 @@ def make_trajectory_curve(x0, warp):
     return curve
 
 
-def make_state_dot(x0, clock, warp):
+def make_state_dot(x0, clock, warp, color=TRAIL_COLORS[0]):
     """Solid state marker riding the analytic closed-loop solution."""
     seed = np.asarray(x0, dtype=float)
-    dot = Dot3D(point=chart_to_scene(H_s(analytic_state(T_MODEL_START, seed), 1.0)),
-                radius=DOT_RADIUS, color=PATH_COLOR,
+    dot = Dot3D(point=chart_to_scene(H_s(analytic_state(T_MODEL_START, seed), 0.)),
+                radius=DOT_RADIUS, color=color,
                 stroke_width=0., fill_opacity=1.)
+    dot.set_z_index(6)
 
     def update(mob):
         target = chart_to_scene(
@@ -1894,53 +1586,52 @@ def make_state_dot(x0, clock, warp):
     return dot
 
 
-def make_axis_labels(warp):
-    """Create the three transported physical-axis labels.
+def _axis_label_anchor(index, s, source_of, map_axis, inside, side_sign):
+    """Scene position for a label riding an axis tip, upright and unrotated.
 
-    Each label rides the tip of its drawn axis. In particular, at ``s=1``
-    the physical ``x_1`` axis is the curve ``(a,a^2,2a^3)``, not Cartesian
-    ``z_1``.
+    ``inside`` is the distance back along the shaft, in scene units, and
+    ``side_sign`` picks one perpendicular side.  The two labels of a pair of
+    exactly coincident axes use the same ray and opposite sides, so neither
+    the stroke nor the other glyph is overprinted and no axis is offset.
     """
-    labels = []
-    pristine = []
-    for index, tex in enumerate((r"x_1", r"x_2", r"x_3")):
-        label = MathTex(tex, color=AXES_COLOR, font_size=AXIS_LABEL_FONT_SIZE,
+    geometry = axis_geometry(index, s, source_of=source_of,
+                             map_axis=map_axis, bounds=(AXIS_LO, AXIS_HI))
+    if geometry is None:
+        return None
+    tip = geometry["tip"]
+    unit = geometry["screen_tangent"]
+    normal = np.array([-unit[1], unit[0]])
+    along = -inside * unit
+    side = side_sign * AXIS_LABEL_SIDE_OFFSET * normal
+    return (tip + screen_offset_to_scene(along, tip)
+            + screen_offset_to_scene(side, tip))
+
+
+def make_axis_labels(warp, reveal=None):
+    """The three gray labels of the transported physical axes."""
+    labels, pristine = [], []
+    for tex in (r"x_1", r"x_2", r"x_3"):
+        label = MathTex(tex, color=X_AXIS_COLOR,
+                        font_size=AXIS_LABEL_FONT_SIZE,
                         tex_template=BOLD_TEX_TEMPLATE)
         labels.append(label)
         pristine.append(_label_pristine(label))
 
     def update(_mob):
         s = float(warp.get_value())
+        # the gray labels leave with the reveal: at s = 1 the ghost x1 label
+        # would sit on top of the z3 label
+        opacity = 1.0 - min(1.0, 2.0 * (0.0 if reveal is None
+                                        else float(reveal.get_value())))
         for index, label in enumerate(labels):
-            geometry = axis_geometry(
-                index, s, source_of=physical_axis_source,
-                map_axis=lambda i, source, _s: H_s(source, _s),
-                bounds=(AXIS_LO, AXIS_HI))
-            if geometry is None:
+            target = _axis_label_anchor(
+                index, s, physical_axis_source,
+                lambda i, source, _s: H_s(source, _s),
+                AXIS_LABEL_GAP, 1.0)
+            if target is None:
                 continue
-            # The label rides the *same* tip the arrowhead is drawn on, so
-            # the two can never drift apart.
-            tip_scene = geometry["tip"]
-            unit = geometry["screen_tangent"]
-            # Each label rides just *inside* its own tip and is then pushed
-            # along a fixed screen direction that depends only on which axis
-            # it belongs to.  A fixed per-axis direction is what keeps the
-            # three glyphs from ever converging on one another: the axes
-            # themselves crowd together near ``s=1``, so an offset derived
-            # from the local axis geometry would crowd with them.  The push
-            # is a pure screen-space translation, so the glyphs stay upright
-            # and unrotated, and it is a function of ``s`` alone, so the
-            # layout is deterministic.
-            along = -AXIS_LABEL_GAP * unit
-            side = AXIS_LABEL_SIDE_OFFSET * np.array([-unit[1], unit[0]])
-            # the design (z) arrowheads are fixed screen geometry near
-            # the same tips, so a label that lands on one is nudged
-            # clear of it in the direction of its own offset
-            extra = np.asarray(_LABEL_SCREEN_OFFSETS[index]) * LABEL_SEPARATION
-            target = tip_scene + screen_offset_to_scene(along, tip_scene) \
-                + screen_offset_to_scene(side, tip_scene) \
-                + screen_offset_to_scene(extra, tip_scene)
             _place_label(label, target, pristine[index])
+            label.set_opacity(opacity)
         return _mob
 
     for label in labels:
@@ -1948,271 +1639,129 @@ def make_axis_labels(warp):
     return VGroup(*labels)
 
 
-def make_design_axis_labels():
-    """Place colored labels on the straight design-coordinate axes.
+def make_design_axis_labels(reveal):
+    """The three deep-blue labels of the straight design axes.
 
-    The ``z`` label sits inside the tip of its axis, further in than the
-    coincident black ``x`` label and pushed to the *opposite* screen side.
-    Neither the axis stroke nor the other label overprints it.  Only the
-    labels move; the axes stay geometrically coincident.
+    They are placed once, at ``s = 1``: the design axes do not move.  Each
+    label sits further inside its tip than the gray label of the coincident
+    physical axis and on the opposite side of the shaft.
     """
     labels = []
-    for index, (tex, color) in enumerate(zip((r"z_1", r"z_2", r"z_3"),
-                                             Z_AXIS_COLORS)):
-        label = MathTex(tex, color=color, font_size=AXIS_LABEL_FONT_SIZE,
+    for index, tex in enumerate((r"z_1", r"z_2", r"z_3")):
+        label = MathTex(tex, color=Z_AXIS_COLOR,
+                        font_size=AXIS_LABEL_FONT_SIZE,
                         tex_template=BOLD_TEX_TEMPLATE)
         pristine = _label_pristine(label)
-        geometry = axis_geometry(
-            index, 1.0, source_of=axis_source,
-            map_axis=lambda i, source, _s: source,
-            bounds=(AXIS_LO, AXIS_HI))
-        if geometry is not None:
-            tip = geometry["tip"]
-            unit = geometry["screen_tangent"]
-            normal = np.array([-unit[1], unit[0]])
-            along = -(AXIS_LABEL_GAP + AXIS_LABEL_SEPARATION) * unit
-            side = -AXIS_LABEL_SIDE_OFFSET * normal
-            if index == 1:
-                # the receding z2 axis runs through the trajectory cluster
-                # near the origin: hug the tip and ride beside the shaft so
-                # the glyph stays clear of the magenta ink
-                along = -Z2_LABEL_INSET * unit
-                side = Z2_LABEL_SIDE_OFFSET * normal
-            target = tip + screen_offset_to_scene(along, tip) \
-                + screen_offset_to_scene(side, tip)
+        target = _axis_label_anchor(
+            index, 1.0, axis_source,
+            lambda i, source, _s: source,
+            AXIS_LABEL_GAP + AXIS_LABEL_SEPARATION, -1.0)
+        if target is not None:
             _place_label(label, target, pristine)
         labels.append(label)
+
+    def update(_mob):
+        opacity = max(0.0, 2.0 * float(reveal.get_value()) - 1.0)
+        for label in labels:
+            label.set_opacity(opacity)
+        return _mob
+
+    for label in labels:
+        label.add_updater(update)
+    update(None)
     return VGroup(*labels)
 
 
-#: fixed legend card at the top-right of the raster.  Like the two equation
-#: cards it is opaque white paper, so the background net is masked out of it;
-#: its rectangle is a fixed constant, so the mask never depends on how a
-#: particular font happens to measure.
-LEGEND_RESERVED_PX = (1470.0, 24.0, 1900.0, 240.0)
-LEGEND_FONT_SIZE = 19
-LEGEND_SAMPLE_WIDTH = 0.48       # scene units, one legend stroke sample
-LEGEND_ROW_BUFF = 0.10
-LEGEND_SAMPLE_GAP = 0.14
-LEGEND_PADDING_PX = 16.0
+# --------------------------------------------------------------------------- #
+# Equation card.
+# --------------------------------------------------------------------------- #
 
-
-def prewarm_numeric_glyphs():
-    """Compile the legend readout digits before the first wait."""
-    for character in "0123456789.-":
-        if character not in string_to_mob_map:
-            string_to_mob_map[character] = MathTex(character)
-
-
-def _legend_readout(clock):
-    """``t = <model time>`` row, driven by the model clock.
-
-    The same idiom the two planar scenes use for their card readouts: one
-    bold ``t=`` label and a live two-decimal number, so the audience can see
-    the physics freeze during the chart morph and resume at the replay.
-    """
-    label = MathTex(r"t=", color=AXES_COLOR, font_size=LEGEND_FONT_SIZE,
-                    tex_template=BOLD_TEX_TEMPLATE)
-    number = DecimalNumber(float(clock.get_value()), num_decimal_places=2,
-                           font_size=LEGEND_FONT_SIZE, color=AXES_COLOR)
-    row = VGroup(label, number).arrange(RIGHT, buff=0.12)
-    row.number = number
-    return row
-
-
-def make_legend(clock, camera=None):
-    """Fixed card naming the two axis families.
-
-    ``camera`` is the scene's ``ThreeDCamera``: ``DecimalNumber.set_value``
-    replaces the digit submobjects on every update, and the camera registered
-    the *previous* family as fixed-in-frame, so the updater must unregister
-    the old family and re-register the new one -- otherwise the fresh digits
-    are projected as ordinary 3D geometry and vanish.
-
-    Black solid = the ``H_s`` image of the physical ``x`` axes.  They never
-    stop being those axes: even at ``s=1`` the ``x_1`` image is the cubic
-    ``(a, a^2, 2a^3)``, not the Cartesian ``z_1`` line.  Colored dashed =
-    the straight design ``z`` axes, one colour per coordinate, shown while
-    the opening chart is the design chart.
-
-    The rows are laid out inside one fixed raster rectangle, so the net mask
-    that keeps the card legible is a module constant.
-    """
-    left_px, top_px, right_px, bottom_px = LEGEND_RESERVED_PX
-    unit_x = FRAME_WIDTH / PIXEL_WIDTH
-    unit_y = FRAME_HEIGHT / PIXEL_HEIGHT
-
-    def sample(color, dashed):
-        line = Line(LEFT * LEGEND_SAMPLE_WIDTH / 2,
-                    RIGHT * LEGEND_SAMPLE_WIDTH / 2,
-                    color=color, stroke_width=AXIS_WIDTH)
-        if not dashed:
-            return line
-        return DashedVMobject(line, num_dashes=Z_DASH_COUNT,
-                              dashed_ratio=Z_DASH_RATIO, color=color)
-
-    rows = [VGroup(
-        sample(AXES_COLOR, False),
-        MathTex(r"H_s(x\text{-axes})", color=AXES_COLOR,
-                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
-    )]
-    for tex, color in zip((r"z_1", r"z_2", r"z_3"), Z_AXIS_COLORS):
-        rows.append(VGroup(
-            sample(color, True),
-            MathTex(tex, color=color, font_size=LEGEND_FONT_SIZE,
-                    tex_template=BOLD_TEX_TEMPLATE),
-        ))
-    # The faint mapped source grid gets its own row, drawn with the net's
-    # own colour and stroke so the sample names the real thing.  It is
-    # appended *before* the arrangement loop so its sample and its label
-    # are laid out exactly like the other rows.
-    net_sample = Line(LEFT * LEGEND_SAMPLE_WIDTH / 2,
-                      RIGHT * LEGEND_SAMPLE_WIDTH / 2,
-                      color=NET_COLOR, stroke_width=NET_WIDTH)
-    rows.append(VGroup(
-        net_sample,
-        MathTex(r"H_s(\text{source grid})", color=NET_COLOR,
-                font_size=LEGEND_FONT_SIZE, tex_template=BOLD_TEX_TEMPLATE),
-    ))
-    for row in rows:
-        row.arrange(RIGHT, buff=LEGEND_SAMPLE_GAP)
-    # The fade must target an existing member of the scene family so Manim
-    # keeps the card intact when it adds animation targets.
-    z_rows = VGroup(*rows[1:4]).arrange(DOWN, buff=LEGEND_ROW_BUFF,
-                                        aligned_edge=LEFT)
-    readout = _legend_readout(clock)
-    block = VGroup(rows[0], z_rows, rows[4], readout).arrange(
-        DOWN, buff=LEGEND_ROW_BUFF, aligned_edge=LEFT)
-
-    # The block's top-left lands one padding inside the reserved rectangle;
-    # the pixel -> scene map is the same one ``projected_to_pixels`` inverts.
-    pad = LEGEND_PADDING_PX
-    block.shift(np.array([
-        (left_px + pad) * unit_x - FRAME_WIDTH / 2 - float(block.get_left()[0]),
-        (PIXEL_HEIGHT / 2 - (top_px + pad)) * unit_y
-        - float(block.get_top()[1]),
-        0.0,
-    ]))
-    card = Rectangle(
-        width=(right_px - left_px) * unit_x,
-        height=(bottom_px - top_px) * unit_y,
-        stroke_width=0., fill_color=WHITE, fill_opacity=1.,
-    )
-    card.move_to(np.array([
-        ((left_px + right_px) / 2) * unit_x - FRAME_WIDTH / 2,
-        (PIXEL_HEIGHT / 2 - (top_px + bottom_px) / 2) * unit_y,
-        0.0,
-    ]))
-    card.set_z_index(9)
-    block.set_z_index(10)
-    legend = VGroup(card, block)
-    legend.card = card
-    legend.block = block
-    legend.x_row = rows[0]
-    legend.z_rows = z_rows
-    legend.grid_row = rows[4]
-    legend.readout = readout
-    legend.t_value = readout.number
-    legend.card_pixel_bbox = LEGEND_RESERVED_PX
-
-    def update_readout(mobject):
-        if camera is not None:
-            # set_value replaces the digit family, and the camera registered
-            # the *previous* family as fixed-in-frame: unregister the old
-            # glyphs, then register the fresh ones after the style fix-up
-            camera.remove_fixed_in_frame_mobjects(readout.number)
-        readout.number.set_value(float(clock.get_value()))
-        # set_value regenerates the digit glyphs at z_index 0, which would
-        # drop them behind the opaque card: keep the whole family above it
-        readout.number.set_z_index(block.z_index)
-        if camera is not None:
-            camera.add_fixed_in_frame_mobjects(readout.number)
-        return mobject
-
-    # The readout keeps tracking the clock independently of the z-row fade.
-    readout.add_updater(update_readout)
-    update_readout(readout)
-    return legend
-
-
-# Both systems are typeset left-aligned as a block: an ``array`` with a
-# single left column lines the rows up on their left edge instead of
-# stacking them on a common ``=``, which is what an ``&`` after the equals
-# sign would do.  The physical third row keeps its continuation on a second
-# line of the *same* equation (an ``aligned`` block inside the row), so it
-# never reads as a fourth equation.
-DESIGN_SYSTEM_TEX = (r"\left\{\begin{array}{@{}l@{}}"
+#: the physical system, in the physical coordinates
+PHYSICAL_SYSTEM_TEX = (r"\left\{\begin{array}{@{}l@{}}"
+                       r"\dot x_1 = x_1^2+x_2\\"
+                       r"\dot x_2 = x_3\\"
+                       r"\dot x_3 = u"
+                       r"\end{array}\right.")
+#: the control law, split into its two named parts
+CONTROL_TEX = (r"\begin{array}{@{}l@{}}"
+               r"u=\underbrace{-2z_2^2-2z_1z_3}_{\text{compensation}}\\[2pt]"
+               r"\quad+\underbrace{-2z_1-4z_2-3z_3}_{\text{stabilization}}"
+               r"\end{array}")
+#: the linear closed loop in the design coordinates
+LINEAR_SYSTEM_TEX = (r"\left\{\begin{array}{@{}l@{}}"
                      r"\dot z_1 = z_2\\"
                      r"\dot z_2 = z_3\\"
                      r"\dot z_3 = -2z_1-4z_2-3z_3"
                      r"\end{array}\right.")
 
-# The coordinate conversion is typeset as two independent left-aligned
-# blocks -- one per direction -- instead of one long line per direction.
-# The user requires every displayed equation to share one actual rendered
-# size and style, so the conversion is set at the same nominal font size as
-# the two systems; the only way it fits beside the vertical axis is to
-# break each direction into a short left column of components.  Both
-# directions are kept and each stays left aligned.
-CONVERSION_TEX = (r"\begin{array}{@{}l@{}}"
-                  r"z=\Phi(x)=(x_1,\\"
-                  r"x_2+x_1^2,\\"
-                  r"x_3+2x_1(x_2+x_1^2))"
-                  r"\end{array}")
-CONVERSION_INVERSE_TEX = (r"\begin{array}{@{}l@{}}"
-                          r"x=\Phi^{-1}(z)=(z_1,\\"
-                          r"z_2-z_1^2,\\"
-                          r"z_3-2z_1z_2)"
-                          r"\end{array}")
-PHYSICAL_SYSTEM_TEX = (
-    r"\left\{\begin{array}{@{}l@{}}"
-    r"\dot x_1 = x_1^2+x_2\\"
-    r"\dot x_2 = x_3\\"
-    r"\dot x_3 = \begin{aligned}[t]"
-    r"&-2x_1-(2x_1+3)x_3\\"
-    r"&{}-2(x_2+x_1^2)(x_2+3x_1^2+3x_1+2)"
-    r"\end{aligned}"
-    r"\end{array}\right.")
-# One nominal size for every displayed equation.  ``EQUATION_FONT_SIZE`` is
-# a *request*: what must match between the two systems and the conversion is
-# the rendered glyph size, and that is asserted against the typeset family
-# members rather than against this constant alone.
-EQUATION_FONT_SIZE = 24
-EQUATION_PANEL_LEFT_PX, EQUATION_PANEL_TOP_PX = 40.0, 30.0
+#: the warp phase: the chart is the only thing that moves
+WARP_HEAD_TEX = r"q=H_s(x)"
+WARP_SYSTEM_TEX = (r"\left\{\begin{array}{@{}l@{}}"
+                   r"q_1 = x_1\\"
+                   r"q_2 = x_2+s\,x_1^2\\"
+                   r"q_3 = x_3+2s\,x_1\left(x_2+x_1^2\right)"
+                   r"\end{array}\right.")
+#: fraction of ``s`` over which the card hands over from plant to warp
+WARP_CARD_RAMP = 0.06
 
+EQUATION_FONT_SIZE = 30
+EQUATION_PANEL_LEFT_PX, EQUATION_PANEL_TOP_PX = 40.0, 30.0
 #: opaque paper margin around the equations, in raster pixels
 PANEL_PADDING_PX = 14.0
+#: a hairline border, so anything the opaque panel covers reads as
+#: 'behind the panel' rather than as a missing stroke
+PANEL_BORDER_COLOR = "#E2E8F0"
+#: the raster rectangle of the actual card, refreshed by the panel builder
+RESERVED_CARD_PX = ((26.0, 16.0, 760.0, 330.0),)
 
-#: raster rectangle of the **actual** top-left system card, which is also
-#: the rectangle the background net is masked out of.  It is measured from
-#: the typeset system block exactly as ``make_equation_panel`` computes it:
-#: the card is ``PANEL_PADDING_PX`` larger on every side than the printed
-#: equations at ``EQUATION_PANEL_LEFT_PX``/``EQUATION_PANEL_TOP_PX``.  The
-#: bottom edge is 205.3 -- the equations end at 191.3 and the card adds
-#: 14 px of paper below them.  It is *not* a wider safety margin: an
-#: earlier layout stacked the coordinate conversion underneath the design
-#: system, which made this box 273.8 tall, and that taller box would now
-#: erase 68.5 px of lattice below a card that no longer reaches there.
-PANEL_RESERVED_PX = (26.0, 16.0, 734.3, 205.3)
+class _DigitReadout(VGroup):
+    """A fixed readout whose glyphs are built once and never rebuilt.
 
-#: every reserved card rectangle the background net is masked out of.  The
-#: top-left entry is the system card, the bottom-left entry the independent
-#: conversion card.  Both are opaque paper, so a net stroke that would run
-#: into either one is dropped rather than drawn underneath it.  The
-#: bottom-left entry is the conversion card's own box, measured from the
-#: typeset block: the card is ``PANEL_PADDING_PX`` larger on every side
-#: than the printed equations, which sit at ``CONVERSION_PANEL_LEFT_PX``
-#: from the left and ``CONVERSION_PANEL_BOTTOM_PX`` from the bottom.
-RESERVED_CARD_PX = (PANEL_RESERVED_PX,
-                    (26.0, 786.8, 364.3, 1064.0),
-                    LEGEND_RESERVED_PX)
+    ``DecimalNumber.set_value`` replaces the number's submobjects, and a
+    mobject created after the panel was fixed in frame is no longer
+    registered with the camera -- the digits would leave the card and tilt
+    with the view.  Here every slot carries its own glyphs from the start,
+    so an update only flips opacities.
+    """
 
-#: raster position of the *equations* on the bottom-left conversion card,
-#: measured from the left and from the bottom edge of the raster.
-CONVERSION_PANEL_LEFT_PX, CONVERSION_PANEL_BOTTOM_PX = 40.0, 30.0
+    DIGITS = "0123456789"
+
+    def __init__(self, value=0.0, num_decimal_places=2,
+                 font_size=EQUATION_FONT_SIZE, color=TEXT_COLOR):
+        super().__init__()
+        self._decimals = int(num_decimal_places)
+        self._value = None
+        for char in f"{0.0:.{self._decimals}f}":
+            chars = "." if char == "." else self.DIGITS
+            slot = VGroup()
+            for glyph_char in chars:
+                slot.add(MathTex(glyph_char, font_size=font_size,
+                                 color=color, tex_template=BOLD_TEX_TEMPLATE))
+            for glyph in slot:
+                glyph.align_to(slot[0], np.array([0., -1., 0.]))
+            slot.chars = {glyph_char: glyph
+                          for glyph_char, glyph in zip(chars, slot)}
+            self.add(slot)
+        self.arrange(np.array([1., 0., 0.]), buff=0.05,
+                     aligned_edge=np.array([0., -1., 0.]))
+        self.show(value, 1.0)
+
+    def show(self, value, opacity=1.0):
+        """Display ``value`` by revealing one prebuilt glyph per slot."""
+        self._value = float(value)
+        text = f"{max(self._value, 0.0):.{self._decimals}f}"
+        if len(text) != len(self.submobjects):
+            text = text[-len(self.submobjects):]
+        for slot, char in zip(self.submobjects, text):
+            for glyph_char, glyph in slot.chars.items():
+                glyph.set_opacity(opacity if glyph_char == char else 0.0)
+        return self
+
+    def get_value(self):
+        return 0.0 if self._value is None else self._value
 
 
-def _card_around(block, left_px, top_px):
+def _card_around(block, left_px, top_px, right_px=None):
     """Place ``block`` at a raster corner and give it an opaque white card.
 
     The placement is computed from the *family* bounds: an ``SVGMobject``
@@ -2222,17 +1771,20 @@ def _card_around(block, left_px, top_px):
     covers what is printed.
     """
     family = block.family_members_with_points()
-    left = (left_px - PIXEL_WIDTH / 2) * FRAME_WIDTH / PIXEL_WIDTH
-    top = (PIXEL_HEIGHT / 2 - top_px) * FRAME_HEIGHT / PIXEL_HEIGHT
     left_edge = min(mm.get_left()[0] for mm in family)
     top_edge = max(mm.get_top()[1] for mm in family)
+    right_edge = max(mm.get_right()[0] for mm in family)
+    if right_px is not None:
+        # align the *right* edge instead, so the card hugs the empty corner
+        left_px = right_px - (right_edge - left_edge) * PIXEL_WIDTH / FRAME_WIDTH
+    left = (left_px - PIXEL_WIDTH / 2) * FRAME_WIDTH / PIXEL_WIDTH
+    top = (PIXEL_HEIGHT / 2 - top_px) * FRAME_HEIGHT / PIXEL_HEIGHT
     block.shift(np.array([left - left_edge, top - top_edge, 0.0]))
     family = block.family_members_with_points()
     left_edge = min(mm.get_left()[0] for mm in family)
     right_edge = max(mm.get_right()[0] for mm in family)
     top_edge = max(mm.get_top()[1] for mm in family)
     bottom_edge = min(mm.get_bottom()[1] for mm in family)
-    # the raster box of the equations themselves; the card is larger
     pixel_bbox = (left_px, top_px,
                   left_px + (right_edge - left_edge) * PIXEL_WIDTH / FRAME_WIDTH,
                   top_px + (top_edge - bottom_edge) * PIXEL_HEIGHT / FRAME_HEIGHT)
@@ -2241,11 +1793,10 @@ def _card_around(block, left_px, top_px):
         * FRAME_WIDTH / PIXEL_WIDTH,
         height=(pixel_bbox[3] - pixel_bbox[1] + 2 * PANEL_PADDING_PX)
         * FRAME_HEIGHT / PIXEL_HEIGHT,
-        stroke_width=0., fill_color=WHITE, fill_opacity=1.)
+        stroke_color=PANEL_BORDER_COLOR, stroke_width=1.6,
+        fill_color=WHITE, fill_opacity=1.)
     card.move_to(np.array([0.5 * (left_edge + right_edge),
                            0.5 * (top_edge + bottom_edge), 0.0]))
-    # The card must be *behind* the equations: in a group the first child is
-    # drawn first, so the card goes first and the equations go on top of it.
     card.set_z_index(9)
     block.set_z_index(10)
     card_pixel_bbox = (pixel_bbox[0] - PANEL_PADDING_PX,
@@ -2255,128 +1806,150 @@ def _card_around(block, left_px, top_px):
     return card, pixel_bbox, card_pixel_bbox
 
 
-def make_equation_panel(warp=None, fix_in_frame=None):
-    """Pre-typeset the design equations, the x system, and the conversion.
+def make_equation_panel(warp=None, reveal=None, clock=None):
+    """One opaque top-left card carrying the three phases of the film.
 
-    Two independent cards are built:
+    * plant -- the physical system and the control law, its compensation and
+      stabilization terms underbraced;
+    * warp -- the chart substitution ``q = H_s(x)`` with the live ``s`` and
+      the (frozen) model time, so the card states exactly what moves and
+      what does not;
+    * design -- the linear closed loop in ``z``.
 
-    * the **top-left system card** shows the design system in the opening
-      phase and the expanded physical system at the endpoint; the two
-      systems replace each other in place, so the block never shifts when
-      the phase changes;
-    * the **bottom-left conversion card** shows both directions of the
-      coordinate conversion, independently of either system.  It stays
-      visible for the whole timeline -- including the morph -- because the
-      coordinate relation is what makes the deformation readable, and it is
-      not part of the design system and must not be faded with it.
-
-    The composition fills the frame edge to edge, so both cards are drawn
-    on their own opaque white paper and the background net is masked out
-    of both reserved rectangles.
+    The card is sized from the union of the three blocks, so it never moves
+    or resizes when the phase changes, and its raster rectangle becomes the
+    mask the background net is cut around.
     """
-    color = AXES_COLOR
-    # One nominal font size and one bold template for every displayed
-    # equation.  The two systems and the conversion therefore have the same
-    # *rendered* glyph size and style, which is what the tests assert.
-    design = MathTex(DESIGN_SYSTEM_TEX, font_size=EQUATION_FONT_SIZE,
-                     color=color, tex_template=BOLD_TEX_TEMPLATE)
-    conversion = MathTex(CONVERSION_TEX, font_size=EQUATION_FONT_SIZE,
-                         color=color, tex_template=BOLD_TEX_TEMPLATE)
-    conversion_inverse = MathTex(CONVERSION_INVERSE_TEX,
-                                 font_size=EQUATION_FONT_SIZE,
-                                 color=color, tex_template=BOLD_TEX_TEMPLATE)
+    global RESERVED_CARD_PX
     physical = MathTex(PHYSICAL_SYSTEM_TEX, font_size=EQUATION_FONT_SIZE,
-                       color=color, tex_template=BOLD_TEX_TEMPLATE)
-    # The two systems replace each other in place, so they share one left
-    # edge and one vertical centre: the block never shifts when the phase
-    # changes.  Both are left-aligned blocks, so the rows of either system
-    # line up on their own left edge.
-    physical.move_to(design.get_center())
-    physical.align_to(design, np.array([-1., 0., 0.]))
-    design_group = VGroup(design)
-    equations = VGroup(design_group, physical)
+                       color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    control = MathTex(CONTROL_TEX, font_size=EQUATION_FONT_SIZE,
+                      color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    physical_block = VGroup(physical, control).arrange(
+        np.array([0., -1., 0.]), buff=0.32,
+        aligned_edge=np.array([-1., 0., 0.]))
+    head = MathTex(WARP_HEAD_TEX, font_size=EQUATION_FONT_SIZE,
+                   color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    system = MathTex(WARP_SYSTEM_TEX, font_size=EQUATION_FONT_SIZE,
+                     color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    status = VGroup(
+        MathTex(r"s=", font_size=EQUATION_FONT_SIZE, color=TEXT_COLOR,
+                tex_template=BOLD_TEX_TEMPLATE),
+        _DigitReadout(0.0, num_decimal_places=2,
+                      font_size=EQUATION_FONT_SIZE,
+                      color=TEXT_COLOR),
+        MathTex(r"\quad t=", font_size=EQUATION_FONT_SIZE, color=TEXT_COLOR,
+                tex_template=BOLD_TEX_TEMPLATE),
+        _DigitReadout(0.0, num_decimal_places=2,
+                      font_size=EQUATION_FONT_SIZE,
+                      color=TEXT_COLOR),
+        MathTex(r"\;\text{(frozen)}", font_size=EQUATION_FONT_SIZE,
+                color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE),
+    ).arrange(np.array([1., 0., 0.]), buff=0.10,
+              aligned_edge=np.array([0., -1., 0.]))
+    s_number, t_number = status[1], status[3]
+    warp_block = VGroup(head, system, status).arrange(
+        np.array([0., -1., 0.]), buff=0.26,
+        aligned_edge=np.array([-1., 0., 0.]))
+    linear = MathTex(LINEAR_SYSTEM_TEX, font_size=EQUATION_FONT_SIZE,
+                     color=TEXT_COLOR, tex_template=BOLD_TEX_TEMPLATE)
+    block = VGroup(physical_block, warp_block, linear)
     card, pixel_bbox, card_pixel_bbox = _card_around(
-        equations, EQUATION_PANEL_LEFT_PX, EQUATION_PANEL_TOP_PX)
+        block, EQUATION_PANEL_LEFT_PX, EQUATION_PANEL_TOP_PX)
+    # Every block starts at the same left/top corner -- the *card's* printed
+    # corner, not one block's -- so the card never shifts when the phase
+    # changes and no block pokes out of it.
+    printed_left = block.get_left()[0]
+    printed_top = block.get_top()[1]
+    for other in (warp_block, linear):
+        other.align_to(np.array([printed_left, 0., 0.]),
+                       np.array([-1., 0., 0.]))
+        other.align_to(np.array([0., printed_top, 0.]),
+                       np.array([0., 1., 0.]))
 
-    # The conversion is an independent block: both directions are left
-    # aligned on their own column and stacked, and the whole block is
-    # anchored to the bottom-left corner of the raster.
-    conversion_inverse.next_to(conversion, DOWN,
-                               aligned_edge=np.array([-1., 0., 0.]), buff=0.12)
-    conversion_block = VGroup(conversion, conversion_inverse)
-    conversion_top_px = (PIXEL_HEIGHT - CONVERSION_PANEL_BOTTOM_PX
-                         - conversion_block.height * PIXEL_HEIGHT / FRAME_HEIGHT)
-    conversion_block_card, conversion_pixel_bbox, conversion_card_pixel_bbox = \
-        _card_around(conversion_block, CONVERSION_PANEL_LEFT_PX,
-                     conversion_top_px)
-
-    panel = VGroup(card, equations, conversion_block_card, conversion_block)
-    panel.add_updater(lambda mob: mob)
+    panel = VGroup(card, physical_block, warp_block, linear)
     panel.card = card
-    panel.equations = equations
-    panel.design = design
-    panel.design_group = design_group
-    panel.conversion = conversion
-    panel.conversion_inverse = conversion_inverse
+    panel.physical_block = physical_block
     panel.physical = physical
-    panel.design_tex = DESIGN_SYSTEM_TEX
-    panel.conversion_tex = CONVERSION_TEX
-    panel.conversion_inverse_tex = CONVERSION_INVERSE_TEX
-    panel.physical_tex = PHYSICAL_SYSTEM_TEX
-    panel.phase = "design"
+    panel.control = control
+    panel.warp_block = warp_block
+    panel.warp_head = head
+    panel.warp_system = system
+    panel.s_number = s_number
+    panel.t_number = t_number
+    panel.linear = linear
     panel.pixel_bbox = pixel_bbox
     panel.card_pixel_bbox = card_pixel_bbox
-    panel.conversion_block = conversion_block
-    panel.conversion_block_card = conversion_block_card
-    panel.conversion_pixel_bbox = conversion_pixel_bbox
-    panel.conversion_card_pixel_bbox = conversion_card_pixel_bbox
+    panel.physical_tex = PHYSICAL_SYSTEM_TEX
+    panel.control_tex = CONTROL_TEX
+    panel.warp_tex = WARP_SYSTEM_TEX
+    panel.linear_tex = LINEAR_SYSTEM_TEX
+
+    def phase_opacities():
+        s = 0.0 if warp is None else float(warp.get_value())
+        r = 0.0 if reveal is None else float(reveal.get_value())
+        ramp = 0.0 if warp is None else min(max(s / WARP_CARD_RAMP, 0.0), 1.0)
+        # sequential hand-over: the warp card leaves in the first half of the
+        # reveal, the linear card arrives in the second, never both at once
+        leave = 1.0 - min(1.0, 2.0 * r)
+        arrive = max(0.0, 2.0 * r - 1.0)
+        return (1.0 - ramp) * leave, ramp * leave, arrive
+
+    def sync(number, value, opacity):
+        # Only opacities move: no glyph is ever rebuilt, so the readout
+        # keeps its camera registration and its stacking order.
+        number.show(value, opacity)
+
+    def update(mob):
+        plant, carried, design = phase_opacities()
+        physical_block.set_opacity(plant)
+        warp_block.set_opacity(carried)
+        linear.set_opacity(design)
+        sync(s_number, 0.0 if warp is None else float(warp.get_value()),
+             carried)
+        sync(t_number, 0.0 if clock is None else float(clock.get_value()),
+             carried)
+        return mob
+
+    panel.add_updater(update)
+    update(panel)
+    RESERVED_CARD_PX = (card_pixel_bbox,)
     return panel
 
 
 def equation_panel_clearance(panel, samples=11):
-    """True when both fixed equation cards are guaranteed to stay legible.
+    """True when the equation card is opaque, complete and net-free.
 
-    The composition now fills the frame edge to edge, so legibility is
-    guaranteed by construction rather than by empty space:
-
-    * each card is drawn on opaque white paper that covers its equations,
-    * the background net is masked out of both card rectangles at every
-      sampled chart parameter, so no net line runs into either paper,
-    * each card completely covers its equation raster box and stays inside
-      the raster.
-
-    Geometry that passes *behind* an opaque card is simply occluded, which
-    is why the cards are the things that must be complete and opaque.
+    Legibility is guaranteed by construction: the card is opaque white paper
+    that covers its equations, the background net is masked out of its
+    rectangle at every sampled chart parameter, and the card stays inside
+    the raster.
     """
-    cards = ((panel.card, panel.pixel_bbox, panel.card_pixel_bbox),
-             (panel.conversion_block_card, panel.conversion_pixel_bbox,
-              panel.conversion_card_pixel_bbox))
-    for card, box, card_box in cards:
-        left, top, right, bottom = box
-        if (left < 20 or top < 20 or right > PIXEL_WIDTH - 20
-                or bottom > PIXEL_HEIGHT - 20):
-            return False
-        if float(card.get_fill_opacity()) < 1.0:
-            return False
-        if card.get_fill_color() != WHITE:
-            return False
-        card_left, card_top, card_right, card_bottom = card_box
-        if (card_left > left or card_top > top or card_right < right
-                or card_bottom < bottom):
-            return False
+    left, top, right, bottom = panel.pixel_bbox
+    if (left < 20 or top < 20 or right > PIXEL_WIDTH - 20
+            or bottom > PIXEL_HEIGHT - 20):
+        return False
+    if float(panel.card.get_fill_opacity()) < 1.0:
+        return False
+    if panel.card.get_fill_color() != WHITE:
+        return False
+    card_left, card_top, card_right, card_bottom = panel.card_pixel_bbox
+    if (card_left > left or card_top > top or card_right < right
+            or card_bottom < bottom):
+        return False
     for s in np.linspace(0.0, 1.0, int(samples)):
         for source in net_sources():
             runs = net_visible_runs(chart_to_scene(H_s(source, s)))
-            for _, _, card_box in cards:
-                card_left, card_top, card_right, card_bottom = card_box
-                for run in runs:
-                    px = projected_to_pixels(project_to_camera(run))
-                    inside = ((px[:, 0] >= card_left) & (px[:, 0] <= card_right)
-                              & (px[:, 1] >= card_top)
-                              & (px[:, 1] <= card_bottom))
-                    if inside.any():
-                        return False
+            for run in runs:
+                px = projected_to_pixels(project_to_camera(run))
+                inside = ((px[:, 0] >= card_left) & (px[:, 0] <= card_right)
+                          & (px[:, 1] >= card_top)
+                          & (px[:, 1] <= card_bottom))
+                if inside.any():
+                    return False
     return True
+
+
 
 
 # Keep every render inside this topic directory.  The delivery copy lives in
@@ -2393,7 +1966,6 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
     """Closed-loop feedback linearization of a relative-degree-three plant."""
 
     def construct(self):
-        prewarm_numeric_glyphs()
         self.camera.background_color = WHITE
         self.set_camera_orientation(
             phi=CAMERA_PHI, theta=CAMERA_THETA, zoom=CAMERA_ZOOM,
@@ -2401,86 +1973,84 @@ class FeedbackLinearization3DClosedLoop(ThreeDScene):
             frame_center=np.array(CAMERA_FRAME_CENTER, dtype=float),
         )
         clock = ValueTracker(T_MODEL_START)
-        warp = ValueTracker(1.0)
+        warp = ValueTracker(0.0)
+        reveal = ValueTracker(0.0)
         self.design_clock = clock
+        self.replay_clock = clock
         self.warp = warp
+        self.reveal = reveal
 
-        net = make_net(warp)
+        # The card is built first: its raster rectangle is the mask the
+        # background nets are cut around, and the net builders read it.
+        equations = make_equation_panel(warp, reveal, clock)
+        net = make_net(warp, reveal)
+        z_net = make_z_net(reveal)
+        frame = make_frame(warp, reveal)
+        design_axes = make_design_frame(reveal)
+        origin = make_origin_marker()
+        paths = VGroup(*[make_trajectory_curve(seed, warp, color)
+                         for seed, color in zip(HIGHLIGHT_SEEDS, TRAIL_COLORS)])
+        dots = VGroup(*[make_state_dot(seed, clock, warp, color)
+                        for seed, color in zip(HIGHLIGHT_SEEDS, TRAIL_COLORS)])
+        labels = make_axis_labels(warp, reveal)
+        design_labels = make_design_axis_labels(reveal)
+
         self.net = net
-        frame = make_frame(warp)
-        design_axes = make_design_frame()
+        self.z_net = z_net
         self.axis_frame = frame
         self.design_axes = design_axes
-        origin = make_origin_marker()
-        paths = VGroup(*[make_trajectory_curve(seed, warp)
-                         for seed in HIGHLIGHT_SEEDS])
-        dots = VGroup(*[make_state_dot(seed, clock, warp)
-                        for seed in HIGHLIGHT_SEEDS])
         self.paths = paths
         self.dots = dots
-        labels = make_axis_labels(warp)
-        design_labels = make_design_axis_labels()
-        self.design_labels = design_labels
-        equations = make_equation_panel(warp)
         self.equations = equations
-        legend = make_legend(clock, self.camera)
-        self.legend = legend
-        equations.design.set_opacity(1.)
-        equations.physical.set_opacity(0.)
-        # The coordinate conversion is independent of both systems: it stays
-        # visible for the whole timeline, including the chart morph, so the
-        # relation between the two charts remains readable while the axes
-        # deform.  It is therefore never faded with the design system.
-        equations.conversion_block.set_opacity(1.)
-        equations.phase = "design"
+        self.design_labels = design_labels
 
-        for group in (net, frame, design_axes, origin, paths, dots):
+        for group in (net, z_net, frame, design_axes, origin, paths, dots):
             group.update(0)
         labels.update(0)
+        design_labels.update(0)
         equations.update(0)
-        self.add(net, frame, design_axes, origin, paths, dots)
+        self.add(net, z_net, frame, design_axes, origin, paths, dots)
         self.add_fixed_orientation_mobjects(*labels, *design_labels)
-        self.add_fixed_in_frame_mobjects(equations, legend)
+        self.add_fixed_in_frame_mobjects(equations)
         self.wait(T_ESTABLISH)
 
-        self.stage_history = [("design", equations.phase)]
-        self.layer_history = ["net", "physical_axes", "design_axes",
-                              "trajectories", "state_markers"]
+        self.stage_history = [("physical", 0.0)]
+        self.layer_history = ["warped_grid", "design_grid", "x_images",
+                              "z_axes", "trails", "state_markers"]
+        # 1. Physical playback at s = 0, linear video-to-model time.
         self.play(clock.animate.set_value(T_MODEL_END),
-                  run_time=T_RUN, rate_func=decelerating_rate)
+                  run_time=T_RUN, rate_func=linear)
 
-        self.stage_history.append(("morph", "morph"))
-        design_axes.clear_updaters()
-        self.play(warp.animate.set_value(0.0),
-                  design_axes.animate.set_opacity(0.),
-                  design_labels.animate.set_opacity(0.),
-                  legend.z_rows.animate.set_opacity(0.),
-                  equations.design.animate.set_opacity(0.),
-                  run_time=T_MORPH, rate_func=smooth_rate)
-        self.play(dots.animate.set_opacity(0.0),
-                  equations.physical.animate.set_opacity(1.0),
-                  run_time=T_REPLAY_HANDOFF / 2)
-        equations.phase = "physical"
-        self.stage_history.append(("physical", equations.phase))
+        # 2. Forward chart warp with the model clock frozen at t = T_MODEL_END.
+        self.stage_history.append(("warp", 1.0))
+        self.play(warp.animate.set_value(1.0),
+                  run_time=T_WARP, rate_func=smooth_rate)
 
+        # 3. Reveal the orthogonal design grid, the straight z axes and the
+        #    linear closed-loop equations.
+        self.stage_history.append(("reveal", 1.0))
+        self.play(reveal.animate.set_value(1.0),
+                  run_time=T_REVEAL, rate_func=smooth_rate)
+
+        # 4. Reset to the same initial states and replay the linear system
+        #    with the identical linear map and wall-clock duration.
+        self.stage_history.append(("reset", 0.0))
+        self.play(dots.animate.set_opacity(0.0), run_time=T_RESET / 2)
         clock.set_value(T_MODEL_START)
         self.update_mobjects(0.)
-        self.play(dots.animate.set_opacity(1.0),
-                  run_time=T_REPLAY_HANDOFF / 2)
+        self.play(dots.animate.set_opacity(1.0), run_time=T_RESET / 2)
 
-        self.replay_clock = clock
+        self.stage_history.append(("linear", 1.0))
         self.play(clock.animate.set_value(T_MODEL_END),
-                  run_time=T_REPLAY, rate_func=decelerating_rate)
+                  run_time=T_REPLAY, rate_func=linear)
 
-        for group in (net, frame, design_axes, origin, paths, dots):
+        for group in (net, z_net, frame, design_axes, origin, paths, dots):
             group.clear_updaters()
             for mob in group:
                 mob.clear_updaters()
         for label in (*labels, *design_labels):
             label.clear_updaters()
         equations.clear_updaters()
-        legend.clear_updaters()
-        legend.readout.clear_updaters()
         self.wait(T_FREEZE)
 
 
