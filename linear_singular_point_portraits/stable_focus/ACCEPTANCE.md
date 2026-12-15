@@ -12,11 +12,11 @@
 `ffprobe` 摘要：H.264 High、`yuv420p`、1440×1440、30 fps、450 帧、15.000 s、
 仅一路 video stream（无音轨）。
 
-渲染命令：
+渲染命令（1440×1440、30 fps 由 `stable_focus.py` 在导入时赋值，命令不再传会被覆盖的分辨率和帧率旗标）：
 
 ```bash
 PATH=/tmp/texshim:$PATH /workspace/.venvs/manim/bin/manim \
-    --resolution 1440,1440 --frame_rate 30 --format mp4 \
+    --format mp4 \
     -o stable_focus --media_dir /tmp/sf_render stable_focus.py StableFocus
 ```
 

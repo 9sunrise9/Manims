@@ -10,9 +10,10 @@ Style: lesson identity palette from phase_plane/m02_phase_plane.py — white pag
 #333333 axes/labels/origin, #C026A7 orbits and phase points, #AAB7BD unit
 field, #D9E0E2 full-frame 0.5-unit grid; native filled axis tips.
 
-Reproduce (the TeX shims supply pdflatex/dvisvgm on this machine):
+Reproduce (the TeX shims supply pdflatex/dvisvgm on this machine;
+1440x1440 at 30 fps is assigned in this module):
     PATH=/tmp/texshim:$PATH /workspace/.venvs/manim/bin/manim \
-        --resolution 1440,1440 --frame_rate 30 --format mp4 \
+        --format mp4 \
         --media_dir /tmp/sf_render stable_focus.py StableFocus
 """
 from __future__ import annotations

@@ -8,8 +8,8 @@
 
 - H.264 High / `yuv420p` / 1440×1440 / 30 fps / **450 帧 / 15.000 s** / **无音轨**；
   白底、正方形、无片尾白帧。
-- 渲染命令显式覆盖分辨率与帧率：
-  `manim --media_dir … --format=mp4 --resolution 1440,1440 --fps 30 unstable_focus.py UnstableFocus`。
+- 分辨率与帧率由 `unstable_focus.py` 在导入时赋值（1440×1440、30 fps）。渲染命令不再传 `--resolution` / `--fps`，导入赋值会盖掉它们：
+  `manim --media_dir … --format=mp4 unstable_focus.py UnstableFocus`。
 - 末帧抽取：`ffmpeg -i unstable_focus.mp4 -vf "select=eq(n\,449)" -frames:v 1 last_frame.png`，
   即成片第 450 帧（索引 449），与成片最后一帧一致。
 
