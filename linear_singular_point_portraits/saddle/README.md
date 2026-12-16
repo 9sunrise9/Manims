@@ -15,10 +15,7 @@ Hyperbolic orbits of a linear saddle (`A = [[-2,-3],[-6,-5]]`, eigenvalues -8 an
 The module pins 1440x1440 at 30 fps, so quality flags are ignored; never pass `-ql`/`-qh`/`-r`.
 
 ```bash
-cd linear_singular_point_portraits/saddle
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  saddle.py SaddlePortrait
+python3 -B tools/render_takes.py --only saddle
 ```
 
 Output: `media/videos/saddle/1440p30/SaddlePortrait.mp4`.

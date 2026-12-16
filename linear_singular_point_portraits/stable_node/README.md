@@ -14,10 +14,7 @@ Orbits of a linear stable node (`A = [[-4,-1],[-2,-5]]`, eigenvalues -3 and -6) 
 The module pins the 7.8-unit square frame but leaves the pixel size to the command line.
 
 ```bash
-cd linear_singular_point_portraits/stable_node
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  -r 1440,1440 --fps 30 stable_node.py StableNode
+python3 -B tools/render_takes.py --only linear_singular_point_portraits/stable_node
 ```
 
 Output: `media/videos/stable_node/1440p30/StableNode.mp4`.

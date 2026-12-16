@@ -13,15 +13,10 @@ Closed conservative orbits that stay inside every epsilon-neighbourhood, drawn a
 `LYAPUNOV_SMOKE` is a non-empty switch: any value other than the empty string selects the 854x480 / 15 fps draft.
 
 ```bash
-cd stability_definition/lyapunov_stability
-# preview
-LYAPUNOV_SMOKE=1 PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  lyapunov_stability_animation.py LyapunovStabilityAnimation
+# preview (sets LYAPUNOV_SMOKE=1)
+python3 -B tools/render_takes.py --only lyapunov_stability --preview
 # delivery (1440x1080, 30 fps)
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  lyapunov_stability_animation.py LyapunovStabilityAnimation
+python3 -B tools/render_takes.py --only lyapunov_stability
 ```
 
 Output: `media/videos/lyapunov_stability_animation/<tag>/LyapunovStabilityAnimation.mp4`.

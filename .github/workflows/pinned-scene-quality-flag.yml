@@ -11,3 +11,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/check_pinned_scene_quality_flag.py
       - run: python3 tools/test_check_pinned_scene_quality_flag.py
+      - run: python3 tools/check_registry.py
+      - run: python3 tools/test_check_registry.py

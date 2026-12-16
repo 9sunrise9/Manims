@@ -8,9 +8,8 @@ V^{-1} x0); brentq is used only for entry / exit / convergence events.  The
 unstable manifold rays are never integrated backward: they are the exact
 forward ray from a tiny seed.
 
-Render:
-    /workspace/.venvs/manim/bin/manim --disable_caching -r 1440,1440 \
-        --fps 30 --format=mp4 saddle.py SaddlePortrait
+Render (the module pins 1440x1440 at 30 fps, so quality flags are ignored):
+    python3 -B tools/render_takes.py --only saddle
 """
 
 from __future__ import annotations

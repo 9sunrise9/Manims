@@ -13,10 +13,7 @@ One Lorenz trajectory drawn as a live 3-D trail with no on-screen explanatory te
 The module pins 1200x800 at 30 fps, so quality flags are ignored; never pass `-ql`/`-qh`/`-r`.
 
 ```bash
-cd chaos_lorenz
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  lorenz_chaos.py LorenzChaos
+python3 -B tools/render_takes.py --only chaos_lorenz
 ```
 
 Output: `media/videos/lorenz_chaos/800p30/LorenzChaos.mp4`, 1200x800, 30 fps, 810 frames.

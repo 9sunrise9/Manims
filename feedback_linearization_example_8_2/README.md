@@ -16,10 +16,7 @@ Chart homotopy from the physical display of Example 8.2 to its design coordinate
 The module pins no resolution, so the delivery spec comes from the command line.
 
 ```bash
-cd feedback_linearization_example_8_2
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  -r 1920,1080 --fps 30 scene.py Example82CoordinateWarp
+python3 -B tools/render_takes.py --only example_8_2
 ```
 
 Output: `media/videos/scene/1080p30/Example82CoordinateWarp.mp4`, 1920x1080, 30 fps, 801 frames.

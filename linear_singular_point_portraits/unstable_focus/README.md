@@ -14,10 +14,7 @@ Outward clockwise spiral of a linear unstable focus (`A = [[-1,2],[-4,3]]`, eige
 The module pins 1440x1440 at 30 fps, so quality flags are ignored; never pass `-ql`/`-qh`/`-r`.
 
 ```bash
-cd linear_singular_point_portraits/unstable_focus
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  unstable_focus.py UnstableFocus
+python3 -B tools/render_takes.py --only unstable_focus
 ```
 
 Output: `media/videos/unstable_focus/1440p30/UnstableFocus.mp4`.

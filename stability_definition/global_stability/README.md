@@ -15,10 +15,7 @@ Conservative Duffing orbits that stay bounded everywhere but never converge, wit
 The module pins no resolution, so the delivery spec comes from the command line.
 
 ```bash
-cd stability_definition/global_stability
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  -r 1440,1080 --fps 30 global_stability.py GlobalStability
+python3 -B tools/render_takes.py --only global_stability
 ```
 
 Output: `media/videos/global_stability/1080p30/GlobalStability.mp4`.

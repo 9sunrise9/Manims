@@ -36,10 +36,7 @@ chmod +x /tmp/texshim/dvisvgm
 ```
 
 ```bash
-cd linear_singular_point_portraits/stable_focus
-PATH=/tmp/texshim:$PATH PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  stable_focus.py StableFocus
+PATH=/tmp/texshim:$PATH python3 -B tools/render_takes.py --only linear_singular_point_portraits/stable_focus
 ```
 
 Output: `media/videos/stable_focus/1440p30/StableFocus.mp4`.

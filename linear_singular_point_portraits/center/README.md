@@ -14,10 +14,7 @@ Closed elliptical orbits of a linear centre (`A = [[0,-1],[4,0]]`, eigenvalues Â
 The module pins the 6.9-unit square frame but leaves the pixel size to the command line.
 
 ```bash
-cd linear_singular_point_portraits/center
-PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m manim render \
-  --renderer cairo --format mp4 --disable_caching --media_dir ./media \
-  -r 1440,1440 --fps 30 center.py CenterPortrait
+python3 -B tools/render_takes.py --only center
 ```
 
 Output: `media/videos/center/1440p30/CenterPortrait.mp4`.
