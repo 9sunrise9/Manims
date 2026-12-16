@@ -281,7 +281,7 @@ def panel_state_rhs(s, x):
     s = float(s)
     z = phi(x)
     z1, z2, z3 = z[..., 0], z[..., 1], z[..., 2]
-    x1, x2, x3 = x[..., 0], x[..., 1], x[..., 2]
+    x1, x2 = x[..., 0], x[..., 1]
     lam = chart_lambda(s)
     return np.stack((
         -z1,

@@ -2,7 +2,6 @@
 from pathlib import Path
 import sys
 
-import numpy as np
 from manim import Line, ThreeDScene, VGroup, VMobject
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

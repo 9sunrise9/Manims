@@ -483,14 +483,6 @@ def point_at(line: FieldLine, arc_length: float) -> np.ndarray:
     return points_at(line, float(arc_length))[0]
 
 
-def tangent_at(line: FieldLine, arc_length: float) -> np.ndarray:
-    """The unit tangent of the line there -- the direction f points at that point."""
-    first = point_at(line, float(arc_length) - 0.5)
-    second = point_at(line, float(arc_length) + 0.5)
-    direction = second - first
-    return direction / float(np.linalg.norm(direction))
-
-
 def crest_arc_length(line: FieldLine, t_value: float, label: int = 0) -> float:
     """Invert smooth tau(s) = t + phase + label*period to locate one moving crest."""
     target = float(t_value) + line.phase + int(label) * line.period

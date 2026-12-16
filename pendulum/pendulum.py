@@ -676,12 +676,10 @@ class PendulumScene(Scene):
         direction = tangent_direction(theta)
         u = TRAJECTORY.u_at(t)
         d = TRAJECTORY.d_at(t)
-        force = tangential_resultant(MODEL, theta, omega, u, d)
 
         self.bob.move_to(bob)
         self.rod.put_start_and_end_on(PIVOT, bob)
 
-        gravity_vec = np.array([0.0, -MODEL.m * MODEL.g * FORCE_SCALE, 0.0])
         gravity_tangent_vec = (-MODEL.m * MODEL.g * math.sin(theta)) * direction * FORCE_SCALE
         friction_vec = (-MODEL.k * omega) * direction * FORCE_SCALE
         centripetal_vec = -MODEL.m * MODEL.l * omega**2 * radial * FORCE_SCALE

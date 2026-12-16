@@ -103,7 +103,6 @@ POINT_LABEL_SIZE, POINT_LABEL_BUFF = 36, 0.20
 POINT_LABEL_MAX_PUSH = 1.6
 FRAME_LABEL_MARGIN = 0.14
 PRE_STATE_LABEL_DIRECTION = np.array([math.sqrt(0.5), math.sqrt(0.5)])
-PRE_REFERENCE_LABEL_DIRECTION = np.array([0.0, 1.0])
 POST_STATE_LABEL_DIRECTION = np.array([-math.sqrt(0.5), math.sqrt(0.5)])
 STAR_LABEL_LOW_LEFT = np.array([0.15, 1.00])
 READOUT_TEX_PRE = (r"y(t)=(", r"\bar{y}(t)=(")
@@ -704,7 +703,6 @@ def update_rig(rig: Rig, video_s: float) -> None:
     frame_left, frame_right = -FRAME_WIDTH / 2.0, FRAME_WIDTH / 2.0
     frame_bottom, frame_top = -FRAME_HEIGHT / 2.0, FRAME_HEIGHT / 2.0
     margin = 0.08
-    caption_margin = 0.07
     def inside_frame(box: np.ndarray) -> bool:
         return (box[0] >= frame_left + margin and box[2] <= frame_right - margin
                 and box[1] >= frame_bottom + margin and box[3] <= frame_top - margin)

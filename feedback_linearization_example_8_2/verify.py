@@ -7,7 +7,7 @@ from scene import (
     INITIAL_Z_STATES, INSET_BOX, MODEL_DURATION, PHYSICAL_MOTION_RUNTIME,
     WARP_FREEZES_MODEL_TIME,
     TRIM_BOX, X1_AXIS_RANGE, X2_ARROW_BACKSTEP, X2_ARROW_SOURCE,
-    X2_AXIS_RANGE, X2_AXIS_SPAN, X2_FOLD, X2_GRID_RANGE, X2_SINGULAR,
+    X2_AXIS_SPAN, X2_FOLD, X2_GRID_RANGE, X2_SINGULAR,
     X3_AXIS_RANGE,
     axis_source, axis_tip, chart, clip_segment, design_path, in_box,
     inverse_chart, phi_axis_image, pieces_between, point_on_pieces,

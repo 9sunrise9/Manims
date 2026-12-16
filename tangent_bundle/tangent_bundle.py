@@ -64,7 +64,6 @@ C_ARROW_ORTHO = "#4A5A6A"  # darker muted slate-grey for high contrast vs surfac
 C_GHOST = "#A29E96"
 
 OP_DISK = 0.18
-OP_GHOST = 0.15
 OP_SPHERE = 0.50  # lowered for better contrast of main disk + faint (<=0.08) ghosts without raising fill caps
 
 

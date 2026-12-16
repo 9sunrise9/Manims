@@ -73,14 +73,6 @@ def numerical_jacobian(vector_field: Callable[[ArrayLike], np.ndarray], point: A
     return jac
 
 
-def vector_rank(first: ArrayLike, second: ArrayLike, tol: float = 1e-10) -> int:
-    return int(np.linalg.matrix_rank(np.column_stack((_point(first), _point(second))), tol=tol))
-
-
-def annihilates(covector: ArrayLike, vector: ArrayLike, tol: float = 1e-10) -> bool:
-    return bool(abs(float(np.dot(_point(covector), _point(vector)))) <= tol)
-
-
 def flow_segment(case: str, step: int, start: ArrayLike, tau: float) -> np.ndarray:
     """Exact endpoint for one of X,Y,-X,-Y flow segments.
 
@@ -151,13 +143,3 @@ def path_b_x_first(a: float, v: float) -> np.ndarray:
 
 def path_b_y_first(u: float, b: float) -> np.ndarray:
     return flow_segment('B', 0, (0, b, 0), u)
-
-
-def velocity_in_distribution(vector: ArrayLike, case: str, point: ArrayLike, tol: float = 1e-9) -> bool:
-    p = _point(point)
-    v = _point(vector)
-    if case == "A":
-        return annihilates(case_a_omega(p), v, tol)
-    if case == "B":
-        return annihilates(case_b_omega(p), v, tol)
-    raise ValueError(f"unknown case {case!r}")

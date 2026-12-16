@@ -59,7 +59,6 @@ GRID_COLOR = film_utils.PHASE_GRID
 # background grid/axes reach the frame edges.
 MODEL_SCALE = 1.75
 FRAME_HALF = config.frame_width / 2.0
-DATA_HALF = WINDOW * MODEL_SCALE
 AXIS_HALF = 3.25
 AXIS_SW = 3.6
 AXIS_TIP_LEN = 0.21

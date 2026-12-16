@@ -779,14 +779,6 @@ def field_point_at(line: Streamline, arc_length: float) -> np.ndarray:
     return field_points_at(line, float(arc_length))[0]
 
 
-def field_tangent_at(line: Streamline, arc_length: float) -> np.ndarray:
-    """The unit tangent of the line there -- the direction f points at that point."""
-    first = field_point_at(line, float(arc_length) - 0.5)
-    second = field_point_at(line, float(arc_length) + 0.5)
-    direction = second - first
-    return direction / float(np.linalg.norm(direction))
-
-
 class FieldPiece(Line):
     """One fixed piece of a streamline.
 

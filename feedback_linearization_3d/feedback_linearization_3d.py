@@ -104,25 +104,12 @@ A = np.array([[0.0, 1.0, 0.0],
               [0.0, 0.0, 1.0],
               [-2.0, -4.0, -3.0]])
 
-#: modal coordinates w = S z; they turn A into a real Jordan block at -1 +- i
-MODAL_MATRIX = np.array([[-1.0, 0.0, 0.0],
-                         [0.0, -1.0, 1.0],
-                         [0.0, -1.0, -1.0]])
-
 S = np.array([[2.0, 2.0, 1.0],
               [-1.0, -2.0, -1.0],
               [1.0, 1.0, 0.0]])
 
-#: eigenvalues of A; the last row of A is (-k1, -k2, -k3)
-MODAL_EIGENVALUES = (-1.0 + 1.0j, -1.0 - 1.0j, -1.0)
-
 #: outer-loop gains of v(z) = -k1 z1 - k2 z2 - k3 z3
 FEEDBACK_GAINS = (2.0, 4.0, 3.0)
-#: the same three numbers as coefficients of s^3 [...]+k3 s^2+k2 s+k1
-MODAL_GAINS = (2.0, 4.0, 3.0)
-
-#: the seed the derivation recommends, expressed in z
-RECOMMENDED_SEED_Z = (0.75, -0.5, -0.25)
 
 
 def phi(x):
@@ -451,7 +438,6 @@ AXIS_TIP_LENGTH_PX = 36.0
 AXIS_TIP_BASE_PX = 13.0
 #: scene-unit equivalent of those sizes
 AXIS_TIP_LENGTH = AXIS_TIP_LENGTH_PX * FRAME_WIDTH / PIXEL_WIDTH
-AXIS_TIP_BASE = AXIS_TIP_BASE_PX * FRAME_HEIGHT / PIXEL_HEIGHT
 #: bracket samples before bisection refines an axis clip boundary
 AXIS_CLIP_SCAN = 1025
 
@@ -506,30 +492,10 @@ def scene_to_chart(points):
     return points / SCENE_SCALE + CHART_CENTER
 
 
-def inside_chart(points):
-    """Boolean mask of the samples that lie inside the background-net box.
-
-    The net itself is clipped in screen space; this mask documents the
-    chart-space extent its sources are allowed to cover.
-    """
-    points = np.asarray(points, dtype=float)
-    return np.all((points >= CHART_LO) & (points <= CHART_HI), axis=-1)
-
 def inside_subject(points):
     """Boolean mask of the samples that lie inside the subject box."""
     points = np.asarray(points, dtype=float)
     return np.all((points >= SUBJECT_LO) & (points <= SUBJECT_HI), axis=-1)
-
-def clip_to_axis(points):
-    """Longest contiguous run of samples inside the axis box.
-
-    Axes are clipped more generously than the trajectories so the receding
-    axis can run out towards the frame edge.  The axis box is still bounded,
-    so the shaft, the arrowhead and the label always stay on the raster.
-    """
-    return _clip_run(points, lambda pts: np.all(
-        (pts >= AXIS_LO) & (pts <= AXIS_HI), axis=-1))
-
 
 def clip_to_subject(points):
     """Longest contiguous run of samples inside the subject box.
@@ -968,26 +934,10 @@ def projected_to_pixels(points):
         + PIXEL_HEIGHT / 2,
     ])
 
-#: minimum distance, in raster pixels, between any subject geometry and the
-#: raster border.  The subject -- axes, trajectories, markers and labels --
-#: must keep this clearance at every chart parameter and model time.
-RASTER_CLEARANCE_PX = 8.0
-
-
 #: cairo draws a stroke of ``width * 0.01`` scene units, and the camera
 #: renders one scene unit as ``PIXEL_WIDTH / FRAME_WIDTH`` pixels.
-CAIRO_LINE_WIDTH_MULTIPLE = 0.01
 PIXELS_PER_SCENE_UNIT = PIXEL_WIDTH / FRAME_WIDTH
 
-
-def stroke_padding_px(width):
-    """Half-width of a stroked path, in raster pixels."""
-    return 0.5 * width * CAIRO_LINE_WIDTH_MULTIPLE * PIXELS_PER_SCENE_UNIT
-
-
-def radius_padding_px(radius):
-    """Radius of a filled disc, in raster pixels."""
-    return radius * PIXELS_PER_SCENE_UNIT
 
 def net_visible_runs(scene_points):
     """Contiguous runs of a mapped net line that the raster actually shows.

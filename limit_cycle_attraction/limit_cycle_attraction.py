@@ -18,7 +18,6 @@ config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_10
 config.background_color = WHITE
 config.frame_width, config.frame_height = film_utils.FRAME_CLASSIC
 T_END = 40.0
-APPROACH_END = 26.0
 VIDEO_DURATION = 40.0
 FINAL_HOLD = 1.0
 SAMPLES = 4001

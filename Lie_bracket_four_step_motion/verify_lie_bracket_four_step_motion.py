@@ -3,9 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
-import csv
-import io
 import struct
 import subprocess
 import sys
@@ -19,10 +16,7 @@ sys.path.insert(0, str(HERE.parent))
 import lie_bracket_four_step_motion as scene  # noqa: E402
 import utils as film_utils  # noqa: E402
 
-TESSERACT = "/opt/homebrew/bin/tesseract"
 PASS_COUNT = 0
-ORANGE_COLOR = scene.ManimColor(scene.ORANGE)
-MAGENTA_COLOR = scene.ManimColor(scene.MAGENTA)
 
 
 def check(failures: list[str], name: str, ok: bool, detail: str = "") -> None:
@@ -72,49 +66,6 @@ def decode_image(path: Path) -> np.ndarray:
     return np.frombuffer(raw, dtype=np.uint8).reshape(1080, 1920, 3)
 
 
-def ocr_tokens(
-    video: Path,
-    seconds: float,
-    page_mode: int,
-    crop: tuple[int, int, int, int] | None = None,
-) -> list[str]:
-    command = ["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(video)]
-    if crop is not None:
-        x, y, width, height = crop
-        command.extend(["-vf", f"crop={width}:{height}:{x}:{y}"])
-    command.extend(["-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"])
-    png = subprocess.run(command, capture_output=True, check=True).stdout
-    result = subprocess.run(
-        [TESSERACT, "stdin", "stdout", "--psm", str(page_mode), "tsv"],
-        input=png, capture_output=True, check=True,
-    )
-    tokens = []
-    for row in csv.DictReader(io.StringIO(result.stdout.decode()), delimiter="\t"):
-        text = row.get("text", "").strip()
-        try:
-            confidence = float(row.get("conf", "-1"))
-        except ValueError:
-            continue
-        if confidence >= 20 and any(character.isalnum() for character in text):
-            tokens.append(text)
-    return tokens
-
-
-def text_mobject_source_violations() -> list[str]:
-    source = (HERE / "lie_bracket_four_step_motion.py").read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    forbidden = {"Text", "Tex", "MathTex", "MarkupText", "Paragraph", "Title",
-                 "StepWidget", "cjk_label", "build_model_time_label"}
-    violations = []
-    for node in ast.walk(tree):
-        identifier = getattr(node, "id", None) or getattr(node, "name", None)
-        if identifier in forbidden:
-            violations.append(identifier)
-        if isinstance(node, ast.Attribute) and node.attr in forbidden:
-            violations.append(node.attr)
-    return sorted(set(violations))
-
-
 def top_level_boxes(path: Path) -> list[str]:
     boxes = []
     with path.open("rb") as handle:
@@ -141,56 +92,6 @@ def magenta_pixels(frame: np.ndarray, region: tuple[slice, slice]) -> int:
 
 def nonwhite_pixels(frame: np.ndarray) -> int:
     return int(np.count_nonzero(np.min(frame, axis=2) < 245))
-
-
-def model_to_pixel(point: tuple[float, float]) -> tuple[int, int]:
-    world = scene.map_point(point, scene.MAIN_ORIGIN, scene.MAIN_SCALE)
-    return (
-        round((world[0] + scene.FRAME_WIDTH / 2) * scene.PX_PER_UNIT_X),
-        round((scene.FRAME_HEIGHT / 2 - world[1]) * scene.PX_PER_UNIT_Y),
-    )
-
-
-def count_color_near(
-    frame: np.ndarray, center: tuple[int, int], color: str, radius: int = 4
-) -> int:
-    x, y = center
-    crop = frame[max(0, y - radius):y + radius + 1, max(0, x - radius):x + radius + 1]
-    if color == scene.BLUE:
-        mask = (crop[:, :, 2] > 100) & (crop[:, :, 2] > 1.35 * crop[:, :, 0]) & (crop[:, :, 2] > crop[:, :, 1])
-    elif color == scene.MAGENTA:
-        mask = (
-            (crop[:, :, 0] > 140)
-            & (crop[:, :, 2] > 120)
-            & (crop[:, :, 1] < 0.7 * np.minimum(crop[:, :, 0], crop[:, :, 2]))
-        )
-    elif color == scene.AXIS_GREY:
-        mask = (
-            (crop[:, :, 0] > 65) & (crop[:, :, 0] < 150)
-            & (np.abs(crop[:, :, 0].astype(np.int16) - crop[:, :, 1].astype(np.int16)) < 35)
-            & (crop[:, :, 2] > crop[:, :, 0])
-        )
-    else:
-        mask = (crop[:, :, 0] > 150) & (crop[:, :, 1] > 60) & (crop[:, :, 0] > 1.3 * crop[:, :, 1]) & (crop[:, :, 1] > 1.2 * crop[:, :, 2])
-    return int(np.count_nonzero(mask))
-
-
-def pixel_patch(frame: np.ndarray, center: tuple[int, int], radius: int = 12) -> np.ndarray:
-    x, y = center
-    return frame[y - radius:y + radius + 1, x - radius:x + radius + 1].astype(np.int16)
-
-
-
-def count_gold_near(frame: np.ndarray, center: tuple[int, int], radius: int = 4) -> int:
-    x, y = center
-    crop = frame[max(0, y - radius):y + radius + 1, max(0, x - radius):x + radius + 1]
-    return int(np.count_nonzero(
-        (crop[:, :, 0] > 140) & (crop[:, :, 1] > 80) & (crop[:, :, 2] < 70)
-    ))
-
-
-
-
 
 
 def verify_affine_rig(failures: list[str]) -> None:

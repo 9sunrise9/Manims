@@ -183,11 +183,6 @@ def map_point(point: Sequence[float], origin: Sequence[float], scale: float) -> 
     return np.array([origin[0] + scale * point[0], origin[1] + scale * point[1], 0.0])
 
 
-def smooth_unit(value: float) -> float:
-    value = float(np.clip(value, 0.0, 1.0))
-    return value * value * (3.0 - 2.0 * value)
-
-
 def make_arrow(
     start: Sequence[float],
     end: Sequence[float],

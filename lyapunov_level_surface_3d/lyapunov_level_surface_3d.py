@@ -306,11 +306,6 @@ Z_MIN, Z_MAX = -3.40, 3.40
 #: sits exactly on an axis tip.
 STREAMLINE_BOX_MARGIN = 0.90
 
-#: The global context orbits are drawn from the inset box inward; the local
-#: windows are distributed over the *visible* projected box, which reaches
-#: a little beyond the drawn box.
-FIELD_VISIBLE_BOX = 1.18
-
 #: Screen-space design targets, in delivered pixels.  The projection is
 #: 180 px per scene unit at the delivery format.
 PIXELS_PER_SCENE_UNIT = PIXEL_WIDTH / FRAME_WIDTH
@@ -989,65 +984,6 @@ def recut_window(axes: ThreeDAxes, window: dict, envelope_at,
     }
 
 
-def window_span(axes: ThreeDAxes, seed, centre_u: float,
-                min_px: float, max_px: float) -> tuple[float, float]:
-    """The flow-time interval of a window of a given *projected* length.
-
-    The endpoints are found by walking outwards from ``centre_u`` in flow
-    time and measuring the length of the drawn polyline **in delivered
-    camera pixels** -- the same projection the viewer sees, with the same
-    perspective and the same vertical image flip.  So ``min_px`` and
-    ``max_px`` really are pixels, and the window occupies a known amount of
-    screen.  This selects what is drawn; it does not touch the dynamics:
-    the band inside the window still runs with ``du/dt = 1``.
-
-    The window is *symmetric* about its centre in flow time, so the
-    projected centre of the window is the projected point of the orbit at
-    its centre.  The search grows the window geometrically until it is at
-    least ``min_px`` long, and then trims it back until it is no longer
-    than ``max_px``.
-
-    The *inner* end is never allowed past the crossing of the fixed
-    positive inner level, so no window can reach the centre of the
-    composition and form a knot there; the crossing is at a finite flow
-    time, so the clamp is a real end of a real orbit.
-    """
-    seed = np.asarray(seed, dtype=float)
-    centre_u = float(centre_u)
-    inner = inner_crossing(seed)
-    if centre_u > inner:
-        centre_u = inner
-
-    def projected_length(u_a: float, u_b: float) -> float:
-        """The length of the drawn window, in delivered pixels."""
-        samples = np.linspace(u_a, u_b, 49)
-        points = seed * np.exp(-ALPHA * samples[:, None])
-        pixels = project_to_pixels(axes, points)
-        return float(np.linalg.norm(np.diff(pixels, axis=0), axis=1).sum())
-
-    # grow the window symmetrically until it is long enough
-    half = 0.25
-    for _ in range(60):
-        if projected_length(centre_u - half, centre_u + half) >= min_px:
-            break
-        half *= 1.35
-    # the inner end may not pass the crossing of the fixed inner level
-    if centre_u + half > inner:
-        half = max(inner - centre_u, 1e-6)
-    # and trim it back to the upper bound
-    for _ in range(40):
-        if projected_length(centre_u - half, centre_u + half) <= max_px:
-            break
-        half *= 0.8
-    return float(centre_u - half), float(centre_u + half)
-
-
-def projected_at(axes: ThreeDAxes, seed, flow: float) -> np.ndarray:
-    """The delivered pixel of one point of an orbit."""
-    point = np.asarray(seed, dtype=float) * np.exp(-ALPHA * float(flow))
-    return project_to_pixels(axes, point[None, :])[0]
-
-
 def project_to_pixels(axes: ThreeDAxes, model_points) -> np.ndarray:
     """The delivered-pixel positions of a set of model states.
 
@@ -1226,7 +1162,7 @@ def build_field(axes: ThreeDAxes) -> list:
     #    drawn box: from the view-space outer clip down to the same fixed
     #    positive cutoff the global orbits stop on.  A long connected
     #    piece reads as a streamline; a short one reads as a dash.
-    for t_value, point, offset in orbit_stations(axes)[:FIELD_NEIGHBOUR_COUNT]:
+    for _, point, offset in orbit_stations(axes)[:FIELD_NEIGHBOUR_COUNT]:
         seed = point + offset
         u_outer, u_inner = neighbour_span(axes, seed)
         windows.append(window_geometry(axes, seed, u_outer, u_inner,
@@ -3012,7 +2948,7 @@ class FixedDecimal(VGroup):
         return body
 
     def _apply(self, text: str) -> None:
-        for char, (cursor, glyphs) in zip(text, self.slots):
+        for char, (_, glyphs) in zip(text, self.slots):
             if char == " ":
                 for glyph in glyphs:
                     glyph.set_opacity(0.0)

@@ -255,7 +255,6 @@ def initial_point(r0: float, theta0: float) -> np.ndarray:
     """The shared launch point z* of a trial: its state at elapsed time zero."""
     return state_at(0.0, r0, theta0, 0.0)
 
-FIELD_PIECE_ARC = 0.25  # max scene-arc length of one painted stroke piece
 
 def image_radius(tau: float) -> float:
     return radial_flow(C_RADIUS, tau)
@@ -643,7 +642,7 @@ def update_field(field: VGroup, now: float, boxes) -> None:
         points, _ = frozen_curve(radius, theta, w, sigma_lo, sigma_hi)
         model = np.column_stack((points, np.zeros(len(points))))
         scene_points = PLOT_CENTER + UNIT * model
-        for vertices, sigmas, base_opacity, base_rendered in _field_pieces(
+        for vertices, sigmas, base_opacity, _ in _field_pieces(
                 scene_points, sigma_lo, sigma_hi, boxes, now,
                 FIELD_PHI[seed_index]):
             piece = VMobject()
@@ -1182,4 +1181,3 @@ class LocalExponentialStability(Scene):
 # same 8.9 s film in each. The stack is done by ffmpeg (see README §5) rather
 # than inside one Manim frame, which would need a 16×18 model frame and a
 # second, stretched model→scene mapping for the bottom pane.
-COMPOSITE_PIXELS = (1920, TOP_PANE_PIXELS[1] + BOTTOM_PANE_PIXELS[1])
