@@ -32,7 +32,7 @@ physical axes retain their ghost translation `-a(s)` after 9 s. Model, clock, hi
 and formulas are unchanged.
 **HISTORICAL (Large-label tight-view / c091 cut — superseded; see the Final verified cut at EOF for current).** Uniform isotropic `SCALE` raised from 2.65 to 3.3. ... (rest of this paragraph and following delivered-artifact block are historical only)
 **Delivered artifact**
-- `moving_reference.mp4` (root) + `media/large-label-tight-view/moving_reference.mp4`
+- `moving_reference.mp4` (root) + `../../Manims-media-archive/moving_reference/media/large-label-tight-view/moving_reference.mp4` (archived at `Manims-media-archive/moving_reference/media/large-label-tight-view/moving_reference.mp4`; see `../../Manims-media-archive/manifest.csv`)
 - SHA-256 `a7dc05a351428fa7f1907ac21cebd9afbc71d80f30ed15d3992d643ff2c0520b`
 - 1440×1080@30, 20.500 s, H.264 High yuv420p, crf18 preset-slow, 725566 B
 - Keyframes: `media/large-label-tight-view/keyframes/{frame_0,frame_3.5,frame_5.3,frame_7,frame_9,frame_14,frame_end}.png`
@@ -276,7 +276,7 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
   moving_reference.py MovingReference
 ```
 
-- Render-tree video: `media/20261102-bidirectional-axes-final/videos/moving_reference/1080p30/moving_reference.mp4`.
+- Render-tree video: `../../Manims-media-archive/moving_reference/media/20261102-bidirectional-axes-final/videos/moving_reference/1080p30/moving_reference.mp4` (archived at `Manims-media-archive/moving_reference/media/20261102-bidirectional-axes-final/videos/moving_reference/1080p30/moving_reference.mp4`; see `../../Manims-media-archive/manifest.csv`).
 - Root video: `moving_reference.mp4`, SHA-256 `e72edd4d790bdce6defb2ab58735136d4fe511e63fcabe7b4e912d7c8c4a5a1d`.
   It is byte-identical to the render-tree video.
 - Root preview `moving_reference_preview.png` (sampled at `s=7.0`), SHA-256:

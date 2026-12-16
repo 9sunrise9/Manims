@@ -179,13 +179,13 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 
 **溯源闭合**：交付三片由**当前源码** `b094ceb6…` 渲染得出（渲染目录 `media/gridfont-release/`）。源码在渲染后曾修正一处 `_visible_runs` 区间裁剪缺陷（keep-out 完全落在格线自身跨度之外时，裁剪后的区间反转，产生最远超出画幅 468 px 的几何）；该修正对本场景是行为等价的——**由修正后源码重渲染得到逐字节一致的 Manim 中间产物与逐字节一致的编码成片**，故媒体哈希不变、源码哈希仍可复现交付文件。
 
-**配对校验（全 390 帧）**：`media/gridfont-release/pairing.json`（SHA-256 `2991b1826fd845856bd315c8a4fc5615764ca5756289db6f52c9321c659f68de`）记录把两个根源片按 `vstack` 重建为参考帧、与交付 composite 逐帧比较的结果：390 帧全部比较，exit 0，逐帧 PSNR 均值 58.683821 dB、最低 54.24 dB，逐帧日志 `media/gridfont-release/pairing-psnr.log`。该检查证明合成片的两片确实来自这两个根源片；非零像素差来自有损编码。旧 `media/closure_20261104/pairing-rebuild.mp4` 是更早版本 composite 的重建，不得当作本轮基线。
+**配对校验（全 390 帧）**（archived at `Manims-media-archive/global_exponential_stability/media/gridfont-release/`; 见 `../../Manims-media-archive/manifest.csv`）：`../../Manims-media-archive/global_exponential_stability/media/gridfont-release/pairing.json`（SHA-256 `2991b1826fd845856bd315c8a4fc5615764ca5756289db6f52c9321c659f68de`）记录把两个根源片按 `vstack` 重建为参考帧、与交付 composite 逐帧比较的结果：390 帧全部比较，exit 0，逐帧 PSNR 均值 58.683821 dB、最低 54.24 dB，逐帧日志 `../../Manims-media-archive/global_exponential_stability/media/gridfont-release/pairing-psnr.log`。该检查证明合成片的两片确实来自这两个根源片；非零像素差来自有损编码。旧 `../../Manims-media-archive/global_exponential_stability/media/closure_20261104/pairing-rebuild.mp4` 是更早版本 composite 的重建，不得当作本轮基线。
 
 **实测规格与解码**：顶部、底部、合成片及三个预览片均完整 `ffmpeg -xerror` 解码退出码 0。探针实测 H.264 High、yuv420p，顶部 1920×1440、底部 1920×720、composite 1920×2160，均 30 fps、390 帧、13.000 s。逐文件实测记录见 `media/gridfont-release/verification.json`（SHA-256 `7a74177550599071cb71d3978c37c1eff22ac69153cdb73ad8d618d4ed9c01c6`），含每个文件的 sha256、字节数、codec/profile/pix_fmt、尺寸、帧率、帧数、时长与解码退出码。
 
 **播放**：`media/gridfont-release/playback.json`（SHA-256 `50c4e29c6fc65db94d76324605430b285d982be763b4ed9db8f7a398acaad348`）记录 composite 自然 1× 浏览器播放到 13 s，`ended=true`、`error=null`，墙钟 12988 ms，`totalVideoFrames=390`、`droppedVideoFrames=0`，实测 1920×2160。该计数是播放器计数，不是编码帧数，也不代表全片逐帧目视认证。
 
-**抽帧**：本轮关键帧在 `media/gridfont-release/review/comp_01.png`–`comp_06.png`，取自交付 composite 的帧 0/90/181/300/336/389（0/3/6.03/10/11.2/12.967 s）。
+**抽帧**（archived at `Manims-media-archive/global_exponential_stability/media/gridfont-release/review/`; 见 `../../Manims-media-archive/manifest.csv`）：本轮关键帧在 `../../Manims-media-archive/global_exponential_stability/media/gridfont-release/review/comp_01.png`–`comp_06.png`，取自交付 composite 的帧 0/90/181/300/336/389（0/3/6.03/10/11.2/12.967 s）。
 
 **独立视觉复核（绑定当前字节）**：`LocalCutGridVisual`（vision），报告落盘 `media/gridfont-release/vision_review_localcut.md`（SHA-256 `b59a5cbd1ef36d84c0c573a6b6b60fb0012bacc9cadfa4905551c2aaaea9f4d2`）。四项判定：①顶部窗格现在读作**一张连续均匀的格阵**，不再是两半不匹配的拼贴（73 个名义竖位中 72 条可见，左右各 36 条）PASS；②横纵间距均匀且最外侧格线整条贯通 PASS；③读数与引线处为贴合文字的**局部小缺口**（读数处余量约 10 px，引线切断 8–27 px），方程面板处为整块矩形切口（见上文说明）PASS；④底部 `‖z‖` 标签与箭头相距 13 px、公式距右框边 163 px 且与曲线相距 364 px，均无碰撞 PASS。复核附带指出：与黑色纵轴重合的那一条格线被轴完全覆盖，是格阵唯一"缺失"的位置。该结论限于所列六帧采样，不等于全程视觉证明或用户最终接受。
 

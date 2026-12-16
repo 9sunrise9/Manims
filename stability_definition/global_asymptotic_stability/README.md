@@ -59,7 +59,7 @@ ffmpeg -v error -xerror -i global_asymptotic_stability.mp4 -f null -
 ffprobe -v error -show_entries stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames:format=duration,size -of json global_asymptotic_stability.mp4
 ```
 
-上述为本次实际路径。渲染后新增本地 `manim.cfg` 固定同一1440×1080/4:3参数及模板化媒体路径；今后相同命令输出到 `media/closure-repair/videos/GlobalAsymptoticStability.mp4`。完整集中检查命令与输出在 `media/closure-repair/core-checks.txt`。
+上述为本次实际路径。渲染后新增本地 `manim.cfg` 固定同一1440×1080/4:3参数及模板化媒体路径；今后相同命令输出到 `media/closure-repair/videos/GlobalAsymptoticStability.mp4` (historical render path; not in repo)。完整集中检查命令与输出在 `media/closure-repair/core-checks.txt` (historical render path; not in repo)。
 
 ## 证据边界
 

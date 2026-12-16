@@ -19,7 +19,7 @@ The module pins no resolution, so the delivery spec comes from the command line.
 python3 -B tools/render_takes.py --only global_stability
 ```
 
-Output: `media/videos/global_stability/1080p30/GlobalStability.mp4`.
+Output: `videos/global_stability/1080p30/GlobalStability.mp4`.
 There is no preview switch; `-ql` gives an 854x480 draft at 15 fps in about four minutes.
 
 Expect roughly eight minutes at delivery size: the flow layer integrates its streamlines on the first frame.

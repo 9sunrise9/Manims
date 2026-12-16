@@ -40,7 +40,7 @@ specs below were measured with `ffprobe`, never inferred from the command line.
 
 ## Measured output
 
-`media/vector-revision-final/videos/pendulum/1080p30/PendulumScene.mp4`
+`media/vector-revision-final/videos/pendulum/1080p30/PendulumScene.mp4` (historical render path; not in repo)
 
 | Property | Measured value |
 |---|---|
@@ -63,7 +63,7 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
 | `pendulum_design_calc.py` | `da6e069bdc9f8602e518a3573fa2f75fd03651c036d17e21c112c92cddd69d9a` |
 | `revised_design_result.json` | `94dc424ed6c2f811dbbedac46a653de0ca125bc678b09f03bc42fbc0152e8a99` |
 
-`media/vector-revision-final/verification.json` carries these hashes with the
+`media/vector-revision-final/verification.json` (historical render path; not in repo) carries these hashes with the
 `ffprobe` output, the decode exit code, and the per-keyframe hashes.
 
 ## Verification performed
@@ -84,8 +84,8 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
   the computed resting state (`theta ~= 1.4101e-4 rad`,
   `omega ~= 7.32e-6 rad/s`) with no fade or white frame.
 - Browser playback of this new render was not observable in the headless session; no end-to-end browser observation exists for this render. Whole-file decode is the evidence below.
-- Math verdict: `media/vector-revision-final/math_review.md`.
-- Code review: `media/vector-revision-final/code_review.md`.
+- Math verdict: `media/vector-revision-final/math_review.md` (historical render path; not in repo).
+- Code review: `media/vector-revision-final/code_review.md` (historical render path; not in repo).
 
 ## Known limitations
 

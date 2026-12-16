@@ -78,7 +78,7 @@
 ### 投放与因果
 
 - B 的投放时刻在胶片时间 **3.771428571… 秒**（模型全局时间 t=1.5）。这是一个**帧间时刻**：30 fps 下第 113 帧落在 3.766667 s、第 114 帧落在 3.800000 s，所以**没有任何一帧正好等于投放瞬间**。
-- 抽帧实测（`media/single-clock/frames/top_frame_113.png`、`top_frame_114.png`）：第 113 帧（全局 t=1.497222…，B 尚未投放）**没有**任何靛蓝字形像素（计数 0），B 的标记位置中心像素为纯白 `[255,255,255]`；第 114 帧（全局 t=1.516666…，B 已投放 0.016666… 个单位时间）出现 **97** 个靛蓝字形像素，B 的标记位置中心像素为 `[140,137,152]`（靛蓝）。**B 是被投放出来的，不是渐隐出来的**。
+- 抽帧实测（archived at `Manims-media-archive/local_exponential_stability/media/single-clock/frames/`; 见 `../../Manims-media-archive/manifest.csv`；`../../Manims-media-archive/local_exponential_stability/media/single-clock/frames/top_frame_113.png`、`../../Manims-media-archive/local_exponential_stability/media/single-clock/frames/top_frame_114.png`）：第 113 帧（全局 t=1.497222…，B 尚未投放）**没有**任何靛蓝字形像素（计数 0），B 的标记位置中心像素为纯白 `[255,255,255]`；第 114 帧（全局 t=1.516666…，B 已投放 0.016666… 个单位时间）出现 **97** 个靛蓝字形像素，B 的标记位置中心像素为 `[140,137,152]`（靛蓝）。**B 是被投放出来的，不是渐隐出来的**。
 - 第 114 帧的读数 `(−0.279,+0.220)` **不是** z\* 本身：z\* 的精确值是 `(−0.277283,+0.229595)`，三位小数是 `(−0.277,+0.230)`；第 114 帧 B 已经演化了 0.016666… 个单位时间，所以读到的是它**当时**的位置。**这里不做"时间吸附"**：不把任何一帧说成"正好在投放瞬间"，也不把任何一帧的状态说成 z\*。
 
 ### 流场几何（`media/single-clock/logs/field_stats.txt`）
@@ -112,7 +112,7 @@
 | 220 | 7.333 | 142088 | 36494 | 105594 | 74.32% |
 | 260 | 8.667 | 142071 | 36494 | 105577 | 74.31% |
 
-抽样时刻**流场墨迹占比最高 76.54%**，最低 74.31%。这是抽样统计，不是全程上界。**最大对比帧 `media/single-clock/frames/risk_190.png`**（流场占比 76.54%）。
+抽样时刻**流场墨迹占比最高 76.54%**，最低 74.31%。这是抽样统计，不是全程上界。**最大对比帧 `../../Manims-media-archive/local_exponential_stability/media/single-clock/frames/risk_190.png`**（archived at `Manims-media-archive/local_exponential_stability/media/single-clock/frames/risk_190.png`; 见 `../../Manims-media-archive/manifest.csv`）（流场占比 76.54%）。
 
 ### 流场不进文字盒
 

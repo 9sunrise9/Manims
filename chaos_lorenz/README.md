@@ -16,7 +16,7 @@ The module pins 1200x800 at 30 fps, so quality flags are ignored; never pass `-q
 python3 -B tools/render_takes.py --only chaos_lorenz
 ```
 
-Output: `media/videos/lorenz_chaos/800p30/LorenzChaos.mp4`, 1200x800, 30 fps, 810 frames.
+Output: `media/videos/lorenz_chaos/800p30/LorenzChaos.mp4` (historical render path; not in repo), 1200x800, 30 fps, 810 frames.
 
 `LorenzChaos.mp4` predates this source spec: it is 1280x720. Re-rendering from the current source gives 1200x800.
 

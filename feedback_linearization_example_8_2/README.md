@@ -19,7 +19,7 @@ The module pins no resolution, so the delivery spec comes from the command line.
 python3 -B tools/render_takes.py --only example_8_2
 ```
 
-Output: `media/videos/scene/1080p30/Example82CoordinateWarp.mp4`, 1920x1080, 30 fps, 801 frames.
+Output: `media/videos/scene/1080p30/Example82CoordinateWarp.mp4` (historical render path; not in repo), 1920x1080, 30 fps, 801 frames.
 There is no preview switch; `-ql` gives a quick 854x480 draft at 15 fps.
 
 ## Verification
