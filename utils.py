@@ -138,28 +138,52 @@ def find_spec(
     fps: int,
     frame: tuple[float, float] | None = None,
 ) -> Spec:
-    """The registered Spec matching this quadruple; ``ValueError`` if none does.
+    """The registered Spec matching this quadruple; ``ValueError`` if none or ambiguous.
 
     Pixels, fps and role must match exactly; the scene frame is compared with
     ``math.isclose`` (1e-9) because the same frame reaches the spec through
     literals of different precision (module constant vs ``manim.cfg`` text).
-    A ``legacy/*`` spec has ``frame=None`` (scene-owned): it matches any frame
-    when a frame is supplied, and a ``frame=None`` query only matches legacy
-    specs.
+    An exact frame match wins over scene-owned ``legacy/*`` specs.  Only when no
+    exact match exists are ``frame=None`` legacy candidates considered, and the
+    result must be unique; several matching legacy specs raise ``ValueError``
+    naming them and pointing at ``resolve_spec(key)``.  A ``frame=None`` query
+    matches legacy specs only, with the same uniqueness rule.
     """
     want = (role, (int(pixels[0]), int(pixels[1])), int(fps))
     wanted_frame = None if frame is None else (float(frame[0]), float(frame[1]))
-    for spec in SPECS:
-        if (spec.role, spec.pixels, spec.fps) != want:
-            continue
-        if wanted_frame is None:
-            if spec.frame is None:
-                return spec
-            continue
-        if spec.frame is None:
-            return spec
-        if all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(spec.frame, wanted_frame)):
-            return spec
+    candidates = [
+        spec for spec in SPECS
+        if (spec.role, spec.pixels, spec.fps) == want
+    ]
+    legacy = [spec for spec in candidates if spec.frame is None]
+
+    def ambiguous(matches: list[Spec], kind: str) -> ValueError:
+        keys = ", ".join(spec.key for spec in matches)
+        return ValueError(
+            f"ambiguous {kind} spec for role={want[0]!r} {want[1][0]}x{want[1][1]}@{want[2]}"
+            f" frame={wanted_frame}: {keys}; use resolve_spec(key) to choose one"
+        )
+
+    if wanted_frame is None:
+        if len(legacy) == 1:
+            return legacy[0]
+        if len(legacy) > 1:
+            raise ambiguous(legacy, "legacy")
+    else:
+        exact = [
+            spec for spec in candidates
+            if spec.frame is not None
+            and all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(spec.frame, wanted_frame))
+        ]
+        if len(exact) == 1:
+            return exact[0]
+        if len(exact) > 1:
+            raise ambiguous(exact, "frame-matched")
+        if len(legacy) == 1:
+            return legacy[0]
+        if len(legacy) > 1:
+            raise ambiguous(legacy, "legacy")
+
     listing = "\n".join(
         f"  {spec.key}: {spec.role} {spec.pixels[0]}x{spec.pixels[1]}@{spec.fps} frame={spec.frame}"
         for spec in SPECS
