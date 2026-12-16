@@ -1,11 +1,20 @@
 """Lorenz two-state live-trail scene with no rendered explanatory text."""
 
 
+import sys
+from pathlib import Path
+
 from manim import *
 import numpy as np
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ── Color scheme (unified pure white canvas, restrained accents) ─────────
-BG     = "#FFFFFF"
+BG     = film_utils.PAPER
 FG     = "#30343B"
 C_BLUE = "#286DB4"
 C_RED  = "#C23B4A"

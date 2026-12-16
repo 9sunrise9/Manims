@@ -16,16 +16,23 @@ full-frame grid, #333333 axes with native triangular tips, MathTex labels,
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import *
 from scipy.optimize import brentq
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------------------
 # Delivery format and portrait geometry
 # ---------------------------------------------------------------------------
-config.pixel_width = 1440
-config.pixel_height = 1440
-config.frame_rate = 30
+config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
 config.background_color = WHITE
 config.frame_width = 11.8
 config.frame_height = 11.8
@@ -42,10 +49,10 @@ ARROW_SPAN = 0.28
 ARROW_MARGIN = 0.05
 
 # Lesson identity colours (M02).
-AXIS_COLOR = "#333333"
-FIELD_COLOR = "#AAB7BD"
-TRAJ_COLOR = "#C026A7"
-GRID_COLOR = "#D9E0E2"
+AXIS_COLOR = film_utils.AXIS_INK
+FIELD_COLOR = film_utils.PHASE_FIELD
+TRAJ_COLOR = film_utils.MAGENTA
+GRID_COLOR = film_utils.PHASE_GRID
 
 # Model → scene mapping: 1 model unit = 1.75 scene units.  The frame is
 # 11.8 units square, so the data window [-3, 3]² spans 10.5 units and the

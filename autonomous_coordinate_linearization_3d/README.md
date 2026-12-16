@@ -179,6 +179,10 @@ manim --config_file ./manim.cfg scene.py AutonomousCoordinateLinearization3D
 
 The configured output directory is `media/videos/`; the expected Manim movie path is `media/videos/AutonomousCoordinateLinearization3D.mp4` when rendered using the command above.
 
+## Shared utilities
+
+The page background colour is `utils.PAPER` from the repository-root `utils.py`. Every other render value comes from `manim.cfg` (1800x1200, 30 fps, `media/`); the remaining colours, the camera and the homotopy code are local to this directory.
+
 ## Delivery status
 
 - Final output regenerated with the project config: `media/videos/AutonomousCoordinateLinearization3D.mp4`; H.264, 1800×1200 (3:2), 30 fps, 744 frames, 24.8 s, 5,287,131 bytes.
@@ -188,5 +192,5 @@ The configured output directory is `media/videos/`; the expected Manim movie pat
 - Verification: 28 focused tests passed. Two frames extracted from the **final** MP4 (t = 2 s and t = 18 s) were inspected: both bracketed systems are fully legible and inside the frame, the longest row is not clipped, and both panels share the same top-right anchor. The x panel does cover a short piece of the x3 axis and grid behind it, which the user explicitly permitted for this scene. The final MP4 was opened in the system player.
 - Grid spacing is equal in physical source coordinates. Under the nonlinear map the drawn spacing changes; near the middle of the morph the grid temporarily forms dense striations. These remain behind the legible foreground trajectories and axes. No continuous visual-bound proof is claimed.
 - The physical x₂ axis coincides at the two chart endpoints because `Phi(0,b,0)=(0,b,0)`; it bends temporarily through `H_s(0,b,0)=(0,b,lambda(s)b²)`.
-- The development record for this pass, including the parent session ID, is in `DEV_NOTES.md`.
+- The development record for this pass, including the parent session ID, is in `PROGRESS.md`（§ autonomous_coordinate_linearization_3d/DEV_NOTES.md）.
 - No Slidev integration or Git commit was performed.

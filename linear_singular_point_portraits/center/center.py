@@ -17,6 +17,9 @@ Render (CLI supplies pixel size and fps):
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import (
     Axes,
@@ -34,20 +37,25 @@ from manim import (
     linear,
 )
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------------------
 # Output frame (pixel size and fps come from the CLI)
 # ---------------------------------------------------------------------------
-config.frame_width = 6.9
-config.frame_height = 6.9
-config.background_color = "#FFFFFF"
+config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
+config.background_color = film_utils.PAPER
 
 # ---------------------------------------------------------------------------
 # Palette (M02 course style)
 # ---------------------------------------------------------------------------
-AXIS_COLOR = "#333333"
-ORBIT_COLOR = "#C026A7"
-FIELD_COLOR = "#AAB7BD"
-GRID_COLOR = "#D9E0E2"
+AXIS_COLOR = film_utils.AXIS_INK
+ORBIT_COLOR = film_utils.MAGENTA
+FIELD_COLOR = film_utils.PHASE_FIELD
+GRID_COLOR = film_utils.PHASE_GRID
 GRID_STROKE_WIDTH = 1.1
 TEXT_CLEARANCE = 0.10
 
@@ -194,28 +202,6 @@ def build_grid(blockers: list[tuple[float, float, float, float]]) -> VGroup:
     half_w = config.frame_width / 2.0
     half_h = config.frame_height / 2.0
 
-    def free_spans(fixed: float, lo: float, hi: float,
-                   vertical: bool) -> list[tuple[float, float]]:
-        blocked = []
-        for left, bottom, right, top in blockers:
-            if vertical:
-                if left <= fixed <= right:
-                    blocked.append((max(bottom, lo), min(top, hi)))
-            elif bottom <= fixed <= top:
-                blocked.append((max(left, lo), min(right, hi)))
-        blocked.sort()
-        spans = []
-        cursor = lo
-        for start, stop in blocked:
-            if stop <= cursor:
-                continue
-            if start > cursor:
-                spans.append((cursor, start))
-            cursor = max(cursor, stop)
-        if cursor < hi:
-            spans.append((cursor, hi))
-        return spans
-
     segments = VGroup()
     for k in range(
         int(np.ceil(-half_w / GRID_STEP)),
@@ -224,7 +210,7 @@ def build_grid(blockers: list[tuple[float, float, float, float]]) -> VGroup:
         if k == 0:
             continue  # x=0 coincides with the vertical axis
         x = k * GRID_STEP
-        for y0, y1 in free_spans(x, -half_h, half_h, vertical=True):
+        for y0, y1 in film_utils.free_spans(x, -half_h, half_h, blockers, vertical=True):
             if y1 - y0 > 1e-6:
                 segments.add(Line((x, y0, 0.0), (x, y1, 0.0)))
     for k in range(
@@ -234,7 +220,7 @@ def build_grid(blockers: list[tuple[float, float, float, float]]) -> VGroup:
         if k == 0:
             continue  # y=0 coincides with the horizontal axis
         y = k * GRID_STEP
-        for x0, x1 in free_spans(y, -half_w, half_w, vertical=False):
+        for x0, x1 in film_utils.free_spans(y, -half_w, half_w, blockers, vertical=False):
             if x1 - x0 > 1e-6:
                 segments.add(Line((x0, y, 0.0), (x1, y, 0.0)))
     segments.set_stroke(color=GRID_COLOR, width=GRID_STROKE_WIDTH)

@@ -177,7 +177,7 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 
 **测试**：`195 passed in 6.39s`。网格相关测试按新的局部切段合同重写（位置等距与覆盖、更新后位置逐字节不变、切口只影响线段而非整线、真实面板/读数/引线 keep-out 下无格线被整条抹除），并新增一条直接对应用户诉求的回归断言：画面中央的 keep-out 盒只会切段，任何格线都不会因为它整条消失，远处的格线完全不受影响。
 
-**溯源闭合**：交付三片由**当前源码** `badd7aa0…` 渲染得出（渲染目录 `media/gridfont-release/`）。源码在渲染后曾修正一处 `_visible_runs` 区间裁剪缺陷（keep-out 完全落在格线自身跨度之外时，裁剪后的区间反转，产生最远超出画幅 468 px 的几何）；该修正对本场景是行为等价的——**由修正后源码重渲染得到逐字节一致的 Manim 中间产物与逐字节一致的编码成片**，故媒体哈希不变、源码哈希仍可复现交付文件。
+**溯源闭合**：交付三片由**当前源码** `b094ceb6…` 渲染得出（渲染目录 `media/gridfont-release/`）。源码在渲染后曾修正一处 `_visible_runs` 区间裁剪缺陷（keep-out 完全落在格线自身跨度之外时，裁剪后的区间反转，产生最远超出画幅 468 px 的几何）；该修正对本场景是行为等价的——**由修正后源码重渲染得到逐字节一致的 Manim 中间产物与逐字节一致的编码成片**，故媒体哈希不变、源码哈希仍可复现交付文件。
 
 **配对校验（全 390 帧）**：`media/gridfont-release/pairing.json`（SHA-256 `2991b1826fd845856bd315c8a4fc5615764ca5756289db6f52c9321c659f68de`）记录把两个根源片按 `vstack` 重建为参考帧、与交付 composite 逐帧比较的结果：390 帧全部比较，exit 0，逐帧 PSNR 均值 58.683821 dB、最低 54.24 dB，逐帧日志 `media/gridfont-release/pairing-psnr.log`。该检查证明合成片的两片确实来自这两个根源片；非零像素差来自有损编码。旧 `media/closure_20261104/pairing-rebuild.mp4` 是更早版本 composite 的重建，不得当作本轮基线。
 
@@ -194,56 +194,13 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 | `global_exponential_stability_composite.mp4` | 1920×2160，1.8M | `120f8351c8d19e1742cba42d59cdb68bb37cd5dc975dcd6b752b5bc74c65685b` |
 | `global_exponential_stability.mp4`（顶部） | 1920×1440，1.8M | `458576cc75a43cc3fc49a162302279805e97701fa018b3ffeffdaffe547ef452` |
 | `exponential_distance_comparison.mp4`（底部） | 1920×720，80.1K | `7d30aecc35314d02f1774f7ab4c61f8ada3b382a7ab6ade621d5e5b37a24dab2` |
-| `global_exponential_stability.py` | — | `badd7aa0e258cfb9a48c9596e56a02bec9b59b0a4adaaa36303e31e71a75264f` |
+| `global_exponential_stability.py` | — | `b094ceb61b328135a86647bcf8571913dd86dceb4e815e68d0788eb81c58c36f` |
 | `test_global_exponential_stability.py` | — | `10d14ecb7a7648713d25a0b1a58da509b921052d1422d00f5ace677b3d3d75f5` |
 | `global_exponential_stability_preview.mp4` | 960×720，15 fps | `bb32d65474064ae930e889e760523662f959ac69785031812a295e3110504258` |
 | `exponential_distance_comparison_preview.mp4` | 960×360，15 fps | `a3e3d9cb045fb052db581f2723a82a7dc57a15d747a5a118d98204b330e9be6a` |
 | `global_exponential_stability_composite_preview.mp4` | 960×1080，15 fps | `9837a4326a1a4ae3f902f96c48763b522135311b1df8f2741ec6224e6d66ad89` |
 
 三个预览片已按本轮重建。抽帧只代表采样时刻，不证明全片连续无碰撞；2160 高画面缩到 1080 高播放时，36 pt 的 `‖z‖` 标签会缩到约 18 pt、34 pt 的公式约 17 pt、27 pt 的 `τ` 轴名约 13.5 pt，建议原尺寸查看。
-
-## 9. 历史交付与验证证据
-
-以下记录属于添加 ‖z‖ 标签及垂直合成之前的版本，旧源码/测试哈希及通过结果不能代表本轮变更；当前证据见 §8.1。
-
-### 9.1 先前两独立源片合同
-
-- 两独立 MP4：第一部 `GlobalExponentialStability` 相平面动画；第二部 `ExponentialDistanceComparison` 类输出真实距离下降动画。
-- 第一部保留原相平面内容；第二部只有必要坐标轴（τ 标签）、真实范数曲线和移动点，不含相平面、场、公式面板、读数、基线或任何比较内容。
-- 两片沿用 τ=0.65(s−1.2) 的线性模型时钟、1.2秒静态开场、10秒运动、1.8秒非零末态保持；总长13秒。
-
-### 9.2 历史交付命令（上一轮：顶部 1080p、底部 1080p）
-
-以下为上一轮命令，仅作历史记录；本轮请使用第 7/8 节重新渲染两片并合成的命令：
-
-```bash
-manim --media_dir ./media/current-release --fps 30 --disable_caching --progress_bar none \
-  global_exponential_stability.py GlobalExponentialStability ExponentialDistanceComparison
-ffmpeg -y -v error -i media/current-release/videos/global_exponential_stability/1080p30/GlobalExponentialStability.mp4 \
-  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -an -movflags +faststart global_exponential_stability.mp4
-ffmpeg -y -v error -i media/current-release/videos/global_exponential_stability/1080p30/ExponentialDistanceComparison.mp4 \
-  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -an -movflags +faststart exponential_distance_comparison.mp4
-ffmpeg -v error -xerror -i global_exponential_stability.mp4 -f null -
-ffmpeg -v error -xerror -i exponential_distance_comparison.mp4 -f null -
-python -m pytest -q -o cache_dir=./media/pytest-cache test_global_exponential_stability.py
-```
-
-### 9.3 添加范数标签前的历史渲染与验证（2026-11-01）
-
-- 第二部单独渲染后输出至兼容文件名 `exponential_distance_comparison.mp4`；视频内容为一条洋红真实距离曲线、活动点、τ 轴与移动点，无左侧相平面、对照线或说明文字。
-- 定向检查：`python -m pytest -q -o cache_dir=./media/pytest-decay -m standalone_distance test_global_exponential_stability.py` → **33 passed in 1.04s**。完整测试集未通过：**43 passed, 6 failed**；失败均触发被 macOS 拒绝访问的共享 `_shared/stability_flow_field.py`（见本目录 lazy-load 变更），因此不能据此签核第一片。
-- Manim v0.22.0 实际渲染第二部；H.264 High、yuv420p、1920×1080、30 fps、390 帧、13 秒、无音轨。`ffmpeg -v error -xerror ... -f null -` 全解码成功。
-- Headless Chromium 正常速度完整播放：`ended=true`、`error=null`、13/13 秒、墙钟 13004.4 ms，报告丢帧 2/395。此单次播放不证明一般零丢帧。
-- 当前六帧抽样 `media/decay-release/distance_01.png`–`distance_06.png`，帧号 0、36、120、240、335、389。Vision 对抽样帧 PASS（无左相平面/基线、下降可辨、非零端点可见）；不等于全程视觉审核。
-- 历史 `GESDecayReview` 源码审查与 `GESDecayMath`（Sol）数学审查记录为 PASS；原记录中“相位 0.25”有误，源码 `INITIAL_PHASES=0.25+2πi/3` 且远初值取最后一个，故实际相位为 0.25+4π/3。范数仍为 `6e^{-0.3τ}`，这一文档纠正不改变模型或范数链接。
-- 当前产物 SHA-256：`exponential_distance_comparison.mp4` 76210 bytes，`4fa3f8dfedf16cfd5c34df3a2344aaa9311aef2acec94b24262ee1eff902a`；当前 `global_exponential_stability.py` `7bab1f9ca9879c3c43ed4aeeeedfc2597d38a9bde495d25123c584868abc1800`；测试 `test_global_exponential_stability.py` `e2b7f8d4c72e48d1998661c192adaeedd27077e059ac25247363a14727ec39ed`。此轮第一片未重渲染，旧片哈希沿用 `87d8fd1e1c055f95c0fdd14fd0dddcab841c37d1a1feb7bd608b2b23b1ad4bdc`。
-渲染与交付命令：
-```bash
-manim --media_dir ./media/decay-release --fps 30 --disable_caching --progress_bar none \
-  global_exponential_stability.py ExponentialDistanceComparison
-ffmpeg -y -v error -i media/decay-release/videos/global_exponential_stability/720p30/ExponentialDistanceComparison.mp4 \
-  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -an -movflags +faststart exponential_distance_comparison.mp4
-```
 
 ## 10. 已知限制与关注点
 

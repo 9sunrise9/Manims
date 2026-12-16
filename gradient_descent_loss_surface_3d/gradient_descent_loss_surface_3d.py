@@ -1,6 +1,15 @@
 from manim import *
 
+import sys
+from pathlib import Path
+
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 config.pixel_width = 1920
 config.pixel_height = 800
@@ -17,7 +26,7 @@ SURFACE_COLOR = "#1D4ED8"
 GRID_COLOR = "#3B6FB6"
 CONTOUR_COLOR = "#5F7183"
 GRADIENT_COLOR = "#D97706"
-UPDATE_COLOR = "#C026A7"
+UPDATE_COLOR = film_utils.MAGENTA
 DOT_RADIUS = 0.20
 TRACK_WIDTH = 4.5
 

@@ -42,10 +42,16 @@ from manim import (
 )
 from manim.utils.rate_functions import linear
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ------------------------------------------------------------------ panes
-FRAME_WIDTH = 16.0
-TOP_PANE_PIXELS = (1920, 1440)
-BOTTOM_PANE_PIXELS = (1920, 720)
+FRAME_WIDTH = film_utils.PANE_FRAME_WIDTH
+TOP_PANE_PIXELS = film_utils.TOP_PANE_PIXELS
+BOTTOM_PANE_PIXELS = film_utils.BOTTOM_PANE_PIXELS
 TOP_FRAME_HEIGHT = FRAME_WIDTH * TOP_PANE_PIXELS[1] / TOP_PANE_PIXELS[0]        # 12.0
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * BOTTOM_PANE_PIXELS[1] / BOTTOM_PANE_PIXELS[0]  # 6.0
 PREVIEW = os.environ.get("GLOBAL_EXPONENTIAL_STABILITY_PREVIEW") == "1"
@@ -128,10 +134,10 @@ EMPHASIS_FONT_SCALE = 1.3
 EMPHASIS_DOT_SCALE = 1.3
 
 AXIS_INSET = 0.28
-AXIS_COLOR = "#333333"
-STATE_COLOR = "#C026A7"
+AXIS_COLOR = film_utils.AXIS_INK
+STATE_COLOR = film_utils.MAGENTA
 STATE_COLOR_B = "#5F5F9F"
-ENVELOPE_COLOR = "#8C99A6"
+ENVELOPE_COLOR = film_utils.SLATE
 
 AXIS_STROKE_WIDTH = 2.6 * EMPHASIS_LINE_SCALE          # 3.9
 AXIS_TIP_LENGTH = 0.18 * EMPHASIS_LINE_SCALE           # 0.27
@@ -239,7 +245,7 @@ _flow_helper = None
 def _load_flow_helper():
     global _flow_helper
     if _flow_helper is None:
-        shared = _SCENE_DIR.parent / "stability_definatone" / "_shared"
+        shared = _SCENE_DIR.parent / "stability_definition" / "_shared"
         sys.path.insert(0, str(shared))
         import stability_flow_field
 

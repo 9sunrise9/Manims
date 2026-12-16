@@ -58,9 +58,9 @@
 
 | 场景 | Manims 源 | 课件内文件 | 页码 | 页面标题 |
 |------|-----------|------------|------|----------|
-| GlobalAsymptoticStability | `stability_definatone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4` | `Lecture2_3/animations/global_asymptotic_stability_duffing.mp4` | Lecture2_3 **p37** | 1.4 全局渐近稳定：阻尼 Duffing 振子（六初值运行） |
+| GlobalAsymptoticStability | `stability_definition/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4` | `Lecture2_3/animations/global_asymptotic_stability_duffing.mp4` | Lecture2_3 **p37** | 1.4 全局渐近稳定：阻尼 Duffing 振子（六初值运行） |
 | LyapunovLevelSurface3D | `lyapunov_level_surface_3d/media/videos/LyapunovLevelSurface3D.mp4` | `Lecture2_3/animations/lyapunov_level_surface_3d.mp4` | Lecture2_3 **p49** | 1.5 三维 Lyapunov 水平面：当前水平面与不变的子水平集 |
-| GlobalStability | `stability_definatone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` | `Lecture2_3/animations/global_stability_duffing_gamma0.mp4` | Lecture2_3 **p59** | 1.5 全局稳定但非渐近：保守 Duffing 振子 |
+| GlobalStability | `stability_definition/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` | `Lecture2_3/animations/global_stability_duffing_gamma0.mp4` | Lecture2_3 **p59** | 1.5 全局稳定但非渐近：保守 Duffing 振子 |
 | AutonomousCoordinateLinearization3D | `autonomous_coordinate_linearization_3d/media/videos/AutonomousCoordinateLinearization3D.mp4` | `Lecture7/animations/autonomous_coordinate_linearization_3d.mp4` | Lecture7 **p78** / **p79** | 6.6 自治坐标线性化：模型 / 轨迹与网格形变 |
 | LieBracketFourStepMotion | `Lie_bracket_four_step_motion/lie_bracket_four_step_motion.mp4` | `Lecture7/animations/lie_bracket_four_step.mp4` | Lecture7 **p95** | 6.8 李括号的四步流动 |
 | FeedbackLinearizationWarp | `feedback_linearization_warp/FeedbackLinearizationWarp/feedback_linearization_warp.mp4` | `Lecture9/animations/feedback_linearization_warp.mp4` | Lecture9 **p9** | 8.1 反馈线性化的坐标拧曲（外环 v = 0，不做镇定） |
@@ -74,9 +74,9 @@
 
 | 场景 | Manims 源 | 课件内文件 | 页码 | 说明 |
 |------|-----------|------------|------|------|
-| lyapunov_stability（稳定性示意） | `stability_definatone/lyapunov_stability/lyapunov_stability_animation.mp4`（1440×1080、30 fps、27 s） | `Lecture2_3/animations/lyapunov_stability_epsilon_delta.mp4` | Lecture2_3 **p26** | **视频版本已更新**：原 `figures` 副本是 20 s 旧版（2,085,025 B），与 Manims 当前 27 s 成片不同；已换为当前版本并补齐量词说明 |
-| lyapunov_asymptotic_local | `stability_definatone/asymptotic_local/lyapunov_asymptotic_local.mp4` | `Lecture2_3/animations/lyapunov_asymptotic_local.mp4` | Lecture2_3 **p28** | 字节与 `figures` 旧副本相同，仅移动引用位置；正文补模型与 δ/ε 数值 |
-| lyapunov_2d | `Laypnuov_surface/lyapunov_2d.mp4` | `Lecture2_3/animations/lyapunov_2d.mp4` | Lecture2_3 **p47** | 字节与 `figures` 旧副本相同；**正文按实际模型重写**（见 §2） |
+| lyapunov_stability（稳定性示意） | `stability_definition/lyapunov_stability/lyapunov_stability_animation.mp4`（1440×1080、30 fps、27 s） | `Lecture2_3/animations/lyapunov_stability_epsilon_delta.mp4` | Lecture2_3 **p26** | **视频版本已更新**：原 `figures` 副本是 20 s 旧版（2,085,025 B），与 Manims 当前 27 s 成片不同；已换为当前版本并补齐量词说明 |
+| lyapunov_asymptotic_local | `stability_definition/asymptotic_local/lyapunov_asymptotic_local.mp4` | `Lecture2_3/animations/lyapunov_asymptotic_local.mp4` | Lecture2_3 **p28** | 字节与 `figures` 旧副本相同，仅移动引用位置；正文补模型与 δ/ε 数值 |
+| lyapunov_2d | `Lyapunov_surface/lyapunov_2d.mp4` | `Lecture2_3/animations/lyapunov_2d.mp4` | Lecture2_3 **p47** | 字节与 `figures` 旧副本相同；**正文按实际模型重写**（见 §2） |
 
 被删除的黑底页原先占用的位置：p27（LyapunovDefinition 量词页）、p30（一阶对比页）、p47（等值圆与径向直线页）。
 
@@ -175,7 +175,7 @@ Manims 侧对应文件已由归档工作线整体移入 `achieve/lyapunov/`（�
    最终改为「$\dot E$ 的符号只反映瞬时收支：既不能证明极限环存在，也不表示范数单调」，
    本页不再从能量导数推出周期轨或极限环；该方程的极限环存在性在 p58 作为已知结论陈述（并配成片），不由 p59 的能量收支论证。
 2. **Lecture2_3 p28**：可见正文原写「成片模型为 $\dot r=\dots$」而 $r$ 未定义，易被读成 $\lVert x\rVert$ 的动力学。
-   源文件 `stability_definatone/asymptotic_local/lyapunov_asymptotic_local.py:9-28` 表明 $r=\sqrt{u^2+v^2}$ 是**辅助坐标** $(u,v)$ 的极径，
+   源文件 `stability_definition/asymptotic_local/lyapunov_asymptotic_local.py:9-28` 表明 $r=\sqrt{u^2+v^2}$ 是**辅助坐标** $(u,v)$ 的极径，
    画面状态为 $x_1=1.25u+0.10v^2/(1+v^2)$、$x_2=0.74v$。正文现分两行显式写出：第一行「辅助坐标 $(u,v)$ 的极径 $r=\sqrt{u^2+v^2}$（**非** $\lVert x\rVert$）」，
    第二行「径向模型 $\dot r=-r^3(r-1)(r-2)$；$\delta=0.60$、$\varepsilon=1.30$ 按画面 $x$ 计」。图注 B 项补「趋于 $r=2$ 的外侧极限环」。
    完整映射与初值范数仍只在 speaker note（`<!-- -->`）中，未占用版面。

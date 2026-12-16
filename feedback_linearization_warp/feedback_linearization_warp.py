@@ -2,14 +2,24 @@
 """Feedback-linearization scene: curved closed x paths, F_s morph, straight z paths."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 import numpy as np
 from manim import (
     Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle, ValueTracker,
     linear, smooth, config, WHITE, Text, DashedVMobject, DecimalNumber,
-    Line, MathTex, TexTemplate, DOWN, LEFT, RIGHT,
+    Line, MathTex, DOWN, LEFT, RIGHT,
 )
-from manim.mobject.text.numbers import string_to_mob_map
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+here = Path(__file__).resolve().parent
+film_utils.set_flat_media(config, here)
+config.background_color = WHITE
 
 
 def open_rhs(x):
@@ -76,9 +86,9 @@ def make_trajectory_curve(points, width=2.1, opacity=0.85):
 X_MIN, X_MAX = -3.1, 3.1
 Y_MIN, Y_MAX = -2.2, 2.2
 GRID_Y_MIN = Y_MIN - X_MAX ** 2
-PATH_COLOR = "#C026A7"
-GRID_COLOR = "#8C99A6"
-AXES_COLOR = "#333333"
+PATH_COLOR = film_utils.MAGENTA
+GRID_COLOR = film_utils.SLATE
+AXES_COLOR = film_utils.AXIS_INK
 #: the new coordinates: straight, dashed, above the black mapped axes
 Z_AXES_COLOR = "#4C78A8"
 TEXT_COLOR = "#2B2B2B"
@@ -109,8 +119,7 @@ GRID_STEP_Y = 0.38
 # Tuples are (initial x1, invariant c); x2(0)=c-x1(0)^2.
 SEEDS = [(-1.6, 0.70), (-0.85, 0.78), (1.10, -0.72)]
 
-BOLD_TEX_TEMPLATE = TexTemplate()
-BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
+BOLD_TEX_TEMPLATE = film_utils.bold_tex_template()
 FORMULA_FONT_SIZE = 24
 LEGEND_FONT_SIZE = 20
 LEGEND_SAMPLE = 0.42
@@ -367,13 +376,6 @@ def _readout(variable, value, color):
     return VGroup(label, number).arrange(RIGHT, buff=0.08)
 
 
-def prewarm_numeric_glyphs():
-    """Compile the readout digits before the first wait."""
-    for character in "0123456789.-":
-        if character not in string_to_mob_map:
-            string_to_mob_map[character] = MathTex(character)
-
-
 def make_formula_panel(model_time, warp_s):
     """Fixed top-left card: parameters, current equations, colour key.
 
@@ -506,19 +508,11 @@ def make_closed_dot(axes, md, model_time, warp_s):
     return dot
 
 
-here = Path(__file__).resolve().parent
-config.media_dir = str(here / "media")
-config.tex_dir = str(here / "media" / "Tex")
-config.video_dir = str(here / "media" / "videos")
-config.images_dir = str(here / "media" / "images")
-config.background_color = WHITE
-
-
 class FeedbackLinearizationWarp(Scene):
     """Curved closed-loop parabolas morph into horizontal z trajectories with axis labels."""
 
     def construct(self):
-        prewarm_numeric_glyphs()
+        film_utils.prewarm_numeric_glyphs("0123456789.-", MathTex)
         model_time = ValueTracker(T_MODEL_OPENING)
         warp_s = ValueTracker(0.0)
         axes = Axes(

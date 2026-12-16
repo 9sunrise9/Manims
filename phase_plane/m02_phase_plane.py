@@ -15,6 +15,9 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy.integrate import quad, solve_ivp
 from scipy.optimize import brentq
@@ -39,18 +42,24 @@ from manim import (
     linear,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------- 成片规格
-config.pixel_width = 1440
-config.pixel_height = 1080
-config.frame_rate = 30
-config.frame_width = 11.8
-config.frame_height = 8.85
+SPEC = film_utils.find_spec("delivery", (1440, 1080), 30, film_utils.FRAME_CLASSIC)
+config.pixel_width, config.pixel_height, config.frame_rate = (
+    SPEC.pixels[0], SPEC.pixels[1], SPEC.fps
+)
+config.frame_width, config.frame_height = SPEC.frame
 config.background_color = WHITE
 
 # ---------------------------------------------------------------- 身份色
-AXIS_COLOR = "#333333"  # 轴 / 平衡点 / 轴名 / 系统方程
-FIELD_COLOR = "#AAB7BD"  # 背景真实方向场（低饱和灰蓝，比轴/轨更淡但仍可见）
-ORBIT_COLOR = "#C026A7"  # 能量闭轨 / 相点 / 切向量 / 尾迹
+AXIS_COLOR = film_utils.AXIS_INK  # 轴 / 平衡点 / 轴名 / 系统方程
+FIELD_COLOR = film_utils.PHASE_FIELD  # 背景真实方向场（低饱和灰蓝，比轴/轨更淡但仍可见）
+ORBIT_COLOR = film_utils.MAGENTA  # 能量闭轨 / 相点 / 切向量 / 尾迹
 
 # ---------------------------------------------------------------- 相平面几何
 U_RANGE = (-2.5, 2.5)
@@ -65,7 +74,7 @@ AXIS_LABEL_FONT_SIZE = 56
 
 # ---------------------------------------------------------------- 背景坐标网格
 GRID_STEP = 0.5  # 模型单位；网格与轴共用 axes.c2p 的同一等比例映射
-GRID_COLOR = "#D9E0E2"  # 低对比灰蓝，明显淡于方向场与闭轨
+GRID_COLOR = film_utils.PHASE_GRID  # 低对比灰蓝，明显淡于方向场与闭轨
 GRID_STROKE_WIDTH = 1.1
 TEXT_CLEARANCE = 0.10  # 文字 bbox 外扩净空：网格按此裁切；场箭头不得进入同一区域（回归测试核验）
 
@@ -336,27 +345,6 @@ class M02PhasePlane(Scene):
         u_left, v_bottom = axes.p2c(np.array([-half_w, -half_h, 0.0]))[:2]
         u_right, v_top = axes.p2c(np.array([half_w, half_h, 0.0]))[:2]
 
-        def free_spans(fixed: float, lo: float, hi: float, vertical: bool):
-            blocked = []
-            for left, bottom, right, top in blockers:
-                if vertical:
-                    if left <= fixed <= right:
-                        blocked.append((max(bottom, lo), min(top, hi)))
-                elif bottom <= fixed <= top:
-                    blocked.append((max(left, lo), min(right, hi)))
-            blocked.sort()
-            spans = []
-            cursor = lo
-            for start, stop in blocked:
-                if stop <= cursor:
-                    continue
-                if start > cursor:
-                    spans.append((cursor, start))
-                cursor = max(cursor, stop)
-            if cursor < hi:
-                spans.append((cursor, hi))
-            return spans
-
         segments = VGroup()
         for k in range(
             int(np.ceil(u_left / GRID_STEP)),
@@ -365,7 +353,7 @@ class M02PhasePlane(Scene):
             if k == 0:
                 continue  # u=0 与纵轴重合，由轴本身承担
             x = float(axes.c2p(k * GRID_STEP, 0.0)[0])
-            for y0, y1 in free_spans(x, -half_h, half_h, vertical=True):
+            for y0, y1 in film_utils.free_spans(x, -half_h, half_h, blockers, vertical=True):
                 if y1 - y0 > 1e-6:
                     segments.add(Line((x, y0, 0.0), (x, y1, 0.0)))
         for k in range(
@@ -375,7 +363,7 @@ class M02PhasePlane(Scene):
             if k == 0:
                 continue  # v=0 与横轴重合，由轴本身承担
             y = float(axes.c2p(0.0, k * GRID_STEP)[1])
-            for x0, x1 in free_spans(y, -half_w, half_w, vertical=False):
+            for x0, x1 in film_utils.free_spans(y, -half_w, half_w, blockers, vertical=False):
                 if x1 - x0 > 1e-6:
                     segments.add(Line((x0, y, 0.0), (x1, y, 0.0)))
         segments.set_stroke(color=GRID_COLOR, width=GRID_STROKE_WIDTH)

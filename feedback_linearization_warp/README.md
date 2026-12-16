@@ -8,12 +8,6 @@
 
 `python -m pytest -q -p no:cacheprovider` 通过 21 项。Manim CE 0.22.0 以 `--disable_caching -r 1920,1080 --fps 30` 重渲染，FFmpeg 全片解码无错。抽查 8、21、33 s 三个阶段。Chromium 以原速播至片尾，无媒体错误，浏览器报告 3 个掉帧。
 
-## 历史版本记录
-
-以下时间表、流线配置与校验值保留供查阅，对应旧版成片。
-
-Manim scene `FeedbackLinearizationWarp` — 欧式闭环抛物相轨经同伦 \(F_s\) 拧成线性坐标中的水平轨。  
-正式成片：`feedback_linearization_warp.mp4`（1920×1080、30 fps）。配套：`MATH_DERIVATION.md`、`DEV_NOTES.md`、`REVISION_20261018.md`。  
 **勿进 Slidev figures。** 本片 \(v=0\)，不做 \(k\) 增益镇定。
 
 ## Exact mathematical contract
@@ -64,8 +58,8 @@ ffmpeg -y -v error \
 
 Preview (854×480, 15 fps, 470 frames, 31.333333 s) is available at `feedback_linearization_warp_preview.mp4` and `FeedbackLinearizationWarp/feedback_linearization_warp_preview.mp4` (SHA-256 `e507f8b8c40e17b229b6faf34fd986ed8074dc04943c39d286660666839de50c`).
 
-Formal delivery `feedback_linearization_warp.mp4` and `FeedbackLinearizationWarp/feedback_linearization_warp.mp4`: H.264/yuv420p, 1920×1080, 30 fps, 936 frames, 31.2 s; identical SHA-256 `c15576014f581884441d85306257cbdcfe3a810d592103a27f4dedd1793d6f56`. `poster.png` (29.0 s) SHA-256 `99e7a56e778ca01f204c5d6b789a72deffe83592190ea5eca2ac5123d0df4b50`; `final_frame.png` SHA-256 `aad801bb44ae3c3f19ea7d71e49984493877f1a2a12bf6e75a18ee9304097dac`.
+Formal delivery `feedback_linearization_warp.mp4` and `FeedbackLinearizationWarp/feedback_linearization_warp.mp4`: H.264/yuv420p, 1920×1080, 30 fps, 936 frames, 31.2 s; identical SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`. `poster.png` (29.0 s) SHA-256 `a7fe0d1438120c32a2684911d14e8133544d1bcce4602cc5877dc62c36d9295b`; `final_frame.png` SHA-256 `aa7dab50a8aa84981223cfcfbb9b119691c4d6c70642d7bc270c9e1d3fe8fb1a`.
 
 The final z segment is genuine model advancement from 2.65 to 4.45 over 9 video seconds (0.2 model units/video second), not a longer static hold. All 19 unit tests pass; the new scene-level timing test binds the actual z-phase plays and model-clock advance to this contract. The 31.2 s formal file decoded without errors. Visual review of the preview found continued motion through the late z phase and all state points inside frame; the \(z_1\) subscript nearly touches the diagonal axis and the parabola clips at the top border during the morph, both unchanged from the prior design and not caused by this timing change.
 
-See `DEV_NOTES.md` for r4–r7 history and preview paths; `MATH_DERIVATION.md` for the locked derivation.
+See `PROGRESS.md` (§ feedback_linearization_warp/DEV_NOTES.md) for r4–r7 history and preview paths; `DESIGN_NOTES.md` (§ feedback_linearization_warp/MATH_DERIVATION.md) for the locked derivation.

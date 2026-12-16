@@ -31,22 +31,25 @@ Vector field arrows (_make_arrow3d) are always normalized directions scaled to f
 
 from __future__ import annotations
 
-import os
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 from manim import *  # noqa: F403  (ThreeDScene, ThreeDAxes, Arrow3D, Dot3D, Polygon, VGroup, FadeIn, FadeOut, GrowFromPoint, Line, Transform, Wait, etc. Text* deliberately never instantiated)
 
-# --- Config: self-contained, local media, preview support (final never overridden) ---
-WHITE_PAGE = "#FFFFFF"
-PREVIEW = os.environ.get("INVOLUTIVITY_PREVIEW", "0") == "1"
-if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = 960, 540, 15
-else:
-    config.pixel_width, config.pixel_height, config.frame_rate = 1920, 1080, 30
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-config.background_color = WHITE_PAGE
+import utils as film_utils
+
+# --- Config: self-contained, local media, preview support (final never overridden) ---
+PREVIEW = film_utils.preview_enabled("INVOLUTIVITY_PREVIEW")
+config.pixel_width, config.pixel_height, config.frame_rate = (
+    film_utils.P960_540_15 if PREVIEW else film_utils.P1920_1080_30
+)
+config.background_color = film_utils.PAPER
 # Keep generated assets inside target dir when cli allows; --media_dir takes precedence for master
 config.media_dir = str(Path(__file__).parent / "media")
 config.flush_cache = False  # preserve caches across runs if any
@@ -54,7 +57,7 @@ config.flush_cache = False  # preserve caches across runs if any
 # --- Colors per frozen design + style (restrained, low sat) ---
 F1_COLOR = "#4A7C59"      # green-gray for f1
 F2_COLOR = "#3A5F7A"      # blue-gray for f2
-BRACKET_COLOR = "#C026A7" # purple-magenta for bracket (B only)
+BRACKET_COLOR = film_utils.MAGENTA  # purple-magenta for bracket (B only)
 MAIN_PLANE_COLOR = "#A29E96"
 FRAME_COLOR = "#66788D"
 NEIGHBOR_PLANE_COLOR = "#A29E96"
@@ -208,7 +211,7 @@ class Involutivity(ThreeDScene):
     """34s standalone involutivity demo. Seven boundaries fixed. No text ever."""
 
     def construct(self) -> None:
-        self.camera.background_color = WHITE_PAGE
+        self.camera.background_color = film_utils.PAPER
         self._configure_fixed_camera()
         # no ambient rotation ever at final
 

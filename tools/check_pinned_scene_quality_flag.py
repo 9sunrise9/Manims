@@ -22,6 +22,7 @@ from pathlib import Path
 
 PINNED_FIELDS = frozenset({"pixel_width", "pixel_height", "frame_rate"})
 SKIP_DIRS = frozenset({".git", "media", "partial_movie_files", "__pycache__", ".venv", ".venvs"})
+ARCHIVE_FILES = frozenset({"PROGRESS.md", "DESIGN_NOTES.md"})
 COMMAND_SUFFIXES = frozenset({".py", ".md", ".sh", ".txt"})
 SELF_TEST = "test_check_pinned_scene_quality_flag.py"
 
@@ -385,6 +386,8 @@ def scan(root: Path) -> list[str]:
         if not path.is_file() or path.suffix not in COMMAND_SUFFIXES:
             continue
         if _skip_dir(path) or path.name == SELF_TEST:
+            continue
+        if path.parent == root and path.name in ARCHIVE_FILES:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for number, line in _joined_lines(text):

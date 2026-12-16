@@ -6,7 +6,6 @@ import argparse
 import ast
 import csv
 import io
-import json
 import struct
 import subprocess
 import sys
@@ -16,7 +15,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 import lie_bracket_four_step_motion as scene  # noqa: E402
+import utils as film_utils  # noqa: E402
 
 TESSERACT = "/opt/homebrew/bin/tesseract"
 PASS_COUNT = 0
@@ -35,14 +36,6 @@ def check(failures: list[str], name: str, ok: bool, detail: str = "") -> None:
 
 def near(actual, expected) -> bool:
     return bool(np.allclose(actual, expected, atol=1e-10, rtol=0.0))
-
-
-def ffprobe(path: Path) -> dict:
-    output = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    return json.loads(output)
 
 
 def decode_frame(video: Path, seconds: float) -> np.ndarray:
@@ -487,7 +480,7 @@ def run() -> int:
     if not video.is_file():
         check(failures, "video exists", False, str(video))
     else:
-        info = ffprobe(video)
+        info = film_utils.ffprobe(video)
         streams = info["streams"]
         stream = next((item for item in streams if item.get("codec_type") == "video"), {})
         check(failures, "H.264 1920x1080 yuv420p",
@@ -520,7 +513,7 @@ def run() -> int:
         cover = HERE / "lie_bracket_four_step_motion_final.png"
         cover_ok = cover.is_file()
         if cover_ok:
-            cover_info = ffprobe(cover)["streams"][0]
+            cover_info = film_utils.ffprobe(cover)["streams"][0]
             cover_ok = (cover_info.get("width"), cover_info.get("height")) == (1920, 1080)
             if cover_ok:
                 cover_ok = np.array_equal(decode_image(cover), decode_frame_index(video, 1589))

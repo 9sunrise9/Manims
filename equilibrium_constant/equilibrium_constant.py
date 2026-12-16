@@ -50,6 +50,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -69,6 +70,12 @@ from manim import (
     config,
     linear,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 # ---------------------------------------------------------------- 成片规格
 FRAME_WIDTH = 10.8
@@ -105,11 +112,11 @@ config.tex_dir = str(RUN_MEDIA_DIR / "Tex")
 config.text_dir = str(RUN_MEDIA_DIR / "texts")
 
 if os.environ.get("EQUILIBRIUM_CONSTANT_PREVIEW") == "1":
-    config.pixel_width, config.pixel_height, config.frame_rate = 960, 720, 15
+    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P960_720_15
 
 # ---------------------------------------------------------------- 身份色
-AXIS_COLOR = "#333333"  # 轴 / 轴名 / 平衡点
-FIELD_COLOR = "#8C99A6"  # 采样十字 + 真实场箭
+AXIS_COLOR = film_utils.AXIS_INK  # 轴 / 轴名 / 平衡点
+FIELD_COLOR = film_utils.SLATE  # 采样十字 + 真实场箭
 
 # ---------------------------------------------------------------- 模型
 DECAY_A = 0.3  # 各向同性收缩率 −a·I

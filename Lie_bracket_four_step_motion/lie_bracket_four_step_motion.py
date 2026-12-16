@@ -2,17 +2,25 @@
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import numpy as np
 from manim import *  # noqa: F403
 
-WHITE_PAGE = "#FFFFFF"
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+WHITE_PAGE = film_utils.PAPER
 PREVIEW = os.environ.get("LIE_BRACKET_PREVIEW", "0") == "1"
 if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = 960, 540, 30
+    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P960_540_30
 else:
-    config.pixel_width, config.pixel_height, config.frame_rate = 1920, 1080, 30
+    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1920_1080_30
 
 FRAME_WIDTH = 14.222222222222
 FRAME_HEIGHT = FRAME_WIDTH * config.pixel_height / config.pixel_width
@@ -63,7 +71,7 @@ BRACKET_ARROW_WIDTH = 2.4
 AXIS_GREY = "#66788D"
 BLUE = "#1F6FB2"
 ORANGE = "#E2701A"
-MAGENTA = "#C026A7"
+MAGENTA = film_utils.MAGENTA
 GOLD = "#B8860B"
 
 

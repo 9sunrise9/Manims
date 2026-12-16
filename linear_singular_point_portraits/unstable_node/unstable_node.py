@@ -16,6 +16,9 @@ hold 14.0–15.0 s with phase points fading over 14.0–14.4 s.
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy.optimize import brentq
 
@@ -39,6 +42,12 @@ from manim import (
     linear,
 )
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------------------
 # Locked frame and style
 # ---------------------------------------------------------------------------
@@ -51,10 +60,10 @@ WINDOW = 3.0
 GRID_STEP = 0.5
 N_TRAJ = 24
 
-AXIS_COLOR = ManimColor("#333333")
-FIELD_COLOR = ManimColor("#AAB7BD")
-ORBIT_COLOR = ManimColor("#C026A7")
-GRID_COLOR = ManimColor("#D9E0E2")
+AXIS_COLOR = ManimColor(film_utils.AXIS_INK)
+FIELD_COLOR = ManimColor(film_utils.PHASE_FIELD)
+ORBIT_COLOR = ManimColor(film_utils.MAGENTA)
+GRID_COLOR = ManimColor(film_utils.PHASE_GRID)
 
 # M02 is authored in an 11.8-unit-wide frame; this film keeps the locked
 # [-3, 3]² window in 6.8 units with the same proportional margin, so M02's
@@ -310,38 +319,17 @@ def build_grid(labels: VGroup) -> VGroup:
         for mob in labels
     ]
 
-    def free_spans(fixed, lo, hi, vertical):
-        blocked = []
-        for left, bottom, right, top in blockers:
-            if vertical:
-                if left <= fixed <= right:
-                    blocked.append((max(bottom, lo), min(top, hi)))
-            elif bottom <= fixed <= top:
-                blocked.append((max(left, lo), min(right, hi)))
-        blocked.sort()
-        spans = []
-        cursor = lo
-        for start, stop in blocked:
-            if stop <= cursor:
-                continue
-            if start > cursor:
-                spans.append((cursor, start))
-            cursor = max(cursor, stop)
-        if cursor < hi:
-            spans.append((cursor, hi))
-        return spans
-
     segments = VGroup()
     k_lo, k_hi = int(np.ceil(-half / GRID_STEP)), int(np.floor(half / GRID_STEP))
     for k in range(k_lo, k_hi + 1):
         if k == 0:
             continue
         x = k * GRID_STEP
-        for y0, y1 in free_spans(x, -half, half, vertical=True):
+        for y0, y1 in film_utils.free_spans(x, -half, half, blockers, vertical=True):
             if y1 - y0 > 1e-6:
                 segments.add(_line([x, y0, 0], [x, y1, 0], GRID_COLOR, GRID_STROKE, -1))
         y = k * GRID_STEP
-        for x0, x1 in free_spans(y, -half, half, vertical=False):
+        for x0, x1 in film_utils.free_spans(y, -half, half, blockers, vertical=False):
             if x1 - x0 > 1e-6:
                 segments.add(_line([x0, y, 0], [x1, y, 0], GRID_COLOR, GRID_STROKE, -1))
     return segments

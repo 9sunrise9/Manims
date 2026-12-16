@@ -7,9 +7,9 @@
 区分**用户偏好、跨场景原则、实例参数、经验、追加日志**。数学真实性是约束；视觉偏好可由新要求覆盖；实例数值不升格为全局标准。冲突以最新明确用户要求裁决；根指南维护规范，源码记录实现和参数，测试记录契约，README 记录交付证据。实现不等于批准，差异应说明并同步。
 **优先级顺序**：用户明确要求 > 项目 agent 基线（`.omp/agents/*.md`）> 本指南中不冲突的细化条款。本指南只做细化，不能放宽 agent 基线；用户给出的例外默认只对该场景生效，除非用户明确推广。运行时更高优先级的指令仍然有效。
 
-`Laypnuov_surface/提示词.md`、`设计稿.md` 为历史材料；其半归一化 V、固定圆、经过状态点的边界和旧时间轴已过时，本指南及当前源码优先。旧 `LYAPUNOV_SCENE_DESIGN_TEMPLATE.md` 的有用内容归入本文后删除副本；README 引用根指南，不另维护通用规范。
+`DESIGN_NOTES.md` 中 `Lyapunov_surface/提示词.md`、`Lyapunov_surface/设计稿.md` 两节为历史材料；其半归一化 V、固定圆、经过状态点的边界和旧时间轴已过时，本指南及当前源码优先。旧 `LYAPUNOV_SCENE_DESIGN_TEMPLATE.md` 的有用内容归入本文后删除副本；README 引用根指南，不另维护通用规范。
 
-证据简称：**S**＝`Laypnuov_surface/lyapunov_2d_manim.py`，**T**＝同目录 `test_lyapunov_2d_manim.py`，**R**＝`README.md`。行号为本次锚点，后续按函数/测试名定位。本文仅只读核对，未重跑测试、渲染或审片；R 的通过记录不等于本次认证。
+证据简称：**S**＝`Lyapunov_surface/lyapunov_2d_manim.py`，**T**＝同目录 `test_lyapunov_2d_manim.py`，**R**＝`README.md`。行号为本次锚点，后续按函数/测试名定位。本文仅只读核对，未重跑测试、渲染或审片；R 的通过记录不等于本次认证。
 本指南中的文字/公式/读数配方（例如 4.2 的读数行、`Copy-ready visual recipes` 中带标签或方程的写法、日志里获准显示公式的实例）都是**历史记录或按需配方**：只有在用户明确要求该场景显示时才使用，不能作为加标签、加公式或加说明文字的一般许可。默认仍然是不显示标题、解释文字与方程。
 
 ## 2. 用户明确表达的默认偏好
@@ -29,7 +29,7 @@
 - **本场景专属（hysteresis / M01）**：用户明确批准对矩形继电器场景做一次造型强化——继电器轮廓与两条分支延长段由虚线改为**实线**，轴与继电器加粗，状态实心点、`u = 0` 空心记录圈与 `u`/`y` 轴名放大；在保持 4:3 画幅与**统一 `u`/`y` 比例**（各向同性、不拉伸）的前提下把主体放大到约占画幅宽 79%，并缩短轴的富余段以减少空白；模型坐标几何、14 s 总长、两帧跳变残影与同步记录淡入保持不变，不新增文字、不画底部时间轨与进度点。用户随后另批准**取消结尾纯白帧**：12.5–14.0 s 全部为 hold，末帧保留末态画面（r1.2 的白帧 13.5–14.0 s 在本场景作废），运动段 1.5–12.5 s 与总时长 14 s 不变。用户再批准两项有界改动（2026-10-29）：（1）`u` 轴右端与 `y` 轴上端各加一个**正向端点箭头**，用原生 `Line.add_tip`，箭头顶点落在原轴端点、箭杆向内缩短，轴的长度/线宽/布局与其余画面不变；（2）**底部留白略减**——整幅构图统一下移 0.25 场景单位（≈25 px），尺寸、等比比例与全部相对几何不变，只在 `to_scene` 映射里加一个偏移常量，不单独移动静态轴。**该实线/放大/整体下移例外仅限本场景**，其它场景的虚实线、线宽与字号仍按各自要求；**轴箭头（延伸至画幅边缘）、无底部时间轨与无白帧结尾自 2026-11-01 起已是全局默认**（见本节统一规范），不再算本场景独有例外；本场景历史交付保留的只是箭头顶点落在原轴端点、箭杆向内缩短的做法与具体尖端尺寸，2026-11-01 起新拍或重制须按统一规范把轴延伸到画幅边缘，历史成片不回写；详见 §7 日志 M01-20261029-STYLE、M01-20261029-HOLDEND 与 M01-20261029-ARROWSHIFT。
 - **本场景专属（origin_reduction / M04）**：用户要求深色主坐标架全程居中，纸面与旧轴浅虚影共同平移；左上常驻 `\bar{x}=x-x^*`，两个系统分量各占一个完整的左对齐数学行，以逐项匹配展示代入与化简，并与坐标平移同步。轴名为数学字形；平衡点 `x^*` 标识和两个点的当前显示坐标放在点旁、随点移动，不使用引线或固定读数栏。结尾保留真实末态、不追加白屏（此项自 2026-11-01 起为全局默认）。公式、推导与读数属于本片明确授权的文字例外；中间参数下的目标方程是代数预览，不是中间坐标系动力学；同伦期间物理时钟仍冻结。实例参数与证据见 §7 `ORIGIN-20261030-CENTER-DERIVATION`，不推广为其它场景默认。
 - **本场景专属（ltv_counterexample / LTV）**：用户要求四条真实初值轨迹，取消旧圆/椭圆与错误自治对照；LaTeX 轴名、左上符号系统直接接实时数值矩阵、各点旁同色真粗体坐标，不另列 `A` 定义、解析解面板或中央读数栏。背景为加密的瞬时冻结场与下游软白亮带，不是非自治物质轨迹；历史加粗、点与坐标放大，无底部进度轨、末帧保留而无白尾。用户明确要求轴屏幕长度不变而纵向模型范围收紧，因此允许本片独立 x/y 显示比例并声明形状失真。文字和各向异性均为本片例外（无底部进度轨与无白尾自 2026-11-01 起为全局默认）；实例数值与证据见 §7 `LTV-20261031-FIELD-BOLD` 及本片 README，不推广为全局默认，也不表示用户已验收成片。
-- **本场景专属（continuous_dependence / M03）**：用户要求固定居中、等比例坐标架，半模型单位网格铺到画幅边缘并避开左上公式区；左上显示系统方程及 y/z 实时坐标，两活动点旁有同色数学标签与引线。全片数学文字使用统一真粗体，轴与当前轨迹加强、旧轨迹低对比；三组只缩小初值误差，各自仍走同一 T=4 窗，不移动坐标纸、不延长实际轨道。组间无插入白帧，末帧保留终态，无底部进度轨。文字和具体字号/线宽为本片要求；全画幅网格、无白场、无底部进度轨自 2026-11-01 起为全局默认；用户要求已登记不等于成片已获最终验收。详见 §7 `M03-20261031-THREEPASS-BOLD` 与 `continuous_dependence/DEV_NOTES.md`。
+- **本场景专属（continuous_dependence / M03）**：用户要求固定居中、等比例坐标架，半模型单位网格铺到画幅边缘并避开左上公式区；左上显示系统方程及 y/z 实时坐标，两活动点旁有同色数学标签与引线。全片数学文字使用统一真粗体，轴与当前轨迹加强、旧轨迹低对比；三组只缩小初值误差，各自仍走同一 T=4 窗，不移动坐标纸、不延长实际轨道。组间无插入白帧，末帧保留终态，无底部进度轨。文字和具体字号/线宽为本片要求；全画幅网格、无白场、无底部进度轨自 2026-11-01 起为全局默认；用户要求已登记不等于成片已获最终验收。详见 §7 `M03-20261031-THREEPASS-BOLD` 与 `PROGRESS.md`（§ continuous_dependence/DEV_NOTES.md）。
 - **2026-11-01 用户统一画面规范（全局默认；新拍与重制画面一律执行）**：四项——（1）**无底部时间进度条**：不画底部时间轴、起点/终点刻、进度点或终点帽；删的是可见进度条，不删内部时钟、\(t_0\)、\(\tau\)、进入时间等数学量。（2）**坐标网格背景**：低对比等距网格铺满整幅画幅；坐标变换场景网格与轴共用同一 \(\Phi_s\)，网源格点须覆盖视口在整个同伦区间的像；文字/公式/读数面板按自身包围盒外扩净空裁网格，不用不透明底板代替裁切。（3）**轴带可见箭头并尽量填满画幅**：轴箭头延伸到画幅边缘附近，箭尖完整可见、不被边缘裁切，轴与主体在不牺牲等比与真实轨迹的前提下尽量占据画幅；双视图各自按自身 viewport 延伸，不合并画幅。（4）**无结尾空白/白帧**：原白帧尾段并入末态 hold，总时长与运动段不变；不延长物理时间、不吸附原点、不淡出归零。**作用域与例外**：用户只明确取消**片尾**空白；组间/轮次之间的编辑式硬切或白帧属组间切换，可保留但须与片尾分开标注，不随本条自动删除。网格铺满不等于允许各向异性拉伸：等比例场景仍须等比；已批准的各向异性例外（如 LTV）保留，但网格须与其轴共用同一映射，不得为凑方格改比例。样张 SVG/PNG 不改资产，只作历史构图参考。**M14** 原以底部多 \(t_0\) 时间轨表达「同一 \(\delta(\varepsilon)\) 适用所有 \(t_0\)」，删条后其可见一致性表达须重新设计并复核，禁止只删条就宣称已实现，也不得用文字、替代进度条或伪造错相代替。
 
 **当前 Lyapunov 2D 专属**：V 严格为 x₁²+x₂²；仅动态边界，无固定参考圆、固定 V 标签及穿越高亮；边界内外共用同一白底，仅曲外加半透明低饱和阴影（`#A29E96`@0.22），内部底色不染色。不得将这些场景选择泛化为其它数学主题的禁令。
@@ -215,12 +215,12 @@ import sys
 from pathlib import Path
 
 shared = next(
-    (parent / "stability_definatone" / "_shared" for parent in Path(__file__).resolve().parents
-     if (parent / "stability_definatone" / "_shared" / "stability_flow_field.py").is_file()),
+    (parent / "stability_definition" / "_shared" for parent in Path(__file__).resolve().parents
+     if (parent / "stability_definition" / "_shared" / "stability_flow_field.py").is_file()),
     None,
 )
 if shared is None:
-    raise RuntimeError("Could not find stability_definatone/_shared/stability_flow_field.py")
+    raise RuntimeError("Could not find stability_definition/_shared/stability_flow_field.py")
 sys.path.insert(0, str(shared))
 import stability_flow_field as flow
 
@@ -242,7 +242,7 @@ model_time = ValueTracker(0.0)
 field.add_updater(field_updater(model_time))
 ```
 
-`rhs` must be the field actually shown, including any coordinate-transform Jacobian where applicable. `frame_rhs` maps it through `axes` and rejects anisotropic screen scaling; ensure x/y units per frame unit match. `clip_half`, seed cell, keep-outs, field bands and period are scene parameters in frame/model units as their APIs specify—derive them from this scene and test coverage/collisions rather than borrowing Lyapunov snapshot values. One tracker must be advanced by the scene's animation timeline; keep all dynamic objects synchronized to it and freeze it for a full-scene hold. The helper's `drawable(clip_half, boxes=(), discs=(), polylines=())`, `field_group(f, clip_half, cell, may_draw, period=..., ..., band_widths=...)`, and `field_updater(tracker)` contracts live in `stability_definatone/_shared/stability_flow_field.py` (`frame_rhs`, `drawable`, `field_group`, `field_updater`). `stability_definatone/lyapunov_stability/lyapunov_stability_animation.py` shows actual scene wiring. Do not use this recipe for 3D fields, time-varying fields without a justified adaptation, or when a scene requires different line behavior.
+`rhs` must be the field actually shown, including any coordinate-transform Jacobian where applicable. `frame_rhs` maps it through `axes` and rejects anisotropic screen scaling; ensure x/y units per frame unit match. `clip_half`, seed cell, keep-outs, field bands and period are scene parameters in frame/model units as their APIs specify—derive them from this scene and test coverage/collisions rather than borrowing Lyapunov snapshot values. One tracker must be advanced by the scene's animation timeline; keep all dynamic objects synchronized to it and freeze it for a full-scene hold. The helper's `drawable(clip_half, boxes=(), discs=(), polylines=())`, `field_group(f, clip_half, cell, may_draw, period=..., ..., band_widths=...)`, and `field_updater(tracker)` contracts live in `stability_definition/_shared/stability_flow_field.py` (`frame_rhs`, `drawable`, `field_group`, `field_updater`). `stability_definition/lyapunov_stability/lyapunov_stability_animation.py` shows actual scene wiring. Do not use this recipe for 3D fields, time-varying fields without a justified adaptation, or when a scene requires different line behavior.
 
 #### Planar axes and labels
 
@@ -257,7 +257,7 @@ x_label = MathTex(r"x_1", color=axis_color).next_to(axes.x_axis.get_end(), RIGHT
 y_label = MathTex(r"x_2", color=axis_color).next_to(axes.y_axis.get_end(), UP, buff=label_gap)
 ```
 
-This is a compact planar pattern, not a required palette or dimension. Select ranges, lengths, labels, tick/number policy, tip options and label offsets for the model and composition; check labels against the full moving envelope. See `limit_cycle_attraction/limit_cycle_attraction.py` (`LimitCycleAttraction.construct`) and `Laypnuov_surface/lyapunov_2d_manim.py` (`Lyapunov2D._plane`). The 3D oblique `ThreeDAxes`, camera and fixed-orientation labels in `chaos_lorenz/lorenz_chaos.py` (`LorenzChaos.construct`) are a separate case, not an extension of this 2D recipe. Under the 2026-11-01 default, axis tips should reach near the frame edge and stay unclipped, with a low-contrast grid filling the frame; keep the scene's own scale, labels and anisotropy exceptions.
+This is a compact planar pattern, not a required palette or dimension. Select ranges, lengths, labels, tick/number policy, tip options and label offsets for the model and composition; check labels against the full moving envelope. See `limit_cycle_attraction/limit_cycle_attraction.py` (`LimitCycleAttraction.construct`) and `Lyapunov_surface/lyapunov_2d_manim.py` (`Lyapunov2D._plane`). The 3D oblique `ThreeDAxes`, camera and fixed-orientation labels in `chaos_lorenz/lorenz_chaos.py` (`LorenzChaos.construct`) are a separate case, not an extension of this 2D recipe. Under the 2026-11-01 default, axis tips should reach near the frame edge and stay unclipped, with a low-contrast grid filling the frame; keep the scene's own scale, labels and anisotropy exceptions.
 
 #### Solid state marker
 
@@ -327,7 +327,7 @@ V / Vdot / 状态值与显示边界 / 区域语义：
 
 ```text
 LYAP2D-20261014-SHADE / 2026-10-14：
-场景与版本：Manims/Laypnuov_surface 2D 场景，源码含 C_SHADE/#A29E96 与 SHADE_OPACITY=0.22 的版本（哈希见该目录 README）。
+场景与版本：Manims/Lyapunov_surface 2D 场景，源码含 C_SHADE/#A29E96 与 SHADE_OPACITY=0.22 的版本（哈希见该目录 README）。
 用户要求 / 批准状态：用户明确批准——边界内外底色都保持白底，只有边界外加半透明低饱和阴影，阴影仅靠饱和度与不透明度调节，不引入不透明区域填充。
 具体观察：把曲外着色从“金色 C_CURVE@0.155”换成专用暖中性灰 C_SHADE#A29E96@0.22 后，曲外合成色由 (248,239,221)（通道差 27/255，明显偏暖）变为 (234,233,232)（通道差 2/255，比白底暗 21–23/255）；曲内中位色仍为纯白 (255,255,255)。流线在曲内也产生近中性灰墨迹，因此“曲内无压暗像素”不是正确判据。
 证据：S:155、S:188–194、S:1095–1110；T:`ExteriorShadeTests`（对象层：专用色 token、半透明、Annulus 带孔、相机底色）、`RenderedExteriorShadeTests`（像素层：曲外中位下沉 6–45/255 且通道差 ≤6%、四角着色、曲内中位 ≥254、内外压暗比例 0.99 vs 0.09）；480×360 压缩时间探针首/中/末帧；全规格 MP4 见同目录 README 与交付报告。
@@ -399,7 +399,7 @@ FL3D-20261025-EQTYPO / 2026-10-25：
 
 ```text
 LYAPSTAB-20261026-SPARSE-INITIAL / 2026-10-26：
-场景与版本：stability_definatone/lyapunov_stability，LyapunovStabilityAnimation；当前参数与成片哈希见 stability_definatone/绘制进展记录.md。
+场景与版本：stability_definition/lyapunov_stability，LyapunovStabilityAnimation；当前参数与成片哈希见 PROGRESS.md（§ stability_definition/绘制进展记录.md）。
 开发会话：01a17635-2104-77fa-949c-2c30d3b67181；原始开发会话：01a12b23-404b-7688-b73e-2ac3bd557b81（Nonlinear_course 项目）。
 用户要求 / 批准状态：背景流线数量减半且不降低代表性；初值离原点更远；2026-10-26 明确“可以”，批准当前视频并要求嵌入 Lecture2_3 p26。原有方程及标签沿用该场景，不作为其它场景加字的许可。
 具体观察：旧初值(0.60,0.02)时520→260条；外移至(0.64,0.02)后避让走廊改变，同一间距只剩242条，最终等距0.68网格生成262条，为当前原密网格524条的一半。ε标签移至(0.49,0.49)避免新轨道穿过字形；点中心在δ内，但标记与δ虚线局部重叠，该取舍已说明并获本场景批准。
@@ -412,7 +412,7 @@ LYAPSTAB-20261026-SPARSE-INITIAL / 2026-10-26：
 
 ```text
 DUFFGLOB-20261027-ONECOLOR / 2026-10-27：
-场景与版本：stability_definatone/global_stability，GlobalStability（保守 Duffing，全局稳定非渐近）；源码 global_stability/global_stability.py 为四初值单色版，成片 global_stability/videos/global_stability/1080p30/GlobalStability.mp4（H.264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B，SHA-256 3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124）。开发会话 01a17635-0b69-7557-8553-46f80f53479f（归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f，已核实存在）。Manims 提交 719401f（719401fb213e7d54b276dfa6aa7e47e735b8a437）已推送 origin/main，HEAD 与 origin/main 同为该提交。上一版居中四初值四色成片 SHA-256 34f1deca…ff5d8 已被本条取代，仅作历史。
+场景与版本：stability_definition/global_stability，GlobalStability（保守 Duffing，全局稳定非渐近）；源码 global_stability/global_stability.py 为四初值单色版，成片 global_stability/videos/global_stability/1080p30/GlobalStability.mp4（H.264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B，SHA-256 3d3e02f02c66a51233d464378cecc44a0bdd5116b1adfa1bb40c6537e97a3124）。开发会话 01a17635-0b69-7557-8553-46f80f53479f（归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims-stability_defin atone/2026-10-26T03-15-50-249Z_01a17635-0b69-7557-8553-46f80f53479f，已核实存在）。Manims 提交 719401f（719401fb213e7d54b276dfa6aa7e47e735b8a437）已推送 origin/main，HEAD 与 origin/main 同为该提交。上一版居中四初值四色成片 SHA-256 34f1deca…ff5d8 已被本条取代，仅作历史。
 用户要求 / 批准状态：用户明确要求——四条轨迹及其点、初值环、初值标签与引线全部用同一颜色 C_ORBIT #C026A7，只保留一个轨道色；平衡点保持中性轴色，背景不变；不改布局、模型与时间。HD 渲染、开发记录、风格指南登记、推送与 Slidev 嵌入由主会话执行。本场景偏好已获用户明确指示，范围仅限该场景。
 具体观察：修订前用四色 COLORS=(C_ORBIT,C_ORBIT_2,C_ORBIT_3,C_ORBIT_4) 按初值索引取色，环/尾迹/点/标签/引线各自从同一个 color 变量取色，故只需把调色板收成一个色并删去三个次级常量即可全画面统一，无需改任何绘制语句。修订后删去 C_ORBIT_2/#D58A38、C_ORBIT_3/#2F6BD8、C_ORBIT_4/#1B7F5B，令 COLORS=(C_ORBIT,)*len(INITIALS)，四条轨迹同色。C_AXIS #333333 仍用于原点、轴与刻度，C_FLOW #8C99A6 仍用于背景场，C_TEXT #2B2B2B 仍用于面板/轴名/刻度数字，背景仍为 WHITE。取景与比例未变：轴心在画面中心，x_1∈[-12,12]、x_2∈[-36,36]，轴长 11.7×8.4，两轴标度比 sx/sy=117/28≈4.17857。该比值按四条实际轨道屏幕包围盒宽高比 0.9763/1.4899/0.8357/0.6734 对 1 的最大绝对对数偏差最小化选取（连续 minimax 解 4.171538），结果是**轨道外观比例适中**，两轴仍为明确的**非等比例**显示：屏幕上的椭圆不是状态空间的欧氏圆，两个方向的距离不能按像素直接比较。面板仍只显示系统两行（\dot x_1=x_2、\dot x_2=-x_1-3x_1^3），字号 36，不显示 V 或 Vdot。时间仍为每组 19 s、两组共四初值、末段静置 2 s，全片 40 s。
 证据：源码 global_stability/global_stability.py:29–32（C_AXIS/C_ORBIT/C_FLOW/C_TEXT，三个次级轨道色已不存在）、:76（COLORS=(C_ORBIT,)*len(INITIALS)）、:174（标签取色）、:285/:287/:289（环/尾迹/点取色）、:277（原点 C_AXIS）、:258（背景 WHITE）、:21–23/:54/:74/:78（取景、轴长、字号、初值、分组）。成片实测（ffprobe + shasum）：h264 / 1440×1080 / 30 fps / 1200 帧 / 40.000 s / 2,180,444 B / SHA-256 3d3e02f0…a3124；全片 `ffmpeg -v error -xerror -i <path> -f null -` 解码 exit 0；`_shared/test_global_duffing.py` 6 passed（0.93 s）。静帧视觉审核 PASS（agent://SingleColorVisual，1440×1080 PNG 静帧）：四条闭合轨道、四个运动点、四个初始环、四个标签与其引线同一品红色相，画面无第二轨道色；原点为中性深灰，流场仍为灰蓝，左上仅两条系统方程，轴名只有 x_1/x_2，刻度与限值无裁切。该结论**仅针对这一张静帧**，不含连续帧检查，也不构成全片视觉或数学签核。
@@ -523,7 +523,7 @@ LTV-20261031-FIELD-BOLD / 2026-10-31：
 
 ```text
 M03-20261031-THREEPASS-BOLD / 2026-10-31：
-场景与版本：continuous_dependence/m03_continuous_dependence.py，M03ContinuousDependence；最终三遍、无组间白场、满画幅网格、真粗体版。源码 SHA-256 b9e1c72056d937b500c06eeace3729fe38dea606cb883b9632d122ea0798461d；成片 m03_continuous_dependence.mp4，SHA-256 54a25e46b461c794b77888a8f8dea86d673f26ae6432d68c4588a34a2a3cbcb9。完整指纹、复现命令与演进见 continuous_dependence/DEV_NOTES.md、README.md。
+场景与版本：continuous_dependence/m03_continuous_dependence.py，M03ContinuousDependence；最终三遍、无组间白场、满画幅网格、真粗体版。源码 SHA-256 b9e1c72056d937b500c06eeace3729fe38dea606cb883b9632d122ea0798461d；成片 m03_continuous_dependence.mp4，SHA-256 54a25e46b461c794b77888a8f8dea86d673f26ae6432d68c4588a34a2a3cbcb9。完整指纹、复现命令与演进见 `PROGRESS.md`（§ continuous_dependence/DEV_NOTES.md）、README.md。
 开发会话：父 OMP session 01a187b4-e925-7646-9af3-4cde313315e9；归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-29T12-49-02-757Z_01a187b4-e925-7646-9af3-4cde313315e9.jsonl。已由 PI_SESSION_FILE、session header 及用户记录请求 5b0a6620（2026-10-31T00:54:42.223Z）核对，不以子代理 ID 代替。
 用户要求 / 批准状态：先只读审查，后明确授权执行并重新组织数学叙事；新增第三组、左上方程/实时值、数学轴名、点旁 y(τ)/z(τ)、更密且铺满画面的网格、粗线与大号真粗体；取消底部时间轨、白尾及组间白场。用户明确不走更长实际轨道、不移动坐标纸。仅为本片授权，非最终成片主观验收。
 数学与时钟：dot x=(0.2I+J)x，y0=(1,0)，T=4，epsilon=0.4，delta=0.2exp(-0.8)，u=(1,1)/sqrt(2)；三个初值差分别 delta*u、2delta*u/3、delta*u/3。同一 τ 的连接线比较当前状态；窗末误差 0.2、0.4/3、0.2/3。样例不是全初值证明，连续依赖不是稳定性。每遍运动 3.5 s，速率 8/7；A/B/C 从影片 0/5.2/9.9 s 开始，各自重置 τ，无倒放或补间物理运动；13.9–14.6 s 保留 C 终态，全片 438 帧无白场。
@@ -554,3 +554,43 @@ M11-20261102-GRID / 2026-11-02：
 适用范围 / 置信度 / 状态：仅本片实例与 2026-11-01 统一网格条款在本簇的实测落地；M03 等其它满幅网格实例不受影响；§9/§10 历史（无网格版）不予回写；无用户验收结论。未提交/推送/Slidev 集成。
 替代旧约定 / 失效条件：M11 此前无网格相平面成片（§10 哈希）与审查不作本轮证据；若改变格距、颜色、层级、映射或轴/标签布局，网格几何与验收证据需重新核验。
 ```
+
+## 令牌 vs 范围
+
+| 类别 | 归属 | 内容 |
+| --- | --- | --- |
+| 全局令牌 | `utils.py`（跨场景唯一来源） | `Spec`/`SPECS`/`resolve_spec`/`find_spec`、`PAPER`/`AXIS_INK`/`MAGENTA`/`SLATE`/`PHASE_FIELD`/`PHASE_GRID`/`STABILITY_GRID`、`H264_SLOW`、`bold_tex_template`、像素与画幅预设（`P1440_1080_30`、`FRAME_WIDE_4_3`、`FRAME_CLASSIC` 等） |
+| 场景自有范围 | 各场景源码常量（按片校准） | 轴线宽 2.2–4.0、状态点半径 .035–.16、字号 24–56、箭头尺寸 .17–.35（指示范围，存在具名例外；均为源码 `stroke_width`/场景单位，不冒充编码后像素测量） |
+
+规则：**点必须实心/不透明；轴比网格粗、比强调元素细**。全局令牌只沉淀跨片契约，场景范围数值不升格为全局标准；新增/调整渲染契约先登记 `Spec`，再在 `render_takes.py` 的 `Take` 上写 `spec=`/`preview_spec=`。
+
+## 交付检查清单
+
+1. 预览渲染（`<take>` 取自 `python3 -B tools/render_takes.py --list`）：
+   ```bash
+   python3 -B tools/render_takes.py --only <take> --preview
+   ```
+2. 预览交付校验（含全片解码）：
+   ```bash
+   python3 -B tools/check_delivery.py <preview-mp4> --spec <preview-key> --role preview --decode
+   ```
+3. 人工审看分镜与数学签字（storyboard/数学契约核对，不以自动化校验代替）。
+4. 正式渲染；`pins_media` 的 take 必须显式加 `--allow-repo-media`，否则脚本拒绝写入仓库媒体目录：
+   ```bash
+   python3 -B tools/render_takes.py --only <take>
+   python3 -B tools/render_takes.py --only <take> --allow-repo-media
+   ```
+5. 正式交付校验（`--spec` 必须与 `Take.spec` 一致；`--decode` 做全片 `ffmpeg -xerror`）：
+   ```bash
+   python3 -B tools/check_delivery.py <final-mp4> --spec <key> --decode
+   ```
+6. 需要粘贴 README 表格行时追加 `--readme-block`：
+   ```bash
+   python3 -B tools/check_delivery.py <final-mp4> --spec <key> --readme-block
+   ```
+7. 注册一致性检查：
+   ```bash
+   python3 -B tools/check_registry.py
+   ```
+
+注意：`Spec.frame` 是场景单位下的画幅契约，编码文件不携带该信息、无法从视频反查；`check_delivery.py` 只验证像素与帧率，画幅靠 `--spec` 选中的登记项声明。

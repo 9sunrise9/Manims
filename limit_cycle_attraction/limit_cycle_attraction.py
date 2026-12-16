@@ -1,13 +1,22 @@
 """A single phase-plane view of Van der Pol limit-cycle attraction."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import *
 from scipy.integrate import solve_ivp
 
-config.pixel_width, config.pixel_height, config.frame_rate = 1440, 1080, 30
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1080_30
 config.background_color = WHITE
-config.frame_width, config.frame_height = 11.8, 8.85
+config.frame_width, config.frame_height = film_utils.FRAME_CLASSIC
 T_END = 40.0
 APPROACH_END = 26.0
 VIDEO_DURATION = 40.0
@@ -19,9 +28,9 @@ INITIALS = ((0.25, 0.0), (-1.0, -0.5), (3.0, 0.0), (-3.0, 0.0),
             (0.0, 3.0), (0.0, -3.0), (-3.0, 3.0))
 LAUNCH_TIMES = tuple(np.linspace(0.0, 14.0, len(INITIALS)))
 SAMPLE_TIMES = np.linspace(0.0, T_END, SAMPLES)
-C_AXIS = "#333333"
-C_FIELD = "#8C99A6"
-C_TRAJECTORY = "#C026A7"
+C_AXIS = film_utils.AXIS_INK
+C_FIELD = film_utils.SLATE
+C_TRAJECTORY = film_utils.MAGENTA
 C_CYCLE = "#C6A45B"
 
 

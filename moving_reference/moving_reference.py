@@ -17,7 +17,7 @@ or the moving physical frame.
 from __future__ import annotations
 
 import math
-import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,18 +26,27 @@ from manim import (
     DOWN, LEFT, RIGHT, UP, Axes, DecimalNumber, Dot, Line, MathTex,
     Scene, ValueTracker, VGroup, config, linear,
 )
-from manim.mobject.text.numbers import string_to_mob_map
 
-WHITE_PAGE = "#FFFFFF"
-PREVIEW = os.environ.get("MOVING_REFERENCE_PREVIEW", "0") == "1"
-config.pixel_width, config.pixel_height, config.frame_rate = ((960, 720, 30) if PREVIEW else (1440, 1080, 30))
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+WHITE_PAGE = film_utils.PAPER
+PREVIEW = film_utils.preview_enabled("MOVING_REFERENCE_PREVIEW")
+config.pixel_width, config.pixel_height, config.frame_rate = (
+    film_utils.P960_720_30 if PREVIEW else film_utils.P1440_1080_30
+)
 config.background_color = WHITE_PAGE
-config.frame_width, config.frame_height = 14.222222222222221, 10.666666666666667
+config.frame_width, config.frame_height = film_utils.FRAME_WIDE_4_3
 if Path(config.media_dir).resolve() == Path("media").resolve():
     config.media_dir = str(Path(__file__).parent / "media")
-FRAME_WIDTH, FRAME_HEIGHT = 14.222222222222221, 10.666666666666667
+FRAME_WIDTH, FRAME_HEIGHT = film_utils.FRAME_WIDE_4_3
 
-C_AXIS, C_REFERENCE, C_STATE, C_GRID = "#333333", "#70877B", "#C026A7", "#8C99A6"
+C_AXIS, C_REFERENCE, C_STATE, C_GRID = (
+    film_utils.AXIS_INK, "#70877B", film_utils.MAGENTA, film_utils.SLATE
+)
 C_NEW_GRID = "#A15B4A"
 A_COEF = 0.3
 T0 = 0.0
@@ -254,9 +263,7 @@ GRID_SEGMENTS = tuple(lattice_line_segments(LATTICE_HALF_X, LATTICE_HALF_Y, GRID
 
 
 def prewarm_numeric_glyphs() -> None:
-    for character in "0123456789+-.()":
-        if character not in string_to_mob_map:
-            string_to_mob_map[character] = MathTex(character)
+    film_utils.prewarm_numeric_glyphs("0123456789+-.()", MathTex)
 
 
 def _build_readout_row(variable_tex: str, color: str, values: np.ndarray):

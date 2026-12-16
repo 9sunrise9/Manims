@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from manim import (
     UL,
     Arrow,
     DecimalNumber,
-    DOWN,
     Dot,
-    LEFT,
     Line,
     MathTex,
     MobjectMatrix,
@@ -28,11 +28,14 @@ from manim import (
 )
 from manim.mobject.text.numbers import string_to_mob_map
 
-config.pixel_width = 1440
-config.pixel_height = 1080
-config.frame_rate = 30
-config.frame_width = 14.4
-config.frame_height = 10.8
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1080_30
+config.frame_width, config.frame_height = film_utils.FRAME_STANDARD
 config.background_color = WHITE
 
 T0 = 0.0

@@ -56,7 +56,7 @@ Every hash, count and measurement below is actual for the current source and its
 
 | Item | SHA-256 / details |
 |---|---|
-| `ltv_counterexample.py` | `7a13e3d44308d9845f57918a5b20e12cdd9e2a8087131650a1d1cb39015eae7b` |
+| `ltv_counterexample.py` | `2435530005d279b4358db0b02f834b5b6fb4d91d1d662f466b0592052fb538df` |
 | `test_ltv_counterexample.py` | `2031025fe6b7fa4e084d1d29f1b6d702787c99684397508251f1420708a16a34` |
 | `ltv_counterexample.mp4` | `12d99a818d6730d72b94ff2ac7d86066be1b0af22c611677af7a7b5be8c95e48`; 1,131,900 bytes; H.264 High / yuv420p; 1440×1080 at 30 fps; 7.4 s, 222 frames; no audio |
 | `poster.png` (frame 103) | `58e849e942668f54ea81f6172c21930f1a65f7353f4d3372e0a2573326fa2945` |

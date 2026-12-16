@@ -52,25 +52,25 @@ manim-slides render --CE -- lyapunov/Laypnuov.py LyapunovGuidance2DSlide -qh
 
 ```bash
 manim render \
-  "Manims/stability_definatone/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
+  "Manims/stability_definition/lyapunov_stability/lyapunov_stability_animation.py" LyapunovStabilityAnimation
 ```
 全局稳定但非吸引（保守 Duffing，`GlobalStability`）：
 
 ```bash
 manim render -q h --resolution 1440,1080 --frame_rate 30 \
-  --media_dir 'stability_definatone/global_stability' \
-  'stability_definatone/global_stability/global_stability.py' GlobalStability
+  --media_dir 'stability_definition/global_stability' \
+  'stability_definition/global_stability/global_stability.py' GlobalStability
 ```
 
 全局渐近稳定（阻尼 Duffing，`GlobalAsymptoticStability`）：
 
 ```bash
 manim render \
-  --media_dir 'stability_definatone/global_asymptotic_stability' \
-  'stability_definatone/global_asymptotic_stability/global_asymptotic_stability.py' GlobalAsymptoticStability
+  --media_dir 'stability_definition/global_asymptotic_stability' \
+  'stability_definition/global_asymptotic_stability/global_asymptotic_stability.py' GlobalAsymptoticStability
 ```
 
-视频输出分别为 `stability_definatone/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` 和 `stability_definatone/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4`。
+视频输出分别为 `stability_definition/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` 和 `stability_definition/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4`。
 
 
 导出更高清的视频：

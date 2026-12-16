@@ -27,8 +27,9 @@ after its own crossing, never at the crossing itself.
 from __future__ import annotations
 
 import math
-import os
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from manim import (
@@ -46,11 +47,19 @@ from manim import (
     linear,
 )
 
-PREVIEW = os.environ.get("INSTABILITY_PREVIEW", "0") == "1"
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+# A preview swaps only the pixel size; the 4:3 frame and 30 fps keep the preview
+# identical in framing to the master.
+PREVIEW = film_utils.preview_enabled("INSTABILITY_PREVIEW")
 config.pixel_width, config.pixel_height, config.frame_rate = (
-    (720, 540, 30) if PREVIEW else (1440, 1080, 30)
+    film_utils.P720_540_30 if PREVIEW else film_utils.P1440_1080_30
 )
-config.frame_width, config.frame_height = 14.4, 10.8
+config.frame_width, config.frame_height = film_utils.FRAME_STANDARD
 config.background_color = WHITE
 
 A = 0.2
@@ -58,13 +67,13 @@ OMEGA = 1.0
 EPSILON = 0.8
 TAU_PER_SECOND = 2.0
 
-C_STATE = "#C026A7"
-C_AXIS = "#333333"
+C_STATE = film_utils.MAGENTA
+C_AXIS = film_utils.AXIS_INK
 C_EPSILON = "#D39A24"
 
 SCALE = 5.4
 GRID_STEP = 0.2
-GRID_COLOR = "#E4E9EC"
+GRID_COLOR = film_utils.STABILITY_GRID
 GRID_STROKE = 0.9
 AXIS_HALF_X = 6.95
 AXIS_HALF_Y = 5.15

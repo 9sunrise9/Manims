@@ -2,8 +2,17 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import *
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 X_STAR = np.array([2.0, 1.0])
 DECAY = 0.3
@@ -23,7 +32,7 @@ TAU_PER_SECOND = TAU_END / MOTION_RUN
 TAIL_WINDOW = 2.4
 SUBSTITUTION_RUN, SIMPLIFICATION_RUN = 2.0, 2.0
 
-FRAME_WIDTH, FRAME_HEIGHT = 11.8, 8.85
+FRAME_WIDTH, FRAME_HEIGHT = film_utils.FRAME_CLASSIC
 MODEL_SCALE = 1.8
 ORIGIN_SCENE = np.zeros(3)
 # 主轴伸到画幅边缘附近，正向箭尖完整落在安全内缩内；轴名放在轴端内侧而不是轴外。
@@ -35,7 +44,7 @@ GRID_STEP = 0.8
 GRID_X_LINES = np.arange(-5.0, 8.01, GRID_STEP)
 GRID_Y_LINES = np.arange(-5.0, 5.01, GRID_STEP)
 GRID_X_EXTENT, GRID_Y_EXTENT = (-5.0, 8.0), (-5.0, 5.0)
-C_STATE, C_AXIS, C_GRID = "#C026A7", "#333333", "#8C99A6"
+C_STATE, C_AXIS, C_GRID = film_utils.MAGENTA, film_utils.AXIS_INK, film_utils.SLATE
 AXIS_STROKE, AXIS_TIP = 3.0, 0.28
 OLD_IMAGE_STROKE, DASH_ON, DASH_OFF = 2.2, 0.22, 0.16
 GHOST_MAX_PIECES = 7  # 至多 6 个安静区可按不同区间切同一段虚线

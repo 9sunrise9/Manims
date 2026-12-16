@@ -2,7 +2,7 @@
 
 通用规范（用户偏好、数学与排版原则、跨场景原则、经验日志）见唯一权威路径 [`../ANIMATION_STYLE_GUIDE.md`](../ANIMATION_STYLE_GUIDE.md)；本文只记录**本场景**的数学契约、画面契约与交付证据。
 
-本目录是独立的三维场景，与二维参考 `../Laypnuov_surface/` 互不影响；不修改该目录中的任何文件。**未做 Slidev 嵌入**：按根指南第 2 节，嵌入须在成片获用户批准之后另行执行。
+本目录是独立的三维场景，与二维参考 `../Lyapunov_surface/` 互不影响；不修改该目录中的任何文件。**未做 Slidev 嵌入**：按根指南第 2 节，嵌入须在成片获用户批准之后另行执行。
 
 本轮开发记录指针（会话 ID）：**`01a16426-4969-754c-805a-b415d6aea330`**——高清交付（1920×1440）的渲染、抽帧、回归、视觉审核与文档更新都在该会话内完成。更早一版 1440×1080 交付件的设计与经验记录见根指南第 7 节 `LYAP3D-20261024-SHELL` 条目，其细节保留不改；本 README 只描述**当前**的 1920×1440 交付件。
 
@@ -116,7 +116,7 @@ manim --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
 | `lyapunov_level_surface_3d.mp4` | 交付成片（与 `media/videos/LyapunovLevelSurface3D.mp4` 同哈希） | `ac0d05236becb14bf22ae33a9c7e00f5fc8f30e8e1eb8b5fcee6e9e3d3d369e6` |
 | `lyapunov_level_surface_3d_poster.png` | 海报，抽自第 450 帧（15.0 s），1920×1440 RGB | `be805d407fb30028b78b2ebc47ae944db4b783f8e246cddb5d1c04e9e85cee06` |
 | `lyapunov_level_surface_3d_final.png` | 冻结段末帧（`-sseof -0.04`），1920×1440 RGB | `80ec3d22a4f81e1ff8a62b9512718e03bea85054305282f07bd11ff0b7b29d0a` |
-| `lyapunov_level_surface_3d.py` | 场景源码（本记录对应版本） | `0b09ab05db18f0810a4fba6e49600b98b0d84282eb3f70c2e97aa8abfa52c4d4` |
+| `lyapunov_level_surface_3d.py` | 场景源码（本记录对应版本） | `51b1e62743c2990bd5eff0dad81feb077dacea7de3cff0b8cc2ceccde02cff64` |
 | `test_lyapunov_level_surface_3d.py` | 契约测试（本记录对应版本） | `b001dd0814c8ebac848c799bceb3c6b38188681d230a5014aa3b6334441c4443` |
 
 海报与末帧由**当前成片**重新抽取，哈希与上表逐一核对一致；末帧读数 `x(t)=(0.050, 0.002, 0.000)`、`V(x(t))=0.0099`，即真实的非零终点。

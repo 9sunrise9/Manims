@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 import numpy as np
 
+from manim import Dot3D, ValueTracker
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -38,21 +40,18 @@ from tangent_bundle import (
     DISK_EXPAND_END,
     ARROWS_APPEAR_START,
     ARROWS_APPEAR_END,
-    THETA_MAX,
     DISK_R,
     ARROW_L,
     GHOST_OPACITY_MAX,
-    OP_GHOST,
     DISK_RIM_OPACITY,
     GHOST_RIM_OPACITY,
-    DISK_RIM_WIDTH,
     GHOST_RIM_WIDTH,
     C_DISK,
+    C_POINT,
     C_ARROW_POINT,
     C_ARROW_ORTHO,
     C_GHOST,
     OP_DISK,
-    Z_SURFACE,
     Z_DISK,
     Z_GHOST,
     Z_POINT,
@@ -154,7 +153,8 @@ class GeometryContractTests(unittest.TestCase):
             # tip is farthest along proj
             projs1 = [float(np.dot(v - p, t1)) for v in v1]
             tip_idx1 = int(np.argmax(projs1))
-            base_mean1 = (v1[0] + v1[-2]) / 2.0 if len(v1) > 1 else v1[0]  # approx tails
+            tail_idx1 = np.argsort(np.abs(projs1))[:2]
+            base_mean1 = v1[tail_idx1].mean(axis=0)
             self.assertLess(np.linalg.norm(v1[tip_idx1] - (p + L * t1)), 1e-5)
             self.assertLess(np.linalg.norm(base_mean1 - p), 0.02)
             projs2 = [float(np.dot(v - p, t2)) for v in v2]
@@ -261,8 +261,10 @@ class SceneWiringTests(unittest.TestCase):
         dsk.add_updater(disk_upd)
         arr.add_updater(arr_upd)
 
-        # advance shared clock
+        # advance shared clock, then run one frame tick as a Scene does
         model_time.set_value(18.5)
+        dsk.update()
+        arr.update()
         p_new = sphere_point_at(18.5)
         # disk center est
         dv = dsk.get_vertices()
@@ -270,7 +272,8 @@ class SceneWiringTests(unittest.TestCase):
         self.assertLess(np.linalg.norm(d_center - p_new), 0.05)
         # arrow tip along moved
         av = arr.get_vertices()
-        projs = [float(np.dot(v - p_new, t1)) for v in av]  # rough
+        t1_new, _ = make_tangent_basis(p_new)
+        projs = [float(np.dot(v - p_new, t1_new)) for v in av]
         self.assertGreater(max(projs), ARROW_L * 0.7)
 
     def test_frozen_clock_and_updaters_cleared(self):

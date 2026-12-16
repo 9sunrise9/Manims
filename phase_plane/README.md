@@ -6,7 +6,7 @@
 
 **成片**（绝对路径）`~/Documents/Code.nosync/Manims/phase_plane/m02_phase_plane.mp4`；SHA-256 `74a0330984e4e15d8aa7722340de5098982093c602cdb27b70cda907e0510a14`；H.264 High / yuv420p / 1440×1080 / 30 fps / 435 帧 / 14.500000 s / 883568 B / 仅视频流（无音轨）。
 
-**源码** `phase_plane/m02_phase_plane.py` SHA-256 `f80586aec4effcca62542ed4113881aead36b2cc77b976b5a55ad533544e9590`；**测试** `phase_plane/test_m02_phase_plane.py` SHA-256 `bab8de2dfe482f22773cba00c23267628e0771759feef5cb4520eeb5710d26fd`。
+**源码** `phase_plane/m02_phase_plane.py` SHA-256 `0de6bc05a38658d34efeafa5cb27cad9ba6d270498b35e78cef329149910bbde`；**测试** `phase_plane/test_m02_phase_plane.py` SHA-256 `bab8de2dfe482f22773cba00c23267628e0771759feef5cb4520eeb5710d26fd`。
 
 **预览** `phase_plane/m02_phase_plane_preview.mp4`：720×540 / 30 fps / 435 帧 / 14.500000 s / 283706 B，SHA-256 `a06b110564da409fe2a53e759900a1a4b6e5a2555d05ec5dbc116ea947dc5b5b`。
 
@@ -110,15 +110,11 @@ $$
 
 **改动前基线**：`phase_plane/media/unified-20261101/baseline/` 保存本轮修改前的源码与测试（测试文件名加 `.baseline` 后缀，避免被 `pytest phase_plane` 递归收集）；其 SHA-256 与旧记录一致（源码 `36cc4f639dc0cc72635ba3b2ec0dcf557bdfea83531823c66d2d4822ae9aef7c`，测试 `6978db31c61e09402c6797a07b3840600af31af90ef82af0952f7b180dd01ee8`）。该目录不含视频。
 
-## 历史交付（2026-10-29，已被本轮取代）
-
-以下仅为旧版本事实记录，不是当前源码的验证证据：比例尺 1.75、无网格、`U_RANGE=(-2.8,2.8)`/`V_RANGE=(-2.0,2.0)`；源码 SHA-256 `36cc4f639dc0cc72635ba3b2ec0dcf557bdfea83531823c66d2d4822ae9aef7c`，测试 SHA-256 `6978db31c61e09402c6797a07b3840600af31af90ef82af0952f7b180dd01ee8`，成片 SHA-256 `e66fe8f92d953de3ac1d28bdf2d48ce785ab43da09ebc56f4a159f2da54fed90`（757829 B / H.264 / yuv420p / 1440×1080 / 30 fps / 435 帧 / 14.500 s / 无音轨）。当时记录为 12 passed、Manim 渲染与全片解码 exit 0、独立视觉抽样 PASS；这些结论不覆盖当前源码。旧版“仅下移 0.30、箭头自动避让方程”的细节见根指南 §7 `PHASEPLANE-20261029-DOWNSHIFT`，勿按旧稿复核新画面。
-
 ## 已知风险 / 偏离项
 
 - 视觉证据仅 18 帧抽样（4.1%）：未抽样区段的轴名/网格像素级净空、网格最外圈与画幅边缘关系没有逐帧连续核验；源码断言只保证 mobject 包围盒在画幅内。
 - 网格线 $u=\pm2.5$ 与横轴箭尖同位置、$v$ 轴上端靠近画幅上沿：本轮实测轴尖完整（`u` 右尖距右缘 78 px、`v` 上尖距上缘 87 px），低对比网格 (245,245,245) 未干扰阅读；该结论仅对抽样帧成立。
 - 渲染日志保留 1 条零长度 `Line.put_start_and_end_on` UserWarning（开场未运动尾迹占位），属既有行为，本轮未修。
 - 场锚点 $(-2.2,1.4)$ 缩放后已不与方程盒相交，但按用户锁定的 23 支集合仍省略；若恢复会变成 24 支，需另行批准，不应擅自改集合。
-- 成片与当前源码一致（源码 SHA-256 `f80586aec4effcca62542ed4113881aead36b2cc77b976b5a55ad533544e9590`、成片 SHA-256 `74a0330984e4e15d8aa7722340de5098982093c602cdb27b70cda907e0510a14` 均已实测）；下方历史段所列旧哈希与旧审核不得当作当前证据。
+- 成片与当前源码一致（源码 SHA-256 `0de6bc05a38658d34efeafa5cb27cad9ba6d270498b35e78cef329149910bbde`、成片 SHA-256 `74a0330984e4e15d8aa7722340de5098982093c602cdb27b70cda907e0510a14` 均已实测）；下方历史段所列旧哈希与旧审核不得当作当前证据。
 - 左上系统方程仍是本场景用户明确授权的“默认无字”例外，不推广到其它场景。

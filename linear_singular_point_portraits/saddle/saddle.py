@@ -15,6 +15,7 @@ Render:
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 
 from pathlib import Path
@@ -38,22 +39,25 @@ from manim import (
 )
 from scipy.optimize import brentq
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------------------
 # Render configuration: square 1440 px frame, data window [-3, 3]^2 is six
 # scene units, so the model -> scene map is the identity and each side keeps
 # (6.9 - 6) / 2 = 0.45 scene units of margin for ticks and axis labels.
 # ---------------------------------------------------------------------------
-config.pixel_width = 1440
-config.pixel_height = 1440
-config.frame_rate = 30
-config.frame_width = 6.9
-config.frame_height = 6.9
+config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
+config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
 
-WHITE = "#FFFFFF"
-AXIS = "#333333"      # axes, axis names, ticks, origin
-ORBIT = "#C026A7"     # trajectories, direction arrows, phase dots
-FIELD = "#AAB7BD"     # unit direction field
-GRID_COLOR = "#D9E0E2"  # full-frame background grid
+WHITE = film_utils.PAPER
+AXIS = film_utils.AXIS_INK  # axes, axis names, ticks, origin
+ORBIT = film_utils.MAGENTA  # trajectories, direction arrows, phase dots
+FIELD = film_utils.PHASE_FIELD  # unit direction field
+GRID_COLOR = film_utils.PHASE_GRID  # full-frame background grid
 
 A = np.array([[-2.0, -3.0], [-6.0, -5.0]], dtype=float)
 WINDOW = 3.0
@@ -649,27 +653,6 @@ class SaddlePortrait(Scene):
             for mob in [*axis_labels, *tick_labels]
         ]
 
-        def free_spans(fixed: float, lo: float, hi: float, vertical: bool):
-            blocked = []
-            for left, bottom, right, top in blockers:
-                if vertical:
-                    if left <= fixed <= right:
-                        blocked.append((max(bottom, lo), min(top, hi)))
-                elif bottom <= fixed <= top:
-                    blocked.append((max(left, lo), min(right, hi)))
-            blocked.sort()
-            spans = []
-            cursor = lo
-            for start, stop in blocked:
-                if stop <= cursor:
-                    continue
-                if start > cursor:
-                    spans.append((cursor, start))
-                cursor = max(cursor, stop)
-            if cursor < hi:
-                spans.append((cursor, hi))
-            return spans
-
         grid = VGroup()
         k_lo = int(np.ceil(-FRAME_HALF / GRID_STEP))
         k_hi = int(np.floor(FRAME_HALF / GRID_STEP))
@@ -677,11 +660,15 @@ class SaddlePortrait(Scene):
             if k == 0:
                 continue
             x = k * GRID_STEP
-            for y0, y1 in free_spans(x, -FRAME_HALF, FRAME_HALF, vertical=True):
+            for y0, y1 in film_utils.free_spans(
+                x, -FRAME_HALF, FRAME_HALF, blockers, vertical=True
+            ):
                 if y1 - y0 > 1e-6:
                     grid.add(Line((x, y0, 0.0), (x, y1, 0.0)))
             y = k * GRID_STEP
-            for x0, x1 in free_spans(y, -FRAME_HALF, FRAME_HALF, vertical=False):
+            for x0, x1 in film_utils.free_spans(
+                y, -FRAME_HALF, FRAME_HALF, blockers, vertical=False
+            ):
                 if x1 - x0 > 1e-6:
                     grid.add(Line((x0, y, 0.0), (x1, y, 0.0)))
         grid.set_stroke(color=GRID_COLOR, width=GRID_SW)

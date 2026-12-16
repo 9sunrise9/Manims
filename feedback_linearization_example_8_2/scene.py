@@ -1,11 +1,19 @@
 """Example 8.2: chart homotopy from physical display to design coordinates."""
+import sys
 from itertools import product
+from pathlib import Path
 
 import numpy as np
 from manim import (
-    DEGREES, Dot, LEFT, UL, WHITE, MathTex, Polygon,
+    DEGREES, Dot, UL, WHITE, MathTex, Polygon,
     ThreeDScene, ValueTracker, VMobject, linear, smooth,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 INITIAL_Z_STATES = np.array([
     [-0.50, 0.25, -0.65],
@@ -19,7 +27,7 @@ DESIGN_MODEL_DURATION = 1.9
 # Filled after inverse_chart is defined.
 INITIAL_STATES = None
 
-BG = '#FFFFFF'
+BG = film_utils.PAPER
 GRID_COLOR = '#A1B2C3'
 GRID_WIDTH = 1.2
 GRID_OPACITY = 0.30

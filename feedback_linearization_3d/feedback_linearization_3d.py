@@ -64,6 +64,7 @@ Display
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -73,7 +74,6 @@ from manim import (
     Dot3D,
     MathTex,
     Rectangle,
-    TexTemplate,
     ThreeDCamera,
     ThreeDScene,
     VGroup,
@@ -83,6 +83,19 @@ from manim import (
     config,
     linear,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+# Keep every render inside this topic directory.  The delivery copy lives in
+# the per-scene subdirectory FeedbackLinearization3DClosedLoop/1080p30/.
+here = Path(__file__).resolve().parent
+film_utils.set_flat_media(config, here)
+config.background_color = WHITE
+
 # Model.
 # --------------------------------------------------------------------------- #
 
@@ -401,8 +414,7 @@ AXIS_LABEL_SIDE_OFFSET = 0.20   # scene units across the shaft
 #: axis label font size.  Labels are drawn fixed-orientation, so they are
 #: upright and full size whatever the projection does.
 AXIS_LABEL_FONT_SIZE = 52
-BOLD_TEX_TEMPLATE = TexTemplate()
-BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
+BOLD_TEX_TEMPLATE = film_utils.bold_tex_template()
 
 DOT_RADIUS, ORIGIN_RADIUS = 0.105, 0.07
 
@@ -1184,14 +1196,6 @@ def _segment_box_intervals(a, b, left, top, right, bottom):
     return t0, t1
 
 
-def _segments_enter_box(px, left, top, right, bottom):
-    """Whether any polyline segment of ``px`` touches the given raster box."""
-    for a, b in zip(px[:-1], px[1:]):
-        if _segment_hits_box(a, b, left, top, right, bottom):
-            return True
-    return False
-
-
 def _segment_hits_box(a, b, left, top, right, bottom):
     """Liang-Barsky clip test of a segment against an axis-aligned box."""
     x0, y0 = float(a[0]), float(a[1])
@@ -1948,18 +1952,6 @@ def equation_panel_clearance(panel, samples=11):
                 if inside.any():
                     return False
     return True
-
-
-
-
-# Keep every render inside this topic directory.  The delivery copy lives in
-# the per-scene subdirectory FeedbackLinearization3DClosedLoop/1080p30/.
-here = Path(__file__).resolve().parent
-config.media_dir = str(here / 'media')
-config.tex_dir = str(here / 'media' / 'Tex')
-config.video_dir = str(here / 'media' / 'videos')
-config.images_dir = str(here / 'media' / 'images')
-config.background_color = WHITE
 
 
 class FeedbackLinearization3DClosedLoop(ThreeDScene):

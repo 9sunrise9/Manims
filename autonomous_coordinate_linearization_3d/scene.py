@@ -1,6 +1,9 @@
 """Autonomous coordinate linearization shown through one chart homotopy."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import (
     DEGREES,
@@ -9,7 +12,6 @@ from manim import (
     Rectangle,
     ThreeDCamera,
     ThreeDScene,
-    TexTemplate,
     ValueTracker,
     VMobject,
     VGroup,
@@ -17,6 +19,12 @@ from manim import (
     linear,
     smooth,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 try:
     from .model import (
@@ -194,8 +202,7 @@ AXIS_LABEL_GLYPH_Z_INDEX = 3.0
 #: head.
 AXIS_HEAD_Z_INDEX = 1.5
 #: The bold TeX template used by the axis labels.
-BOLD_TEX_TEMPLATE = TexTemplate()
-BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
+BOLD_TEX_TEMPLATE = film_utils.bold_tex_template()
 
 #: Font size of the two endpoint system panels.  The x-panel is the
 #: widest of the two, so it sets the readable size of both.  The panels
@@ -717,7 +724,7 @@ class AutonomousCoordinateLinearization3D(ThreeDScene):
     """Show four curved physical orbits and their four straight design rays."""
 
     def construct(self):
-        self.camera.background_color = WHITE
+        self.camera.background_color = film_utils.PAPER
         self.set_camera_orientation(
             phi=CAMERA_PHI,
             theta=CAMERA_THETA,

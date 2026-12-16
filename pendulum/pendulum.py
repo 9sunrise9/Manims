@@ -20,7 +20,6 @@ window plays at 0.25x (slow motion), then 2 s closing hold.
 from __future__ import annotations
 
 import math
-import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,12 +33,10 @@ from manim import (
     DashedVMobject,
     Dot,
     DOWN,
-    LEFT,
     Line,
     MathTex,
     RIGHT,
     Scene,
-    Text,
     UP,
     ValueTracker,
     VGroup,
@@ -49,11 +46,17 @@ from manim import (
 )
 from scipy.integrate import solve_ivp
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ---------------------------------------------------------------------------
 # Output configuration
 # ---------------------------------------------------------------------------
 
-PREVIEW = os.environ.get("PENDULUM_PREVIEW") == "1"
+PREVIEW = film_utils.preview_enabled("PENDULUM_PREVIEW")
 
 
 def _is_manim_cli() -> bool:

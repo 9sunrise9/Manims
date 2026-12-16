@@ -32,13 +32,19 @@ y(τ)、z(τ) 两位小数读数；读数用预生成字形替换，逐帧不编
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 from manim import *
-from manim.utils.tex import TexTemplate
-from manim.utils.tex_templates import TexTemplateLibrary
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 # ── 数学契约常量 ────────────────────────────────────────────────────────────
 A = 0.2
@@ -73,8 +79,7 @@ C_MOTION_END = C_MOTION_START + MOTION_RUN
 FILM_END = C_MOTION_END + C_HOLD_RUN
 
 # 画幅（与 continuous_dependence/manim.cfg 一致；100 px / 场景单位）
-FRAME_WIDTH = 14.4
-FRAME_HEIGHT = 10.8
+FRAME_WIDTH, FRAME_HEIGHT = film_utils.FRAME_STANDARD
 
 
 # ── 构图常量（场景单位；x/y 共用 MODEL_SCALE ⇒ 各向同性）────────────────────
@@ -96,14 +101,11 @@ C_REFERENCE = "#70877B"
 C_PERTURBED = "#AB4A98"
 C_CONNECTOR = "#718087"
 C_EPSILON = "#C49A35"
-C_AXIS = "#333333"
+C_AXIS = film_utils.AXIS_INK
 C_GRID = "#DFE4E7"
 
 # ── 排版模板：全片数学文字统一使用真粗体（\boldmath，非描边伪造）───────────
-BOLD_TEX_TEMPLATE = TexTemplate(
-    preamble=TexTemplateLibrary.default.preamble + "\n" + r"\usepackage{bm}",
-    post_doc_commands=r"\boldmath",
-)
+BOLD_TEX_TEMPLATE = film_utils.bold_tex_template(bm=True)
 
 # ── 线型与几何（场景单位）──────────────────────────────────────────────────
 REF_DASH_ON = 0.24
@@ -254,19 +256,6 @@ def dash_segments(
     starts = np.arange(0.0, total, on + off)
     return starts, np.minimum(starts + on, total)
 
-
-def _subtract_span(
-    lo: float, hi: float, cut: tuple[float, float]
-) -> list[tuple[float, float]]:
-    """从 [lo, hi] 里扣掉开区间 cut；返回剩余的一到两段（全扣掉则为空）。"""
-    if cut[1] <= lo or cut[0] >= hi:
-        return [(lo, hi)]
-    spans = []
-    if cut[0] > lo:
-        spans.append((lo, cut[0]))
-    if cut[1] < hi:
-        spans.append((cut[1], hi))
-    return spans
 
 def _segments_hit_box(
     starts: np.ndarray, ends: np.ndarray, box: tuple[float, float, float, float]
@@ -570,7 +559,7 @@ class M03ContinuousDependence(Scene):
         ):
             spans = [(y_min, y_max)]
             if cut[0] <= k <= cut[1]:
-                spans = _subtract_span(y_min, y_max, (cut[2], cut[3]))
+                spans = film_utils.subtract_interval(spans, cut[2], cut[3])
             for lo, hi in spans:
                 grid.add(
                     Line(
@@ -586,7 +575,7 @@ class M03ContinuousDependence(Scene):
         ):
             spans = [(x_min, x_max)]
             if cut[2] <= k <= cut[3]:
-                spans = _subtract_span(x_min, x_max, (cut[0], cut[1]))
+                spans = film_utils.subtract_interval(spans, cut[0], cut[1])
             for lo, hi in spans:
                 grid.add(
                     Line(

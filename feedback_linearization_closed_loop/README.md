@@ -8,11 +8,6 @@
 
 `python -m pytest -q -p no:cacheprovider` 通过 39 项，含两套屏幕方程的符号核验。Manim CE 0.22.0 以 `--disable_caching -r 1920,1080 --fps 30` 重渲染，FFmpeg 全片解码无错。抽查 5、16、26 s 三个阶段。Chromium 以原速播至片尾，无媒体错误，浏览器报告 5 个掉帧。
 
-## 历史版本记录
-
-以下标签切换时间表、流线配置与校验值保留供查阅，对应旧版成片。
-
-独立 Manim 场景 `FeedbackLinearizationClosedLoop`。在 X 相平面用 **随坐标一起变换的背景坐标网** + \(F_s\) **拧歪坐标轴** 先跑闭环轨迹与动点；再 \(s:1\to0\) **还原**到直立 X 轴（旧轨保留成欧氏像）；最后运动点从各 \(x_0\) **重跑**（只显点）。此目录独立运行，不导入 `feedback_linearization_warp`。
 
 ## 数学模型
 
@@ -26,7 +21,7 @@ k_1=1.0,\ k_2=0.8,
 \]
 阻尼比 \(\zeta=0.4\)、自然频率 \(\omega_n=1\)，阻尼振荡频率
 \(\omega_d=\sqrt{0.84}\)。使用矩阵指数等价的精确解析解，状态通过
-\(\Phi^{-1}(z)=(z_1,z_2-z_1^2)\) 回到物理平面。推导见 `MATH_DERIVATION.md`。
+\(\Phi^{-1}(z)=(z_1,z_2-z_1^2)\) 回到物理平面。推导见 `DESIGN_NOTES.md`（§ feedback_linearization_closed_loop/MATH_DERIVATION.md）。
 
 ## 坐标变换契约（背景网与坐标框同映射）
 
@@ -130,7 +125,7 @@ F_s(x_1,x_2)=(x_1,\ x_2+s x_1^2),\qquad s:1\to0 .
 
 图层顺序（z_index）：网 0 → 轴 1 → 轴端箭头 2 → 轴标签 3 → 淡色全轨迹 4 → 亮尾迹 5 → 状态点 6 → 读数底板 9 → 公式 10（`FORMULA_Z_INDEX`）。
 
-背景流线由 `stability_definatone/_shared/mapped_flow_field.py` 积分后冻结，源场是物理闭环
+背景流线由 `stability_definition/_shared/mapped_flow_field.py` 积分后冻结，源场是物理闭环
 `closed_rhs(x)`。每个固定 \(s\) 显示
 \[
 \dot y=DF_s(x)\,closed\_rhs(x),\qquad y=F_s(x),
@@ -160,7 +155,7 @@ manim -ql --config_file ./manim.cfg \
 | Manim 中间输出 | `media/videos/FeedbackLinearizationClosedLoop.mp4` | 渲染产物（gitignore） |
 
 预览 H.264/yuv420p、854×480、15 fps、481 帧、32.066667 s；两副本 SHA-256 `b55facd778d853675767466f808991ff06be4a0fc8d35e3fd54c70979e5ab375`。
-正式交付 H.264/yuv420p、1920×1080、30 fps、962 帧、32.066667 s；两副本 SHA-256 `7721d97d4374afbe1d732b51e49f5ebbcc5153bc4d513ecd8e4674f2de807433`。
-正式片 `poster.png`（15 s）与 `final_frame.png`（末 0.2 s）SHA-256 分别为 `60fc444cc4e46457053c1f89fb1ba5eb1fe854556f61e90670d8584db98a3a72`、`c2a87bc19c0b39873ed2d23ad0742133246e76deb720af6e58a8cb987c802731`。
+正式交付 H.264/yuv420p、1920×1080、30 fps、962 帧、32.066667 s；两副本 SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。
+正式片 `poster.png`（15 s）与 `final_frame.png`（末 0.2 s）SHA-256 分别为 `336ce69498a21dde1a293d4e935b78a264e6ae427cb9bbc86857d110028f2527`、`803d9eca7065dce2c2940cc712e5dbb445f09b226d26115db3e3507be90e342f`。
 
 首帧已从正式 MP4 抽取检查：大括号联立 \(z\) 方程、坐标关系、网格、坐标轴、场线、轨迹点均可见。定稿引言后未重跑完整测试套件；此前完整闭环套件耗时过长而中止。本轮未做性能基准或完整最终碰撞验证。

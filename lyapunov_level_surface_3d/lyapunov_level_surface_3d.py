@@ -123,6 +123,7 @@ Drawing contract
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -142,6 +143,12 @@ from manim import (
     linear,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # --------------------------------------------------------------------------- #
 # Delivered frame: 1920x1440, 4:3, 30 fps, 30 s.
 #
@@ -156,6 +163,20 @@ from manim import (
 PIXEL_WIDTH, PIXEL_HEIGHT, FRAME_RATE = 1920, 1440, 30
 FRAME_HEIGHT = 8.0
 FRAME_WIDTH = FRAME_HEIGHT * PIXEL_WIDTH / PIXEL_HEIGHT
+
+# --------------------------------------------------------------------------- #
+# Render settings: the deliverable spec, not a CLI guess.
+# --------------------------------------------------------------------------- #
+
+config.pixel_width, config.pixel_height, config.frame_rate = PIXEL_WIDTH, PIXEL_HEIGHT, FRAME_RATE
+config.frame_height, config.frame_width = FRAME_HEIGHT, FRAME_WIDTH
+config.background_color = WHITE
+# crisp, small H.264: the thin gold wireframe must not ring on the white canvas
+config.video_encoder_options = dict(film_utils.H264_SLOW)
+
+# Keep every render inside this topic directory.
+here = Path(__file__).resolve().parent
+film_utils.set_flat_media(config, here)
 
 #: The margin, in scene units, kept between a drawn object and the edge of
 #: the camera frame.  The drawn streamlines are clipped to the viewport
@@ -1668,8 +1689,8 @@ LIGHT_CAMERA_OFFSET = np.array([-0.45, 0.55, 0.70])
 # Style (ANIMATION_STYLE_GUIDE.md sections 2 and 4.2).
 # --------------------------------------------------------------------------- #
 
-C_AXIS = "#333333"
-C_STATE = "#C026A7"
+C_AXIS = film_utils.AXIS_INK
+C_STATE = film_utils.MAGENTA
 C_SHELL = "#D39A24"
 #: muted blue-gray of the drawn vector field: present, never loud
 C_FIELD = "#5F7183"
@@ -3302,24 +3323,6 @@ def project_to_camera(points) -> np.ndarray:
     """Screen (x, y) scene coordinates of 3-D points under the delivered view."""
     points = np.atleast_2d(np.asarray(points, dtype=float))
     return reference_camera().project_points(points)[:, :2]
-
-
-# --------------------------------------------------------------------------- #
-# Render settings: the deliverable spec, not a CLI guess.
-# --------------------------------------------------------------------------- #
-
-config.pixel_width, config.pixel_height, config.frame_rate = PIXEL_WIDTH, PIXEL_HEIGHT, FRAME_RATE
-config.frame_height, config.frame_width = FRAME_HEIGHT, FRAME_WIDTH
-config.background_color = WHITE
-# crisp, small H.264: the thin gold wireframe must not ring on the white canvas
-config.video_encoder_options = {"crf": "18", "preset": "slow"}
-
-# Keep every render inside this topic directory.
-here = Path(__file__).resolve().parent
-config.media_dir = str(here / "media")
-config.tex_dir = str(here / "media" / "Tex")
-config.video_dir = str(here / "media" / "videos")
-config.images_dir = str(here / "media" / "images")
 
 
 class LyapunovLevelSurface3D(ThreeDScene):

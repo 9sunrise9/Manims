@@ -54,6 +54,8 @@ from __future__ import annotations
 
 import math
 import os
+import sys
+from pathlib import Path
 
 import numpy as np
 from manim import (
@@ -73,12 +75,18 @@ from manim import (
     linear,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 _PREVIEW = os.environ.get("LOCAL_ES_PREVIEW", "") not in ("", "0")
 
 # ------------------------------------------------------------------ panes
-FRAME_WIDTH = 16.0
-TOP_PANE_PIXELS = (1920, 1440)
-BOTTOM_PANE_PIXELS = (1920, 720)
+FRAME_WIDTH = film_utils.PANE_FRAME_WIDTH
+TOP_PANE_PIXELS = film_utils.TOP_PANE_PIXELS
+BOTTOM_PANE_PIXELS = film_utils.BOTTOM_PANE_PIXELS
 TOP_FRAME_HEIGHT = FRAME_WIDTH * TOP_PANE_PIXELS[1] / TOP_PANE_PIXELS[0]  # 12.0
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * BOTTOM_PANE_PIXELS[1] / BOTTOM_PANE_PIXELS[0]  # 6.0
 
@@ -127,12 +135,12 @@ AXIS_MARGIN = 0.28
 
 C_INITIAL = "#718C8A"
 C_IMAGE = "#4E8C83"
-C_ENVELOPE = "#8C99A6"
+C_ENVELOPE = film_utils.SLATE
 C_A = "#D58A38"
 C_B = "#5F5F9F"
-C_STATE = "#C026A7"
+C_STATE = film_utils.MAGENTA
 TRIAL_COLORS = (C_A, C_B, C_STATE)
-C_AXIS = "#333333"
+C_AXIS = film_utils.AXIS_INK
 
 INITIAL_DASHES = 34
 DASH_FRACTION = 0.56
@@ -376,11 +384,6 @@ def _base_opacity(sigmas, a, c) -> np.ndarray:
             + (FIELD_OPACITY_MAX - FIELD_OPACITY_MIN) * (sigmas - a) / (c - a))
 
 
-def _band_emphasis(sigmas, a, c, t, phi) -> np.ndarray:
-    """Emphasis part only: 0.20 E_i(sigma) K(d_i(sigma, t)), zero outside
-    the support (the wrap lands inside the zero region)."""
-    return FIELD_BAND_EMPHASIS * _band_end_fade(sigmas, a, c) * _band_profile(
-        _band_phase(sigmas, t, phi))
 def _band_pieces_for_run(points, sigmas, sigma_lo, sigma_hi, now, phi):
     """One short chord stroke per crest window, each painted with scalar
     opacity equal to the emphasis at its center sigma.
@@ -500,19 +503,6 @@ FIELD_SEEDS = _field_seeds()
 FIELD_PHI = tuple(_band_phi(i) for i in range(len(FIELD_SEEDS)))
 
 
-def _subtract_interval(intervals, cut_low: float, cut_high: float):
-    remaining = []
-    for low, high in intervals:
-        if cut_high <= low or cut_low >= high:
-            remaining.append((low, high))
-            continue
-        if low < cut_low:
-            remaining.append((low, cut_low))
-        if cut_high < high:
-            remaining.append((cut_high, high))
-    return remaining
-
-
 def _merge_intervals(intervals):
     merged = []
     for low, high in sorted(intervals):
@@ -557,7 +547,7 @@ def visible_curve_runs(points, boxes):
         inside = [(index + float(enter[index]), index + float(leave[index]))
                   for index in np.nonzero(hit)[0]]
         for low, high in _merge_intervals(inside):
-            visible = _subtract_interval(visible, low, high)
+            visible = film_utils.subtract_interval(visible, low, high)
     return [(low, high) for low, high in visible if high - low > 1e-9]
 
 

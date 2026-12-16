@@ -220,35 +220,6 @@ render, decode and playback in §6b are what cover those paths.
 
 ## 6. Evidence
 
-### 6a. Historical delivery — superseded, not current evidence
-
-The following results belong to the **previous cut** (no grid, no tips, `SCALE=4`,
-closing white segment) and are archived as history only. They must not be quoted as the
-state of the current source.
-
-This historical entry is retained only as history. It does not describe the current source,
-it is not a claim that the old video was user-approved, and its hashes and PASS results must
-not be reused as current evidence.
-
-| item | measured value (historical) |
-|---|---|
-| tests | `8 passed in 0.54s` |
-| preview render | 720 × 540, 30 fps, cold render, exit 0 |
-| delivery render | 1440 × 1080, 30 fps, cold render, exit 0 |
-| encode / decode | `libx264 -crf 18 -preset slow -pix_fmt yuv420p -an`; full `ffmpeg -xerror` decode exit 0 |
-| `instability.mp4` | H.264 High, yuv420p, 1440 × 1080, 30/1 fps, 603 frames, 20.100000 s, 174,541 bytes, one video stream, no audio |
-| historical source | `instability.py` SHA-256 `c7762aca26380d54a27dc10b45c815f5d1ac89bf206e24150a4d8d9f6336ff4f` |
-| historical tests | `test_instability.py` SHA-256 `c7f2842dc09aeccf40ac00bd239450be264a12f73a57e2aabdc60bbb17ff848e` |
-| historical MP4 | SHA-256 `682eeb449e142466e2edcfe1fb8ae47c735cdf733709acce198f79ed7ef153e2` |
-| playback | Chromium natural 1× full play: `duration 20.1`, `currentTime 20.1`, `ended true`, `error null` (quality readout unavailable: `{}`) |
-| reviews | code / mathematics / vision all PASS **on that historical MP4**, scoped as stated then; not user approval |
-
-The historical vision review inspected frames n = 0, 140, 146, 311, 321, 540, 580, 600
-and raster-scanned the 603-frame file; its white ranges (143–150, 317–324, 588–602) and
-its sampled-frame observations describe the **old** timeline and do not apply to the
-current build. The old README's scoped-PASS wording, its derived ≤0.08 px chord bound and
-its per-frame cut table are likewise historical.
-
 ### 6b. Current rework — measured evidence
 
 Delivered from the current files. Hashes are actual `shasum -a 256` values; file facts are
@@ -262,7 +233,7 @@ from `ffprobe`; timing is derived from partial frame counts, not from nominal as
 | encode / decode | `libx264 -crf 18 -preset slow -pix_fmt yuv420p -an`; full `ffmpeg -xerror` decode exit 0 |
 | `instability.mp4` | H.264 High, yuv420p, 1440 × 1080, 30/1 fps, 603 frames, 20.100000 s, 263,020 bytes, one video stream, no audio |
 | deliverable path | `~/Documents/Code.nosync/Manims/instability/instability.mp4` |
-| `instability.py` | SHA-256 `5b50a998b6f00f8ca39def66d5d1b7fe14bcca63a7858055a01e134f178a729b` |
+| `instability.py` | SHA-256 `1b3f56bf60439b3538af171ea18d126b9cb40bd5532e5568e42762beb0841d4f` |
 | `test_instability.py` | SHA-256 `392bc84e4e2c61692d3c1f0ae02238b060e9c9941e06f625e783fbbe123277f4` |
 | `manim.cfg` | SHA-256 `edda54f225ec1594d0759e32059f55d91762bd846c96984ad62bd5e9bc420a43` |
 | `instability.mp4` | SHA-256 `7c24751e9601fd2768547643203f95817312dad01730ec1ed7bfe5eb26a6b243` |

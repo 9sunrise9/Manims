@@ -15,3 +15,12 @@ __pycache__/
 **/verification/
 *.FALSE_PREVIEW_COPY
 *_preview*.mp4
+
+# Local junk / regenerable caches
+.DS_Store
+*.bak
+*.bak*
+.pytest_cache/
+portable-omp-work
+**/Tex/
+*.mkv

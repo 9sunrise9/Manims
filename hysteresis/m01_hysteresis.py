@@ -49,7 +49,7 @@ Final deliverable (1440x1080@30, 14.0 s, 420 frames):
 from __future__ import annotations
 
 import math
-import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -66,26 +66,36 @@ from manim import (
     linear,
 )
 
-# --- Config: self-contained, local media, preview support (final never overridden) ---
-WHITE_PAGE = "#FFFFFF"
-PREVIEW = os.environ.get("M01_PREVIEW", "0") == "1"
-if PREVIEW:
-    # Only the pixel size / frame rate change; the 4:3 aspect ratio is kept so the
-    # preview frames the scene exactly like the master.
-    config.pixel_width, config.pixel_height, config.frame_rate = 960, 720, 15
-else:
-    config.pixel_width, config.pixel_height, config.frame_rate = 1440, 1080, 30
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-config.background_color = WHITE_PAGE
+import utils as film_utils
+
+# --- Config: self-contained, local media, preview support (final never overridden) ---
+# A preview swaps only the pixel size and frame rate; the 4:3 frame is kept so the
+# preview frames the scene exactly like the master.
+PREVIEW = film_utils.preview_enabled("M01_PREVIEW")
+# The quadruple below is only the registry lookup key; the values assigned to
+# ``config`` come from that registered Spec.
+SPEC = film_utils.find_spec(
+    "preview" if PREVIEW else "delivery",
+    (960, 720) if PREVIEW else (1440, 1080),
+    15 if PREVIEW else 30,
+    film_utils.FRAME_WIDE_4_3,
+)
+config.pixel_width, config.pixel_height, config.frame_rate = (
+    SPEC.pixels[0], SPEC.pixels[1], SPEC.fps
+)
 # 4:3 view: 14.2222/10.6666 = 4/3, matching 1440x1080 pixels.
-config.frame_width = 14.222222222222221
-config.frame_height = 10.666666666666667
+config.frame_width, config.frame_height = SPEC.frame
+config.background_color = film_utils.PAPER
 config.media_dir = str(Path(__file__).parent / "media")
 
 # --- Identity colours (frozen r1.2 table) ---
-C_AXIS = "#333333"  # axes
-C_RELAY = "#8C99A6"  # relay outline == threshold levels (solid)
-C_STATE = "#C026A7"  # state point, record markers, jump afterimage
+C_AXIS = film_utils.AXIS_INK  # axes
+C_RELAY = film_utils.SLATE  # relay outline == threshold levels (solid)
+C_STATE = film_utils.MAGENTA  # state point, record markers, jump afterimage
 
 # --- Frozen model (normalised: b = 1, M_h = 1) ---
 B = 1.0  # switching threshold
@@ -240,20 +250,6 @@ def to_scene(u: float, y: float) -> np.ndarray:
     composition vertically; it changes no model-space relation.
     """
     return np.array([u * SCALE, y * SCALE + SCENE_Y_OFFSET, 0.0])
-
-
-def _subtract_span(
-    lo: float, hi: float, cut: tuple[float, float]
-) -> list[tuple[float, float]]:
-    """Whole parts of one closed span [lo, hi] outside the open interval ``cut``."""
-    if cut[1] <= lo or cut[0] >= hi:
-        return [(lo, hi)]
-    spans = []
-    if cut[0] > lo:
-        spans.append((lo, cut[0]))
-    if cut[1] < hi:
-        spans.append((cut[1], hi))
-    return spans
 
 
 def _ramp(s: float, s0: float, s1: float) -> float:
@@ -442,11 +438,7 @@ class M01Hysteresis(Scene):
             spans = [(-half_h, half_h)]
             for box in boxes:
                 if box[0] <= x <= box[1]:
-                    spans = [
-                        piece
-                        for span in spans
-                        for piece in _subtract_span(span[0], span[1], (box[2], box[3]))
-                    ]
+                    spans = film_utils.subtract_interval(spans, box[2], box[3])
             for lo, hi in spans:
                 grid.add(
                     Line(
@@ -465,11 +457,7 @@ class M01Hysteresis(Scene):
             spans = [(-half_w, half_w)]
             for box in boxes:
                 if box[2] <= y <= box[3]:
-                    spans = [
-                        piece
-                        for span in spans
-                        for piece in _subtract_span(span[0], span[1], (box[0], box[1]))
-                    ]
+                    spans = film_utils.subtract_interval(spans, box[0], box[1])
             for lo, hi in spans:
                 grid.add(
                     Line(

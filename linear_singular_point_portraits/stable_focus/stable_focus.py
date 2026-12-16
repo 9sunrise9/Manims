@@ -17,8 +17,17 @@ Reproduce (the TeX shims supply pdflatex/dvisvgm on this machine):
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import *  # noqa: F403
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 # This machine has no TeX distribution. The render command puts small
 # pdflatex/dvisvgm shims (tectonic + pdftocairo) on PATH, so MathTex emits
@@ -28,21 +37,19 @@ TEX_TEMPLATE = TexTemplate(tex_compiler="pdflatex", output_format=".pdf")
 # ---------------------------------------------------------------------------
 # Output and frame
 # ---------------------------------------------------------------------------
-config.pixel_width = 1440
-config.pixel_height = 1440
-config.frame_rate = 30
-FRAME = 6.9  # model units visible; data window 6 leaves 0.45 units per side
-config.frame_width = FRAME
-config.frame_height = FRAME
-config.background_color = "#FFFFFF"
+config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
+# model units visible; data window 6 leaves 0.45 units per side
+config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
+FRAME = config.frame_width
+config.background_color = film_utils.PAPER
 
 # ---------------------------------------------------------------------------
 # Lesson identity palette (phase_plane/m02_phase_plane.py)
 # ---------------------------------------------------------------------------
-AXIS_COLOR = "#333333"      # axes, ticks, labels, origin
-FIELD_COLOR = "#AAB7BD"     # unit direction field
-ORBIT_COLOR = "#C026A7"     # trajectories, trajectory arrows, phase points
-GRID_COLOR = "#D9E0E2"      # full-frame background grid
+AXIS_COLOR = film_utils.AXIS_INK  # axes, ticks, labels, origin
+FIELD_COLOR = film_utils.PHASE_FIELD  # unit direction field
+ORBIT_COLOR = film_utils.MAGENTA  # trajectories, trajectory arrows, phase points
+GRID_COLOR = film_utils.PHASE_GRID  # full-frame background grid
 
 # ---------------------------------------------------------------------------
 # Locked system and drawing parameters (from fig.py / the brief)
@@ -307,34 +314,6 @@ def build_axes() -> tuple[VGroup, VGroup]:
     return VGroup(spines, ticks), labels
 
 
-def _free_spans(
-    fixed: float,
-    lo: float,
-    hi: float,
-    blockers: list[tuple[float, float, float, float]],
-    vertical: bool,
-) -> list[tuple[float, float]]:
-    blocked = []
-    for left, bottom, right, top in blockers:
-        if vertical:
-            if left <= fixed <= right:
-                blocked.append((max(bottom, lo), min(top, hi)))
-        elif bottom <= fixed <= top:
-            blocked.append((max(left, lo), min(right, hi)))
-    blocked.sort()
-    spans = []
-    cursor = lo
-    for start, stop in blocked:
-        if stop <= cursor:
-            continue
-        if start > cursor:
-            spans.append((cursor, start))
-        cursor = max(cursor, stop)
-    if cursor < hi:
-        spans.append((cursor, hi))
-    return spans
-
-
 def build_grid(labels: VGroup) -> VGroup:
     """Low-contrast 0.5-unit grid across the frame, clipped around text."""
     half = FRAME / 2.0
@@ -353,10 +332,10 @@ def build_grid(labels: VGroup) -> VGroup:
         if k == 0:
             continue  # axes sit on x=0 and y=0
         pos = k * GRID_STEP
-        for y0, y1 in _free_spans(pos, -half, half, blockers, vertical=True):
+        for y0, y1 in film_utils.free_spans(pos, -half, half, blockers, vertical=True):
             if y1 - y0 > 1e-6:
                 segments.add(Line((pos, y0, 0.0), (pos, y1, 0.0)))
-        for x0, x1 in _free_spans(pos, -half, half, blockers, vertical=False):
+        for x0, x1 in film_utils.free_spans(pos, -half, half, blockers, vertical=False):
             if x1 - x0 > 1e-6:
                 segments.add(Line((x0, pos, 0.0), (x1, pos, 0.0)))
     segments.set_stroke(color=GRID_COLOR, width=GRID_STROKE_WIDTH)

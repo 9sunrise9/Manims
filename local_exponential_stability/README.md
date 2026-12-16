@@ -67,7 +67,7 @@
 
 顶部母片 `local_exponential_stability.mp4`：SHA-256 `e92a37b01b292de628755c3bae6832cfbe98e24809fd14d6a03479daf80a5f72`，1920×1440、30 fps、267 帧、8.900000 秒。
 
-源码 `local_exponential_stability.py`：SHA-256 `35a04cda4d9fb267d9461d80eb4bccab10023daf957e39f6dc61eb30fb934cd8`；测试 `test_local_exponential_stability.py`：SHA-256 `355a3c1677b1c27270b98faa6e7f352636b7aa271751489bcec864a2436c6533`（本轮只改了带画法：每条笔画按原始 sigma 的子段按标量不透明度绘制，可执行语义与 Sol 审查时的一致；除带分段外，AST 与被审查字节一致）。
+源码 `local_exponential_stability.py`：SHA-256 `1f121ac97ed5a39531d3be63038503b81dac8b48a98454f8d4691a8bbe115f1c`；测试 `test_local_exponential_stability.py`：SHA-256 `355a3c1677b1c27270b98faa6e7f352636b7aa271751489bcec864a2436c6533`（本轮只改了带画法：每条笔画按原始 sigma 的子段按标量不透明度绘制，可执行语义与 Sol 审查时的一致；除带分段外，AST 与被审查字节一致）。
 
 底部母片 `local_exponential_distance.mp4`：`c7c374045278f3589f443e685367e105cfef133d15b6ab1d74d21d42a241551a`；底部预览 `5e4ed40e4c375390eebee1c1b0dc9ead0470d14b45ccfb40c140ef58bae1fc0c`；两者本轮**未重渲、字节未变**。
 
@@ -212,19 +212,3 @@ Raster-grade diagnostics (σ level): fixed-geometry peak at σ=−0.1 (t=0.789) 
 **已知未修复的旧缺陷**：r=0.5 点划环与包络点会穿过读数字形（B 的读数到点划环 1 px、到包络点 0–1 px；A/C/单位圆读数到点划环 1 px）。用同一脚本在旧母片帧上复现，这在本轮之前就存在；本轮**没有引入新的击穿，也没有修掉旧的**。这一项不能写成"文字净空 PASS"。
 
 完整证据（ffprobe 原始字段、解码退出码、framemd5、渲染日志、抽帧、统计）在 `media/single-clock/verification.json` 与 `media/single-clock/logs/`。仅本目录写入；未修改其它场景、共享 helper、指南、课程、冻结快照或 Git。
-
----
-
-# 历史记录（以下各节均已被上节取代，仅作沿革）
-
-## 上一版：加密加长的双冻结流场（bb9dd8ba…/cded708f…）
-
-上一版背景是**两族**冻结场：`F_0(z;τ)=g(r)z+(1+0.35 sin τ)Jz`（A、C、单位圆点）与 `F_pi(z;τ)=g(r)z+(1−0.35 sin τ)Jz`（B），橙/靛蓝两色，且 B 的启动时刻是 π（背景相位被重置）。该版已被本轮的单时钟 + 错峰投放取代，其哈希与审查记录仅作历史沿革。
-
-## 上一版的更早版本：稀疏流场修复 C 读数穿圆（c29ecad…/e0799694…）
-
-用户指出 3.9 秒帧里 C 坐标被绿色流像圆穿过；当时提高文字与真实流像圆相交的候选惩罚，只移动点旁文字、不移动状态。父会话禁用缓存重渲并重编合成，帧 117 修复证据 `media/dynamic-repair/parent-frame117.png`，Sol 数学终审 `media/sol-circlefix-20261105/sol-review.md`，当时测试 36 passed。
-
-## 更早：网格版与动态流场初版
-
-`media/release-20261105/`（37 项检查、网格/引线版审查、旧哈希）、`media/dynamic-release/`（38 项检查、旧合成 6aa592…）、`media/closure-repair/`、`media/closure_20261104/`、`media/historical-1080p-20261104/` 记录了网格流场、1920×1080 旧画幅与历史哈希，均不得作为当前通过依据。

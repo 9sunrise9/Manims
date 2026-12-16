@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,12 @@ _SPEC = importlib.util.spec_from_file_location("local_es_shared_model", _SOURCE)
 _MODEL = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODEL)
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # ------------------------------------------------------------------ shared clock
 T_STATIC, T_MOTION, T_HOLD = _MODEL.T_STATIC, _MODEL.T_MOTION, _MODEL.T_HOLD
 TAU_END = _MODEL.TAU_END
@@ -51,7 +58,7 @@ R0 = _MODEL.TRIALS[-1][1]         # the C trial radius of the phase plane
 radial_flow = _MODEL.radial_flow
 
 # ------------------------------------------------------------------ pane
-PANE_PIXELS = (1920, 720)
+PANE_PIXELS = film_utils.BOTTOM_PANE_PIXELS
 FRAME_WIDTH = _MODEL.FRAME_WIDTH
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * PANE_PIXELS[1] / PANE_PIXELS[0]  # 6.0
 
@@ -80,7 +87,7 @@ BOTTOM, TOP = -PLOT_HEIGHT / 2, PLOT_HEIGHT / 2
 LABEL_SCALE = 0.86
 CURVE_LABEL_SCALE = 0.78
 
-C_BASELINE = "#8C99A6"
+C_BASELINE = film_utils.SLATE
 C_ACTUAL = _MODEL.C_STATE
 C_AXIS = _MODEL.C_AXIS
 C_POINT = C_ACTUAL

@@ -7,22 +7,27 @@ All fixes bounded to observed visual + test assumption failures.
 
 from __future__ import annotations
 
-import os
+import sys
+from pathlib import Path
 from typing import List, Tuple
 
 import numpy as np
 from manim import *
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 
 # Render settings (delivery spec). Preview via env var.
-PREVIEW = os.environ.get("TANGENT_BUNDLE_PREVIEW", "0") == "1"
-if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = 720, 540, 15
-else:
-    config.pixel_width, config.pixel_height, config.frame_rate = 1440, 1080, 30
-
+PREVIEW = film_utils.preview_enabled("TANGENT_BUNDLE_PREVIEW")
+config.pixel_width, config.pixel_height, config.frame_rate = (
+    film_utils.P720_540_15 if PREVIEW else film_utils.P1440_1080_30
+)
 config.background_color = WHITE
-config.video_encoder_options = {"crf": "18", "preset": "slow"}
+config.video_encoder_options = dict(film_utils.H264_SLOW)
 config.frame_width = 4.8
 
 
@@ -51,10 +56,10 @@ GHOST_COUNT = 3
 # Visibility/contrast achieved via rims, z-order, fill caps, sphere opacity only.
 
 # Colors (exact).
-C_SURFACE = "#8C99A6"
-C_POINT = "#C026A7"
+C_SURFACE = film_utils.SLATE
+C_POINT = film_utils.MAGENTA
 C_DISK = "#A29E96"
-C_ARROW_POINT = "#C026A7"
+C_ARROW_POINT = film_utils.MAGENTA
 C_ARROW_ORTHO = "#4A5A6A"  # darker muted slate-grey for high contrast vs surface/disk throughout 11-27s (r2 arrow fix)
 C_GHOST = "#A29E96"
 

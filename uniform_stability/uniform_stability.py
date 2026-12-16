@@ -54,6 +54,9 @@ from scipy.special import ellipj, ellipk
 from types import SimpleNamespace
 from typing import NamedTuple
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import (
     DOWN,
@@ -71,6 +74,12 @@ from manim import (
     config,
     linear,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
 
 
 # --------------------------------------------------------------------------- #
@@ -96,11 +105,11 @@ class ExperimentCase(NamedTuple):
 
 
 EXPERIMENT_CASES = (
-    ExperimentCase(T0_FIRST, "#C026A7"),
-    ExperimentCase(T0_SECOND, "#C026A7"),
+    ExperimentCase(T0_FIRST, film_utils.MAGENTA),
+    ExperimentCase(T0_SECOND, film_utils.MAGENTA),
 )
 C_STATE = EXPERIMENT_CASES[0].color
-C_AXIS, C_EPSILON, C_DELTA = "#333333", "#D39A24", "#718C8A"
+C_AXIS, C_EPSILON, C_DELTA = film_utils.AXIS_INK, "#D39A24", "#718C8A"
 
 # Film clock: static opening, one linear elapsed-time run, then a frozen end.
 STATIC_RUN, MOTION_RUN, HOLD_RUN = 1.3, 16.0, 1.8
@@ -118,7 +127,7 @@ FIELD_COLOR = "#C4CDD0"
 FIELD_STROKE_WIDTH = 1.4
 FIELD_OPACITY = 0.55
 GRID_STEP = 0.2  # model units; MODEL_SCALE is shared, so the grid is isotropic
-GRID_COLOR = "#E4E9EC"
+GRID_COLOR = film_utils.STABILITY_GRID
 GRID_STROKE = 0.9
 ORBIT_SEGMENTS = 180
 REFERENCE_STROKE = 1.6

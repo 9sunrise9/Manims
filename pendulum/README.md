@@ -6,8 +6,8 @@ disturbance pulse, and a passive decay to the bottom equilibrium. The scene
 replaces the static `figures/danbai.svg` on the Lecture 1 page `0.2 例:线性化`
 (Slidev integration is out of scope).
 
-`DESIGN.md` holds the model, the phase table and the visual contract;
-`SESSION_PROGRESS.md` the session identity and evidence; `decisions.tsv` the
+`DESIGN_NOTES.md`（§ pendulum/DESIGN.md） holds the model, the phase table and the visual contract;
+`PROGRESS.md`（§ pendulum/SESSION_PROGRESS.md） the session identity and evidence; `decisions.tsv` the
 dated decision log.
 
 ## Model in one line
@@ -58,8 +58,8 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
 | File | SHA-256 |
 |---|---|
 | final MP4 | `25855772bdc6ecf235ce14434fb5c484e4e5bee24e7a6c6f7ade6a4f54ed51ae` |
-| `pendulum.py` | `0a52085d0eb3f6cf37a045c165e384728fa84c6afca4331d28b04640143ba7fb` |
-| `test_pendulum.py` | `f21f2226308fde58497d3b9031f00a34b4aadb923c8101691ab40a44968c9767` |
+| `pendulum.py` | `f6c94d94e81c23600d3e467352a9657e47047096e07bee623efe7237b3e04e4c` |
+| `test_pendulum.py` | `860545f887132199852e7c1438c2d88f06ad554ce8d1273e80755cad5a7171c4` |
 | `pendulum_design_calc.py` | `da6e069bdc9f8602e518a3573fa2f75fd03651c036d17e21c112c92cddd69d9a` |
 | `revised_design_result.json` | `94dc424ed6c2f811dbbedac46a653de0ca125bc678b09f03bc42fbc0152e8a99` |
 

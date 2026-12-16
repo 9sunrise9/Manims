@@ -11,19 +11,31 @@ white quiet-zone panel so the equations stay legible where the net reaches the
 frame edge.
 """
 from __future__ import annotations
+import sys
 from pathlib import Path
 import numpy as np
 from manim import (Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle,
                    ValueTracker, FadeOut, linear, smooth, config, WHITE,
-                   DashedVMobject, DecimalNumber, Line, MathTex, TexTemplate,
+                   DashedVMobject, DecimalNumber, Line, MathTex,
                    DL, DOWN, LEFT, RIGHT)
-from manim.mobject.text.numbers import string_to_mob_map
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
+here = Path(__file__).resolve().parent
+film_utils.set_flat_media(config, here)
+config.background_color = WHITE
 
 A = np.array([[0.0, 1.0], [-1.0, -0.8]])
 X_MIN, X_MAX = -3.1, 3.1
 Y_MIN, Y_MAX = -2.2, 2.2
 GRID_Y_MIN = Y_MIN - X_MAX**2
-GRID_COLOR, AXES_COLOR, PATH_COLOR = "#8C99A6", "#333333", "#C026A7"
+GRID_COLOR, AXES_COLOR, PATH_COLOR = (
+    film_utils.SLATE, film_utils.AXIS_INK, film_utils.MAGENTA
+)
 #: the new coordinates: straight, dashed, above the black mapped axes
 Z_AXES_COLOR = "#4C78A8"
 TEXT_COLOR = "#2B2B2B"
@@ -43,8 +55,7 @@ DOT_RADIUS = .105
 SEEDS = [(-1.4, .9), (1.2, .6), (-.5, -1.1), (.9, -.8)]
 # All math in this scene is typeset with the document-wide \boldmath switch, so
 # the weight comes from the TeX font itself instead of a fake stroke.
-BOLD_TEX_TEMPLATE = TexTemplate()
-BOLD_TEX_TEMPLATE.add_to_document(r"\boldmath")
+BOLD_TEX_TEMPLATE = film_utils.bold_tex_template()
 AXIS_LABEL_FONT_SIZE = 40
 AXIS_TIP_LENGTH = .22        # data units
 AXIS_TIP_WIDTH = 2.6
@@ -526,13 +537,6 @@ def _readout(variable, value, color):
     return VGroup(label, number).arrange(RIGHT, buff=0.08)
 
 
-def prewarm_numeric_glyphs():
-    """Compile the readout digits before the first wait."""
-    for character in "0123456789.-":
-        if character not in string_to_mob_map:
-            string_to_mob_map[character] = MathTex(character)
-
-
 def make_formula(clock, warp):
     """Top-left readout of the closed loop in the coordinates on screen.
 
@@ -618,19 +622,11 @@ def make_formula(clock, warp):
     return panel
 
 
-here = Path(__file__).resolve().parent
-config.media_dir = str(here / 'media')
-config.tex_dir = str(here / 'media' / 'Tex')
-config.video_dir = str(here / 'media' / 'videos')
-config.images_dir = str(here / 'media' / 'images')
-config.background_color = WHITE
-
-
 class FeedbackLinearizationClosedLoop(Scene):
     """Twisted-coord motion, restore to upright X, then replay dots from x0."""
 
     def construct(self):
-        prewarm_numeric_glyphs()
+        film_utils.prewarm_numeric_glyphs("0123456789.-", MathTex)
         clock = ValueTracker(T_MODEL_START)
         warp = ValueTracker(1.)  # F_s for net, axes and trails; 1=twisted, 0=Euclidean
         self.clock = clock

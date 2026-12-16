@@ -1,6 +1,6 @@
 # 三阶完全线性化：正向坐标变换动画
 
-`FeedbackLinearization3DClosedLoop`：例 8.1 的三阶扩展。原非线性闭环 $x$ 先在原坐标系中播放，随后冻结模型时间，用 $H_s$（$s:0\to1$）把坐标系变换到 $z$ 坐标系，最后在 $z$ 系重放线性闭环。数学模型见 `MATH_DERIVATION.md`，未改动（$k_1=2,k_2=4,k_3=3$）。
+`FeedbackLinearization3DClosedLoop`：例 8.1 的三阶扩展。原非线性闭环 $x$ 先在原坐标系中播放，随后冻结模型时间，用 $H_s$（$s:0\to1$）把坐标系变换到 $z$ 坐标系，最后在 $z$ 系重放线性闭环。数学模型见 `DESIGN_NOTES.md`（§ feedback_linearization_3d/MATH_DERIVATION.md），未改动（$k_1=2,k_2=4,k_3=3$）。
 
 ## 成片
 

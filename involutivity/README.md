@@ -63,7 +63,7 @@ Master signs "发现不了问题" after r3.
 Finite patch normalization used for equal geometric extents (unit basis in patch ctor only). Vector arrows normalized dirs fixed visual length.
 
 Corrections applied (actual-preview): live no-dup B trans via remove/VGroup/Transform, camera same-scale/depth placement via production builder (sep=6.0, frame_center), A offset adjust for sparse, patch norm, Arrow3D base_radius=0.06/height=0.18, 34s hold+source guard, polygon-sep tests, membership doc+test, non-taut proj test, docs.
-IV6 covered in this README + `最终设计.md` + `IMPLEMENTATION_PLAN.md`.
+IV6 covered in this README + `最终设计.md` + `PROGRESS.md`（§ involutivity/IMPLEMENTATION_PLAN.md）.
 
 ```bash
 cd /workspace/Manims/involutivity
@@ -112,7 +112,7 @@ Source / class:
 - master preview cmd exit0: evidence/preview_render_final_layout.json + evidence/preview_render_final_layout.log
 - preview 960x540 H264@15fps 510fr 34s 209544B: media/videos/involutivity/540p15/Involutivity.mp4 ; evidence/preview_final_ffprobe.json
 - visual preview PASS (IV1-IV6/sparse/no-dup/scale/depth): evidence/preview_visual_review.md
-- source SHA256: a8d8907fd9db924b6efb3dcfdba44847d70477d55e77b9c84e13a13c2aae2d66
+- source SHA256: 65ca9fbad3a71ebdc4ed6eb06556f3612c96a299596e9d6a191988f0d26c99a6
 - full 1920x1080 render: NOT YET EXECUTED (do not claim passed; main to run after review close)
 - stage: source+test+doc only, review coverage gaps addressed (no unrun PASS claims)
 All per contract. Frozen design, no scope creep.

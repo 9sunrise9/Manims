@@ -37,7 +37,7 @@ Read the canonical root guide `ANIMATION_STYLE_GUIDE.md` at task start, and tell
 
 ## Animation asset and frame-content rules
 
-Each animation MUST keep its source, design/materials, and generated animation outputs together in that animation's own folder, following `Laypnuov_surface/` as the established pattern. MUST NOT create or use a unified animations/output directory. Course Slidev figures are separate assets: routine copying into course folders, embedding, Markdown-reference updates, and course-deck builds are NOT part of the animation workflow.
+Each animation MUST keep its source, design/materials, and generated animation outputs together in that animation's own folder, following `Lyapunov_surface/` as the established pattern. MUST NOT create or use a unified animations/output directory. Course Slidev figures are separate assets: routine copying into course folders, embedding, Markdown-reference updates, and course-deck builds are NOT part of the animation workflow.
 
 Animations are graphical companion assets for Slidev pages. Video frames MUST contain only graphical/kinetic representations that visualize theory or formula relationships. MUST NOT show titles, explanatory text, equations or formulas as text, derivation steps, annotations, footnotes, captions, or conclusion text. Axis names, mathematical symbols, and any other in-frame lettering follow the same default and need an explicit user request; never exempt them silently. Mathematical derivations and explanatory material remain internal design and validation materials; preserve mathematical correctness and suitable graphical explanation. Slidev integration is not a default step: deliver a reviewable video in its own folder and wait for approval before any embedding work.
 

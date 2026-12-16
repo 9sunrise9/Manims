@@ -16,6 +16,9 @@ Render (CLI supplies pixel size and fps):
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from manim import (
     Axes,
@@ -40,11 +43,17 @@ from manim import (
 )
 from scipy.optimize import brentq
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import utils as film_utils
+
 # --------------------------------------------------------------------------- spec
 FRAME_WIDTH = 7.8  # [-3.9, 3.9]^2; data window [-3,3]^2 at 1 model = 1 scene unit
 config.frame_width = FRAME_WIDTH
 config.frame_height = FRAME_WIDTH
-config.background_color = "#FFFFFF"
+config.background_color = film_utils.PAPER
 
 # --------------------------------------------------------------------------- model
 A = np.array([[-4.0, -1.0], [-2.0, -5.0]])  # eigenvalues -3, -6
@@ -58,10 +67,10 @@ ARROW_WINDOW_MARGIN = 0.05
 ORIGIN_STOP = 2e-3
 
 # --------------------------------------------------------------------------- palette
-AXIS_COLOR = "#333333"
-ORBIT_COLOR = "#C026A7"
-FIELD_COLOR = "#AAB7BD"
-GRID_COLOR = "#D9E0E2"
+AXIS_COLOR = film_utils.AXIS_INK
+ORBIT_COLOR = film_utils.MAGENTA
+FIELD_COLOR = film_utils.PHASE_FIELD
+GRID_COLOR = film_utils.PHASE_GRID
 GRID_STROKE_WIDTH = 1.1
 TEXT_CLEARANCE = 0.10
 
@@ -425,27 +434,6 @@ class StableNode(Scene):
         u_left, v_bottom = axes.p2c(np.array([-half_w, -half_h, 0.0]))[:2]
         u_right, v_top = axes.p2c(np.array([half_w, half_h, 0.0]))[:2]
 
-        def free_spans(fixed: float, lo: float, hi: float, vertical: bool):
-            blocked = []
-            for left, bottom, right, top in blockers:
-                if vertical:
-                    if left <= fixed <= right:
-                        blocked.append((max(bottom, lo), min(top, hi)))
-                elif bottom <= fixed <= top:
-                    blocked.append((max(left, lo), min(right, hi)))
-            blocked.sort()
-            spans = []
-            cursor = lo
-            for start, stop in blocked:
-                if stop <= cursor:
-                    continue
-                if start > cursor:
-                    spans.append((cursor, start))
-                cursor = max(cursor, stop)
-            if cursor < hi:
-                spans.append((cursor, hi))
-            return spans
-
         segments = VGroup()
         for k in range(
             int(np.ceil(u_left / GRID_STEP)),
@@ -454,7 +442,7 @@ class StableNode(Scene):
             if k == 0:
                 continue  # x=0 coincides with the vertical axis
             x = float(axes.c2p(k * GRID_STEP, 0.0)[0])
-            for y0, y1 in free_spans(x, -half_h, half_h, vertical=True):
+            for y0, y1 in film_utils.free_spans(x, -half_h, half_h, blockers, vertical=True):
                 if y1 - y0 > 1e-6:
                     segments.add(Line((x, y0, 0.0), (x, y1, 0.0)))
         for k in range(
@@ -464,7 +452,7 @@ class StableNode(Scene):
             if k == 0:
                 continue  # y=0 coincides with the horizontal axis
             y = float(axes.c2p(0.0, k * GRID_STEP)[1])
-            for x0, x1 in free_spans(y, -half_w, half_w, vertical=False):
+            for x0, x1 in film_utils.free_spans(y, -half_w, half_w, blockers, vertical=False):
                 if x1 - x0 > 1e-6:
                     segments.add(Line((x0, y, 0.0), (x1, y, 0.0)))
         segments.set_stroke(color=GRID_COLOR, width=GRID_STROKE_WIDTH)
