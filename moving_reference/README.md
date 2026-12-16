@@ -252,28 +252,6 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/python3 -B -m unittest test_moving
 cp media/course-notation/videos/moving_reference/1080p30/moving_reference.mp4 ./moving_reference.mp4
 ```
 
-## Review record and playback scope
-
-- Code review: `agent://CourseNotationReview` — **PASS** (source/test behavior, geometry,
-  histories, readouts, lifecycle).
-- Math/film review: `agent://CourseNotationMath` — **PASS** (course notation, formula stages,
-  display map, readout semantics). The README history rationale was corrected after this
-  review; the readout contract (physical pre, current display coordinates in morph/post) was
-  already accurate and is unchanged.
-- Vision review: `agent://CourseNotationVision` — **PASS** on 7 actual frames
-  (0/3.5/5.3/7/9/14/20.467 s): centered long `x_1,x_2` axes, moving tipped `y_1,y_2` axes,
-  readouts, formulas and panels. It acknowledged the non-blocking `y_2` ghost-glyph graze and
-  required no rework.
-- Parent probe: `ffprobe` and full `ffmpeg -v error -xerror -i moving_reference.mp4 -f null -`
-  decode exit 0 on the current root MP4 `bef978...`: 20.500 s / 615 frames / 1440×1080 @30 /
-  no audio.
-- Playback scope: **no new playback was performed for this course-notation revision**, and no
-  current playback claim is made. Historical prior playback belongs only to the earlier
-  centered-zero-frame cut (its own normal-speed/headless playback verification); that evidence
-  is not reused for the current MP4.
-
-**Historical status at the course-notation cut:** film/math/code/vision PASS; no new playback was
-performed for that cut.
 
 ## Final verified cut — bidirectional-axis revision (2026-11-02)
 

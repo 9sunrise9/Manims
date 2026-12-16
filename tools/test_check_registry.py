@@ -120,3 +120,43 @@ def test_cfg_with_multiple_spec_markers_rejects_unlisted_take_spec(tmp_path):
         [take("other", "demo", owner="cfg", spec="delivery/16:9")], tmp_path
     )
     assert any("do not include take spec 'delivery/16:9'" in problem for problem in problems)
+
+
+def test_legacy_spec_ast_matches_tuple_and_branch_literals(tmp_path):
+    path = scene_file(tmp_path, "demo")
+    path.write_text(
+        "from manim import config\n"
+        "PREVIEW = False\n"
+        "config.pixel_width, config.pixel_height, config.frame_rate = (\n"
+        "    film_utils.P960_720_15 if PREVIEW else film_utils.P1440_1080_30\n"
+        ")\n"
+        "class DemoScene(Scene):\n"
+        "    pass\n"
+    )
+    takes = [
+        take("final", "demo", spec="legacy/equilibrium_constant"),
+        take("preview", "demo", preview_spec="legacy/equilibrium_constant-preview"),
+    ]
+    assert check_registry.check_legacy_pins(takes, tmp_path) == []
+
+
+def test_legacy_spec_ast_reports_mismatched_literal(tmp_path):
+    path = scene_file(tmp_path, "demo")
+    path.write_text(
+        "from manim import config\n"
+        "config.pixel_width, config.pixel_height, config.frame_rate = 1920, 1080, 30\n"
+        "class DemoScene(Scene):\n"
+        "    pass\n"
+    )
+    takes = [take("demo", "demo", spec="legacy/chaos_lorenz")]
+    problems = check_registry.check_legacy_pins(takes, tmp_path)
+    assert any("do not match legacy/chaos_lorenz" in problem for problem in problems)
+
+
+def test_legacy_cli_owned_scene_without_literals_needs_args(tmp_path):
+    scene_file(tmp_path, "demo")
+    allowed = take("demo", "demo", args=("-r", "1440,1440", "--fps", "30"), spec="legacy/stable_node")
+    assert check_registry.check_legacy_pins([allowed], tmp_path) == []
+    bare = take("bare", "demo", spec="legacy/stable_node")
+    problems = check_registry.check_legacy_pins([bare], tmp_path)
+    assert any("pins no pixel/fps literals" in problem for problem in problems)

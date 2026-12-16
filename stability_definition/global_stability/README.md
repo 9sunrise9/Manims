@@ -5,7 +5,8 @@ Conservative Duffing orbits that stay bounded everywhere but never converge, wit
 ## Files
 
 - `global_stability.py` — the scene (`GlobalStability`); imports `utils.py` for the palette and `_shared/` for the flow layer.
-- `videos/global_stability/1080p30/GlobalStability.mp4` — checked-in delivery copy (1440x1080, 30 fps, 1200 frames).
+- `global_stability.mp4` — canonical delivery copy (1440x1080, 30 fps, 1200 frames), byte-identical to the render output `videos/global_stability/1080p30/GlobalStability.mp4`.
+- `videos/global_stability/1080p30/GlobalStability.mp4` — render output kept in place (1440x1080, 30 fps, 1200 frames).
 - `PROGRESS.md`（§ stability_definition/global_stability/validation.md） — numerical and visual validation notes.
 - `设计与数学验证.md` — design and maths notes.
 - `images/` — stills referenced by the notes.

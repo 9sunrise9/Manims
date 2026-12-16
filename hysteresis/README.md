@@ -11,8 +11,8 @@ internal memory must be kept.** The operator is multivalued; it is *not* a singl
 | Delivered video | `hysteresis/m01_hysteresis.mp4` — 1440×1080, 30 fps, 420 frames, 14.000 s, H.264 / yuv420p, single video stream, no audio track; contains the background grid and the longer axes of §7.13. |
 | sha256 (deliverable) | `c9a8c4c178335b929f9a76c1f8210c5b9653d10273199b407ac3eac517cef2a5` |
 | sha256 (source / tests) | `m01_hysteresis.py` `42af3b2abf143b60250cb739973e7d137209ac4b297a560741431e5b32abc757`, `test_m01_hysteresis.py` `b093c1bf9f94a829d231762ce3a45adfd3285f8a6006eb2181d485d4593f9edc` |
-| Renders | master `hysteresis/media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4` (intermediate, hash not recorded); preview `hysteresis/media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`. No re-render after the test-only fix (§8) — the MP4 above is still the file the reviews in §6 looked at |
-| Tests | `hysteresis/test_m01_hysteresis.py` — **26 tests (19 behavioural + 7 geometry/mapping), OK, exit code 0** (§6) |
+| Renders | master `hysteresis/media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4` (intermediate, hash not recorded); preview `hysteresis/media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`. No re-render after the test-only fix (PROGRESS.md § hysteresis/README.md § 8. Development record) — the MP4 above is still the file the reviews in PROGRESS.md § hysteresis/README.md § 6. Verification looked at |
+| Tests | `hysteresis/test_m01_hysteresis.py` — **26 tests (19 behavioural + 7 geometry/mapping), OK, exit code 0** (PROGRESS.md § hysteresis/README.md § 6. Verification) |
 | Poster / thumbnail | none — this scene has no root-linked thumbnail and none was created |
 | Slidev integration | none — not created, not requested |
 
@@ -27,7 +27,7 @@ internal memory must be kept.** The operator is multivalued; it is *not* a singl
 | `/workspace/manims-brief/math-targets-20261029/MATH-EXPRESSION-DESIGN-MERGED-20261029.md` (external, not in this checkout) | §1 shared math contract, §2 (L1 p35 · M01) — the authoritative mathematical statement |
 | `/workspace/manims-brief/review/math-targets-storyboard-r1.2-math-20261029.md` (external, not in this checkout) | mathematician sign-off on the r1.2 storyboard (clock / identity colours accepted) |
 | `ANIMATION_STYLE_GUIDE.md` | §2 user defaults (white 2-D, no text by default, complete opening frame, solid state point), the 2026-11-01 unified framing rule and the M01 scene bullets, §3.1–3.3 (math contract, one model-time clock, layout and the grid/arrow geometry detail), §6 acceptance checklist, §7 log entries `M01-20261029-STYLE`, `M01-20261029-HOLDEND`, `M01-20261029-ARROWSHIFT` |
-| `M01MathFinal` (Sol, bounded source-level mathematical final review of this build, §6) | the analytic drive `u(t) = −2cos t`, right-continuous thresholds at `u = ±b`, the single 11 s linear model clock, the two genuine `u = 0` outputs, the isotropic `to_scene` mapping, and the two-frame afterimage as a marker rather than an intermediate output. **Source only — it does not cover the rendered video** |
+| `M01MathFinal` (Sol, bounded source-level mathematical final review of this build, PROGRESS.md § hysteresis/README.md § 6. Verification) | the analytic drive `u(t) = −2cos t`, right-continuous thresholds at `u = ±b`, the single 11 s linear model clock, the two genuine `u = 0` outputs, the isotropic `to_scene` mapping, and the two-frame afterimage as a marker rather than an intermediate output. **Source only — it does not cover the rendered video** |
 
 
 Red lines honoured (design稿 §红线):
@@ -125,7 +125,7 @@ frame's inner margin (§7.13): `u`-axis from `u = -2.40` to `+2.40` (scene `x = 
 units ≈ 40 px to the left and right frame edge) and `y`-axis from `y = -1.70` to `+1.75`
 (scene `y = -5.01` … `+4.65` after the vertical offset; 0.323 units ≈ 33 px below and 0.683
 units ≈ 69 px above the frame edge). The subject keeps its size: the closed relay rectangle
-measures 566 × 566 px on the delivered frame (`M01FrameVision`, §6), and its two branch
+measures 566 × 566 px on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/README.md § 6. Verification), and its two branch
 extensions stretch the drawing to 1134 px wide (78.8 % of the frame width); the axes are now
 1361 px (`u`) and 978 px (`y`) long, the state disc is 32 px across and each hollow record
 49 px across. The
@@ -168,7 +168,7 @@ lines. Vertical lines run `y ∈ [-5.333, +5.333]`, horizontal lines `x ∈ [-7.
 flush with all four frame edges. The vertical line nearest the `u` glyph (`u = +2.5`) is split
 around that glyph's bounding box expanded by `GRID_LABEL_CLEARANCE = 0.18` scene units, so the
 grid is 17 line segments in total; no opaque backing plate is drawn. Grid colour `#DFE4E7`,
-`stroke_width` 1.0. Measured on the delivered frame (`M01FrameVision`, §6): visible pitch
+`stroke_width` 1.0. Measured on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/README.md § 6. Verification): visible pitch
 141.8 px in both directions, grid luminance 244.7–246.0 on white 255.
 
 ---
@@ -211,141 +211,6 @@ get the small preview. `config.media_dir` points inside this directory.
 
 ---
 
-## 6. Verification
-
-Current build = §7.13 (full-frame grid + axes extended to the frame margin) on top of the
-hold-to-the-last-frame ending (§7.10), the arrowheads (§7.11) and the composition shift
-(§7.12). Everything below was measured on this build, its source or its test module; the runs
-were made by the parent agent on the 2026-11-01 working tree:
-
-* `PYTHONDONTWRITEBYTECODE=1 python -m unittest test_m01_hysteresis -v` → **26 tests, OK,
-  exit code 0** (0.038 s) on the current test module — the 19 behavioural contracts plus seven
-  geometry/mapping regressions (`SceneMappingTest` ×1, `BackgroundGridTest` ×5,
-  `AxisFramingTest` ×1). The first run of this build reported 25 tests OK; that run predates
-  the hardening of the clearance check and is history (§8).
-* `M01_PREVIEW=1 … manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis`
-  → exit code 0; preview written to `media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`
-  (960×720@15, 4:3 kept). It exists for fast framing checks and is not the deliverable; no
-  separate review of it is claimed here.
-* `manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis` → exit code 0
-  (master `media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4`).
-* `ffmpeg` re-encode (libx264 / crf 18 / preset slow / yuv420p / no audio / faststart) →
-  exit code 0.
-* `ffprobe` on `m01_hysteresis.mp4`: `h264` / `yuv420p`, 1440×1080, 30/1 fps, **420 frames**,
-  `duration = 14` s, one video stream, **no audio stream**.
-* Full decode `ffmpeg -v error -xerror -i m01_hysteresis.mp4 -f null -` → exit code 0, no
-  error output.
-* sha256: deliverable `c9a8c4c178335b929f9a76c1f8210c5b9653d10273199b407ac3eac517cef2a5`,
-  `m01_hysteresis.py` `42af3b2abf143b60250cb739973e7d137209ac4b297a560741431e5b32abc757`,
-  `test_m01_hysteresis.py` `b093c1bf9f94a829d231762ce3a45adfd3285f8a6006eb2181d485d4593f9edc`.
-  The intermediate master render's own hash was not recorded. Source and MP4 were **not**
-  touched by the test-only fix, so every check in this section still applies to the delivered
-  file unchanged.
-* Headless Chromium playback of the delivered file served over `http://localhost:18761/`,
-  `playbackRate = 1`, started from `0`: the element reached `currentTime = 14`,
-  `ended = true`, `error = null`, elapsed wall time **14007.9 ms**. This is headless-browser
-  playback, not native QuickTime playback, and it is **not** a zero-dropped-frames
-  measurement — dropped frames were not instrumented.
-* Independent source review — **PASS** (`M01FrameReview`) of this build's source and its core
-  contracts: the grid is built through the one `to_scene` mapping and added under every other
-  object, the extended axis ranges keep the native tips, and the model, clock and shot
-  structure are unchanged. Its only remark is non-blocking — no test was added for the tip or
-  grid wiring constants, which matches the §2.1 policy of not locking drawing parameters in
-  unit tests. This review looked at the source of the 25-test tree; the later test-only hardening
-  of §8 was **not** part of it, and neither was it part of `M01FrameVision`.
-* Mathematical final review of the current source — **PASS** (`M01MathFinal`, Sol), bounded to the
-  mathematical contract: the analytic drive `u(t) = −2cos t` with the right-continuous relay
-  `σ(t) = +1` for `2π/3 ≤ t < 5π/3` and `−1` otherwise (±√3 input rate at the two thresholds, so
-  the output takes the post-switch value at both switch instants); the single `ValueTracker`
-  advancing `0 → 2π` linearly over the 11 s motion segment, i.e. `t = 2π(s − 1.5)/11`, frozen
-  during the opening and the 12.5–14 s hold on the real end state `(−2, −1)`; the two hollow
-  `u = 0` records sitting at the two genuine outputs `(0, −1)` at `t = π/2` (4.25 s) and
-  `(0, +1)` at `t = 3π/2` (9.75 s); the isotropic map `(u, y) ↦ (2.8u, 2.8y − 0.25)`; and the
-  instantaneous jump with the two-frame vertical afterimage remaining a separate marker, never an
-  intermediate output (the render-only machine-precision snap does not change the pure model).
-  That review covers the **source mathematics only** — it did not run tests, render, or watch the
-  video, and it is not a playback acceptance.
-* Frame-level vision review — **PASS** (`M01FrameVision`) on this exact file (SHA-256 re-checked
-  against `c9a8c4c1…`), four acceptance items all passed in
-  `hysteresis/media/vision_review_m01_20261101/` (8 full-resolution key frames
-  0 / 154 / 155 / 210 / 294 / 319 / 320 / 419, 6 zooms, one 8-frame montage):
-  * **No bottom time track.** A frame-by-frame numeric scan of all 420 frames in the bottom
-    200 rows (`y = 880–1079`) found no ink below luminance 150 apart from the `y`-axis shaft
-    (which stops at row 1046): no rail, no start/end tick, no end cap, no moving progress dot.
-    The only non-white row band there is the horizontal lattice line at rows 990–991
-    (median luminance 240, constant across all 420 frames).
-  * **Full-frame low-contrast grid, clear of the glyphs.** Visible lattice pitch **141.8 px in
-    both directions** (vertical lines at x = 10, 152, …, 1428; horizontal at y = 140, 282, …,
-    990 — the `u = 0` / `y = 0` slots are occupied by the axes themselves), every line running
-    to both frame edges; grid luminance 244.7–246.0 against the white 255, i.e. only 9–10/255
-    (**≈ 3.5–4 %**) contrast, 10–20× lighter than the subject. No grid line crosses `u` or `y`
-    ink: the x = 1428 line breaks at rows 497–564 around the `u` glyph (ink 1385–1415 ×
-    514–546, 17/18 px clear), and the `u`↔arrow and `y`↔arrow gaps are 10.8 px and 14.3 px with
-    disconnected components.
-  * **Native tips near the edge, subject uncropped, aspect kept.** `u`: shaft to x = 1399 with
-    a filled triangular tip (35 px high, apex at 1399), **40 px** from the right edge; `y`: apex
-    at row 69 (34 px base), **69 px** from the top edge — neither clipped. Ink box x 40…1399,
-    y 47…1046; `u` glyph ends 24 px inside the right edge, `y` glyph 45 px below the top;
-    the state point's extremes are ≥ 96 px from any edge. The relay rectangle measures
-    **566 × 566 px**, and the lattice pitch is identical in both directions, so the `u`/`y`
-    scale is isotropic.
-  * **End frame is the real end state, not white.** Frame 419 has 57 926 non-white pixels
-    (3.7 %); no frame in the film is blank (minimum 56 316). The solid state point sits at
-    x 137–169 / y 833–864 = `(u, y) = (−2, −1)`, the end of the lower branch extension — the
-    real end state, not a snap or a fade — with both `u = 0` record rings present. Frames
-    374–419 carry an identical state-point signature, i.e. the hold does not drift and has no
-    white tail.
-  * Switch check: the full-height afterimage column appears in exactly **155, 156, 320, 321**
-    — two frames per jump; frame 210 puts the point at `u = +2` on the upper branch; both
-    records fade in together across 292–294 (9.73–9.80 s).
-  * Noted but not a defect: the 1 px lattice lines decode as neutral light grey (e.g.
-    (229,229,229)) because 4:2:0 chroma subsampling drops the slight blue of
-    `GRID_COLOR #DFE4E7`; the measured contrast is unaffected. During frames ≈ 291–297 the
-    state point briefly covers the black `y` axis and ≈ 30 % of the upper record ring for
-    ≈ 0.2 s; the rest of the ring stays legible.
-  * **Sampling limits of that review:** the visual pass is 8 sampled key frames plus 6 zooms
-    and one montage — not a per-frame visual inspection of the motion interval — supported by a
-    numeric audit of all 420 frames (afterimage detection, non-white counts, bottom-band ink
-    scan, frame-by-frame hold signature). It did **not** use a native video player, did not
-    measure dropped frames, and says nothing about mathematical correctness.
-
-Historical evidence — superseded, not applicable to the current build:
-
-* Previous no-grid build `cde57bedd98f71111d7d7e907ac29dab8062686d1a0f0810f5abb77a013e994e`
-  (`u`-axis `±2.35`, `y`-axis `-1.45…+1.45`) passed **19 tests** and rendered, encoded, decoded
-  and played back from `file://` to `currentTime = 14` / `ended = true` / `error = null`
-  (14039 ms), with `M01ArrowReview` PASS and a three-timestamp `M01ArrowVision` PASS on that
-  file (arrowheads unclipped, content bbox `x 53…1403`, `y 128…976`, bottom free space 103 px).
-  Those frames and numbers are not carried over.
-* Earlier still, build `c5ce7a4a…` (no arrowheads, composition centred) had `M01EndingReview`
-  and `M01EndingFrames`; both describe that file only.
-
-Behavioural evidence comes from the unit tests, which drive the updaters directly:
-`JumpAfterimageTest` pins the afterimage to exactly the frames 155–156 and 320–321 (no frame
-outside those windows is lit) and keeps the window stable under sub-frame tracker jitter;
-`RecordMarkerSyncTest` shows both `u = 0` record circles carrying one identical opacity curve —
-zero before the fade window, fully drawn after it, positive inside it. The seven added geometry
-regressions are guards, not proofs: `SceneMappingTest` pins the uniform `SCALE` and the single
-vertical offset of `to_scene`; `BackgroundGridTest` pins that every grid line sits on a
-`GRID_STEP` multiple of that mapping, that the lattice step is one model unit in both directions,
-that the lines reach all four frame edges, and that no segment enters a `GRID_LABEL_CLEARANCE`
-box around either axis name; `AxisFramingTest` pins that both axes, both tips and both glyphs
-stay inside the frame and that the `y` glyph starts right of the up-arrowhead. The clearance
-check uses an axis-aligned open-rectangle intersection on each line's real start/end points, and
-it first proves itself non-vacuous on synthetic vertical and horizontal lines drawn through each
-glyph's own box (plus outside-box controls that must not fire) before it checks the real grid —
-§8 records that this hardening came after the reviews above. They do not cover stroke widths,
-colours, contrast or how the grid actually looks in pixels.
-
-The checks above cover file format, decode, the model/timing contract, the ending contract, the
-geometry/mapping regressions, an independent source review, a bounded source-level mathematical
-final review, one start-to-end browser playback and a frame-level visual review with a numeric
-audit of all 420 frames. The mathematical verdict is on the **source** only (`M01MathFinal` did
-not run tests, render or watch the video) and the vision pass checked pixels, not mathematics;
-neither of them is a playback acceptance by the mathematician. No native-player playback and no
-dropped-frame measurement were performed.
-
----
 
 ## 7. Known deliberate choices / deviations
 
@@ -480,7 +345,7 @@ dropped-frame measurement were performed.
     rectangle and branch extensions, the state disc, the records, the afterimage, colours,
     stroke widths, label size, the model, the clock, the shot lengths and `SCENE_Y_OFFSET`. The
     values above are read-only bounding-box / geometry probes of the source; the rendered build
-    (§6) confirms them at the pixel level — visible lattice pitch 141.8 px in both directions,
+    (PROGRESS.md § hysteresis/README.md § 6. Verification) confirms them at the pixel level — visible lattice pitch 141.8 px in both directions,
     `u` tip 40 px from the right edge, `y` tip 69 px from the top, `u` glyph 24 px inside the
     right edge, `y` glyph 45 px below the top, relay rectangle 566 × 566 px, grid luminance
     244.7–246.0 on white 255.

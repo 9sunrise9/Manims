@@ -4244,3 +4244,395 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
 - 当时测试记录为 19 passed、2 条 Manim `get_z_index` deprecation warnings；当时源码 SHA-256 为 `37f01a6ad97243fd4d6438349fc7961207017bd98d5987af47daa81a48f843a1`，测试 SHA-256 为 `d60d842d719dfb62eb9c7b23892b7ef716cc0c981edb1754ffc5869054e1c429`。这些是历史文件版本，不代表当前哈希或测试结果。
 - `media/nonlinear_20261104/` 中的播放、代码、数学、视觉和验证记录仅对应当时交付；它们不替代 `media/nonlinear_20261105/` 的当前证据。此前纯旋转版本及其 SHA-256 `b86701c2e4cdd7b3b4c9d60352f280813c3a7bbed11127c261c4566fb93e685d` 也仅作历史记录；根目录 `media/math_review.md` 和 `media/vision_review.md` 对应旧纯旋转载体。2026-11-01 的渲染、probe、播放与哈希记录同样仅作历史参考。
 
+
+
+## hysteresis/README.md § 6. Verification
+
+## 6. Verification
+
+Current build = §7.13 (full-frame grid + axes extended to the frame margin) on top of the
+hold-to-the-last-frame ending (§7.10), the arrowheads (§7.11) and the composition shift
+(§7.12). Everything below was measured on this build, its source or its test module; the runs
+were made by the parent agent on the 2026-11-01 working tree:
+
+* `PYTHONDONTWRITEBYTECODE=1 python -m unittest test_m01_hysteresis -v` → **26 tests, OK,
+  exit code 0** (0.038 s) on the current test module — the 19 behavioural contracts plus seven
+  geometry/mapping regressions (`SceneMappingTest` ×1, `BackgroundGridTest` ×5,
+  `AxisFramingTest` ×1). The first run of this build reported 25 tests OK; that run predates
+  the hardening of the clearance check and is history (§8).
+* `M01_PREVIEW=1 … manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis`
+  → exit code 0; preview written to `media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`
+  (960×720@15, 4:3 kept). It exists for fast framing checks and is not the deliverable; no
+  separate review of it is claimed here.
+* `manim --format mp4 --media_dir ./media m01_hysteresis.py M01Hysteresis` → exit code 0
+  (master `media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4`).
+* `ffmpeg` re-encode (libx264 / crf 18 / preset slow / yuv420p / no audio / faststart) →
+  exit code 0.
+* `ffprobe` on `m01_hysteresis.mp4`: `h264` / `yuv420p`, 1440×1080, 30/1 fps, **420 frames**,
+  `duration = 14` s, one video stream, **no audio stream**.
+* Full decode `ffmpeg -v error -xerror -i m01_hysteresis.mp4 -f null -` → exit code 0, no
+  error output.
+* sha256: deliverable `c9a8c4c178335b929f9a76c1f8210c5b9653d10273199b407ac3eac517cef2a5`,
+  `m01_hysteresis.py` `42af3b2abf143b60250cb739973e7d137209ac4b297a560741431e5b32abc757`,
+  `test_m01_hysteresis.py` `b093c1bf9f94a829d231762ce3a45adfd3285f8a6006eb2181d485d4593f9edc`.
+  The intermediate master render's own hash was not recorded. Source and MP4 were **not**
+  touched by the test-only fix, so every check in this section still applies to the delivered
+  file unchanged.
+* Headless Chromium playback of the delivered file served over `http://localhost:18761/`,
+  `playbackRate = 1`, started from `0`: the element reached `currentTime = 14`,
+  `ended = true`, `error = null`, elapsed wall time **14007.9 ms**. This is headless-browser
+  playback, not native QuickTime playback, and it is **not** a zero-dropped-frames
+  measurement — dropped frames were not instrumented.
+* Independent source review — **PASS** (`M01FrameReview`) of this build's source and its core
+  contracts: the grid is built through the one `to_scene` mapping and added under every other
+  object, the extended axis ranges keep the native tips, and the model, clock and shot
+  structure are unchanged. Its only remark is non-blocking — no test was added for the tip or
+  grid wiring constants, which matches the §2.1 policy of not locking drawing parameters in
+  unit tests. This review looked at the source of the 25-test tree; the later test-only hardening
+  of §8 was **not** part of it, and neither was it part of `M01FrameVision`.
+* Mathematical final review of the current source — **PASS** (`M01MathFinal`, Sol), bounded to the
+  mathematical contract: the analytic drive `u(t) = −2cos t` with the right-continuous relay
+  `σ(t) = +1` for `2π/3 ≤ t < 5π/3` and `−1` otherwise (±√3 input rate at the two thresholds, so
+  the output takes the post-switch value at both switch instants); the single `ValueTracker`
+  advancing `0 → 2π` linearly over the 11 s motion segment, i.e. `t = 2π(s − 1.5)/11`, frozen
+  during the opening and the 12.5–14 s hold on the real end state `(−2, −1)`; the two hollow
+  `u = 0` records sitting at the two genuine outputs `(0, −1)` at `t = π/2` (4.25 s) and
+  `(0, +1)` at `t = 3π/2` (9.75 s); the isotropic map `(u, y) ↦ (2.8u, 2.8y − 0.25)`; and the
+  instantaneous jump with the two-frame vertical afterimage remaining a separate marker, never an
+  intermediate output (the render-only machine-precision snap does not change the pure model).
+  That review covers the **source mathematics only** — it did not run tests, render, or watch the
+  video, and it is not a playback acceptance.
+* Frame-level vision review — **PASS** (`M01FrameVision`) on this exact file (SHA-256 re-checked
+  against `c9a8c4c1…`), four acceptance items all passed in
+  `hysteresis/media/vision_review_m01_20261101/` (8 full-resolution key frames
+  0 / 154 / 155 / 210 / 294 / 319 / 320 / 419, 6 zooms, one 8-frame montage):
+  * **No bottom time track.** A frame-by-frame numeric scan of all 420 frames in the bottom
+    200 rows (`y = 880–1079`) found no ink below luminance 150 apart from the `y`-axis shaft
+    (which stops at row 1046): no rail, no start/end tick, no end cap, no moving progress dot.
+    The only non-white row band there is the horizontal lattice line at rows 990–991
+    (median luminance 240, constant across all 420 frames).
+  * **Full-frame low-contrast grid, clear of the glyphs.** Visible lattice pitch **141.8 px in
+    both directions** (vertical lines at x = 10, 152, …, 1428; horizontal at y = 140, 282, …,
+    990 — the `u = 0` / `y = 0` slots are occupied by the axes themselves), every line running
+    to both frame edges; grid luminance 244.7–246.0 against the white 255, i.e. only 9–10/255
+    (**≈ 3.5–4 %**) contrast, 10–20× lighter than the subject. No grid line crosses `u` or `y`
+    ink: the x = 1428 line breaks at rows 497–564 around the `u` glyph (ink 1385–1415 ×
+    514–546, 17/18 px clear), and the `u`↔arrow and `y`↔arrow gaps are 10.8 px and 14.3 px with
+    disconnected components.
+  * **Native tips near the edge, subject uncropped, aspect kept.** `u`: shaft to x = 1399 with
+    a filled triangular tip (35 px high, apex at 1399), **40 px** from the right edge; `y`: apex
+    at row 69 (34 px base), **69 px** from the top edge — neither clipped. Ink box x 40…1399,
+    y 47…1046; `u` glyph ends 24 px inside the right edge, `y` glyph 45 px below the top;
+    the state point's extremes are ≥ 96 px from any edge. The relay rectangle measures
+    **566 × 566 px**, and the lattice pitch is identical in both directions, so the `u`/`y`
+    scale is isotropic.
+  * **End frame is the real end state, not white.** Frame 419 has 57 926 non-white pixels
+    (3.7 %); no frame in the film is blank (minimum 56 316). The solid state point sits at
+    x 137–169 / y 833–864 = `(u, y) = (−2, −1)`, the end of the lower branch extension — the
+    real end state, not a snap or a fade — with both `u = 0` record rings present. Frames
+    374–419 carry an identical state-point signature, i.e. the hold does not drift and has no
+    white tail.
+  * Switch check: the full-height afterimage column appears in exactly **155, 156, 320, 321**
+    — two frames per jump; frame 210 puts the point at `u = +2` on the upper branch; both
+    records fade in together across 292–294 (9.73–9.80 s).
+  * Noted but not a defect: the 1 px lattice lines decode as neutral light grey (e.g.
+    (229,229,229)) because 4:2:0 chroma subsampling drops the slight blue of
+    `GRID_COLOR #DFE4E7`; the measured contrast is unaffected. During frames ≈ 291–297 the
+    state point briefly covers the black `y` axis and ≈ 30 % of the upper record ring for
+    ≈ 0.2 s; the rest of the ring stays legible.
+  * **Sampling limits of that review:** the visual pass is 8 sampled key frames plus 6 zooms
+    and one montage — not a per-frame visual inspection of the motion interval — supported by a
+    numeric audit of all 420 frames (afterimage detection, non-white counts, bottom-band ink
+    scan, frame-by-frame hold signature). It did **not** use a native video player, did not
+    measure dropped frames, and says nothing about mathematical correctness.
+
+Historical evidence — superseded, not applicable to the current build:
+
+* Previous no-grid build `cde57bedd98f71111d7d7e907ac29dab8062686d1a0f0810f5abb77a013e994e`
+  (`u`-axis `±2.35`, `y`-axis `-1.45…+1.45`) passed **19 tests** and rendered, encoded, decoded
+  and played back from `file://` to `currentTime = 14` / `ended = true` / `error = null`
+  (14039 ms), with `M01ArrowReview` PASS and a three-timestamp `M01ArrowVision` PASS on that
+  file (arrowheads unclipped, content bbox `x 53…1403`, `y 128…976`, bottom free space 103 px).
+  Those frames and numbers are not carried over.
+* Earlier still, build `c5ce7a4a…` (no arrowheads, composition centred) had `M01EndingReview`
+  and `M01EndingFrames`; both describe that file only.
+
+Behavioural evidence comes from the unit tests, which drive the updaters directly:
+`JumpAfterimageTest` pins the afterimage to exactly the frames 155–156 and 320–321 (no frame
+outside those windows is lit) and keeps the window stable under sub-frame tracker jitter;
+`RecordMarkerSyncTest` shows both `u = 0` record circles carrying one identical opacity curve —
+zero before the fade window, fully drawn after it, positive inside it. The seven added geometry
+regressions are guards, not proofs: `SceneMappingTest` pins the uniform `SCALE` and the single
+vertical offset of `to_scene`; `BackgroundGridTest` pins that every grid line sits on a
+`GRID_STEP` multiple of that mapping, that the lattice step is one model unit in both directions,
+that the lines reach all four frame edges, and that no segment enters a `GRID_LABEL_CLEARANCE`
+box around either axis name; `AxisFramingTest` pins that both axes, both tips and both glyphs
+stay inside the frame and that the `y` glyph starts right of the up-arrowhead. The clearance
+check uses an axis-aligned open-rectangle intersection on each line's real start/end points, and
+it first proves itself non-vacuous on synthetic vertical and horizontal lines drawn through each
+glyph's own box (plus outside-box controls that must not fire) before it checks the real grid —
+§8 records that this hardening came after the reviews above. They do not cover stroke widths,
+colours, contrast or how the grid actually looks in pixels.
+
+The checks above cover file format, decode, the model/timing contract, the ending contract, the
+geometry/mapping regressions, an independent source review, a bounded source-level mathematical
+final review, one start-to-end browser playback and a frame-level visual review with a numeric
+audit of all 420 frames. The mathematical verdict is on the **source** only (`M01MathFinal` did
+not run tests, render or watch the video) and the vision pass checked pixels, not mathematics;
+neither of them is a playback acceptance by the mathematician. No native-player playback and no
+dropped-frame measurement were performed.
+
+
+## instability/README.md § 6. Evidence
+
+## 6. Evidence
+
+### 6b. Current rework — measured evidence
+
+Delivered from the current files. Hashes are actual `shasum -a 256` values; file facts are
+from `ffprobe`; timing is derived from partial frame counts, not from nominal assumptions.
+
+| item | measured value (current) |
+|---|---|
+| tests | `10 passed in 0.73s` |
+| preview render | 720 × 540, 30 fps, cold render, exit 0 |
+| delivery render | 1440 × 1080, 30 fps, cold render, exit 0 |
+| encode / decode | `libx264 -crf 18 -preset slow -pix_fmt yuv420p -an`; full `ffmpeg -xerror` decode exit 0 |
+| `instability.mp4` | H.264 High, yuv420p, 1440 × 1080, 30/1 fps, 603 frames, 20.100000 s, 263,020 bytes, one video stream, no audio |
+| deliverable path | `~/Documents/Code.nosync/Manims/instability/instability.mp4` |
+| `instability.py` | SHA-256 `1b3f56bf60439b3538af171ea18d126b9cb40bd5532e5568e42762beb0841d4f` |
+| `test_instability.py` | SHA-256 `392bc84e4e2c61692d3c1f0ae02238b060e9c9941e06f625e783fbbe123277f4` |
+| `manim.cfg` | SHA-256 `edda54f225ec1594d0759e32059f55d91762bd846c96984ad62bd5e9bc420a43` |
+| `instability.mp4` | SHA-256 `7c24751e9601fd2768547643203f95817312dad01730ec1ed7bfe5eb26a6b243` |
+| playback | browser natural 1× full play of the current MP4: `duration 20.1`, `currentTime 20.1`, `ended true`, `error null`, width 1440, height 1080. The headless player counter reports `totalVideoFrames 608`, **dropped 5**, while `ffprobe` and the full decode report 603 frames — both readings are kept as measured, and neither is a zero-drop claim |
+| frame cuts | partial counts 30/113/8/166/8/218/60 → frames 30/143/151/317/325/543/603 → 1.000000/4.766667/5.033333/10.566667/10.833333/18.100000/20.100000 s; final hold 18.1–20.1 s |
+| keyframes | `media/unified_20261101/review/{delivery,preview}/`, 8 frames each at n = 0, 140, 146, 311, 321, 545, 580, 602 |
+| hold sample | mean RGB difference over hold frames 545→602 = 0.0939446/255; last non-white fraction below 240 = 0.0223598 |
+| reviews | Code review (`agent://InstabilityUnifiedReview`) **PASS**, scoped to source/spec and the preview render only. Vision review (`agent://InstabilityUnifiedVision`) **PASS** on the current HD MP4 SHA-256 `7c24751e…`, with byte-exact PNG↔MP4 index mapping verified for both the preview and HD frame sets. No user acceptance and no mathematical sign-off are claimed. |
+
+The hold figure is pixel-level codec/measurement noise, not a mathematical proof that the
+model clock is frozen; the lifecycle test and the source clock contract are what establish
+the frozen hold. Raw numbers are in
+`media/unified_20261101/review/delivery_evidence.json`. No poster or thumbnail exists at
+the repository root; the extracted keyframes under `media/unified_20261101/review/` are the
+current visual artifacts and act as the delivery/preview thumbnails.
+
+### 6c. Acceptance status — user visual items
+
+The four 2026-11-01 unified visual requirements, verified by the independent HD vision review
+on the current MP4 (SHA-256 `7c24751e…`). The review checked keyframes n = 0, 140, 146, 311,
+321, 545, 580, 602 (byte-exact PNG index mapping for both preview and HD) and also
+raster-scanned all 603 HD frames.
+
+| # | user visual item | status / evidence |
+|---|---|---|
+| 1 | No bottom time rail — no bottom axis, ticks, endpoint caps or progress points | **PASS** — no horizontal bottom ink found |
+| 2 | Full-frame low-contrast model-unit grid | **PASS** — 108 px pitch at HD reaching all four borders; grid ink ≈245/255 vs axis ≈51/255 (≈1.10:1 hierarchy) |
+| 3 | Native visible axis arrows near the frame edges, isotropic mapping, body safely inside | **PASS** — tips complete, apexes at HD x = 1413 / y = 26 (0.25-unit inset); ε circle ≈867 px; no ink touches the border across the full 603-frame scan, minimum margin 42 px at HD; first frame complete |
+| 4 | Last frame is the real state, no white/fade, 2.0 s hold | **PASS** — only two white runs (frames 143–150 and 317–324), none after; frame 602 has content and the hold is frozen; terminal marker envelope ≈0.915 > ε ≈0.803, final endpoint 71 px from the top edge |
+
+The review additionally read model start radii ≈0.199 / 0.1006 / 0.0496 and terminal radii
+≈0.896 / 0.907 / 0.915, with each later start escaping later and ε fixed at ≈0.803. These
+are pixel-readback marker-envelope values; the analytic centre norms in §1
+(0.8963 / 0.9025 / 0.9087) are unchanged.
+
+**Non-blocking vision observations and limits.** Grid ink at ≈245/255 is the low end of the
+intended low contrast and may read as faint on a poor projector; the experiment-3 peak frames
+537–541 pass ≈14 px (HD) below the arrowhead base with no overlap; the experiment-2 end
+(frame 316) is the closest border approach at 42 px; grid strokes at the border are
+subpixel/cosmetic; preview strokes are half-density, so stroke judgements should use HD. The
+headless player counter's 608 total / 5 dropped is a player-side artifact while `ffprobe` and
+the full decode agree on 603 frames — both are kept, and no zero-drop claim is made. These
+findings are a scoped visual review, not whole-film mathematical proof and not user
+acceptance.
+
+
+## instability/README.md § 8. Nonautonomous teaching review, 2026-11-04
+
+## 8. Nonautonomous teaching review, 2026-11-04
+
+Decision. Retain this film and its autonomous model. Fixed-start-time instability is
+already sufficient to negate stability. Replacing the carrier solely to add a time
+argument would not improve that claim. This film does not represent a system stable at
+every fixed initial time but not uniformly stable.
+
+The source, test file and MP4 are unchanged from §6b. The current MP4 SHA-256 remains
+`7c24751e9601fd2768547643203f95817312dad01730ec1ed7bfe5eb26a6b243`.
+This run did not render a replacement or claim to add visible nonautonomous content.
+
+Fresh checks in this run:
+
+- `PYTHONDONTWRITEBYTECODE=1 python -m pytest . -q -p no:cacheprovider` with the existing
+  `/opt/miniconda3/bin/python3` interpreter returned `10 passed in 1.37s`.
+- Full `ffmpeg -v error -xerror -i instability.mp4 -f null -` decode returned exit 0.
+- `ffprobe` measured H.264 High, yuv420p, 1440×1080, 30 fps, 603 frames, 20.1 s,
+  263020 bytes and no audio.
+- Natural-speed browser playback reached `ended=true`, `error=null`, `currentTime=20.1`.
+  The browser reported 607 presented frames and 0 dropped frames for this run. Its
+  presentation counter is separate from the encoded 603-frame count.
+- Fresh vision review passed on five newly extracted frames n=0,140,316,545,602.
+  It checked fixed tolerance, decreasing initial radii, visible escape, grid and arrows,
+  no text or time rail, and the nonzero final hold. It did not inspect group cuts or
+  verify every encoded frame.
+- Sol mathematician `ClusterMathContract`, reporting runtime `openai-codex/gpt-6.1-sol`,
+  re-read the current source, checked its actual hash and inspected eight current HD
+  keyframes. Its bounded PASS covers the exact flow, fixed-start quantifiers and sampled
+  film meaning. It is not a full-time pixel or continuous-playback certification.
+
+Playback and new keyframes are under `media/nonautonomous_20261104/review/`.
+The shared coordination record is
+`~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-28T05-42-13-561Z_01a18107-c939-70eb-944d-8d5e899108f1/local/nonautonomous-groups-20261104/`.
+Its `m09-retained-math-review.md` and `m09-retained-vision-review.md` preserve the current
+review scopes. M11, M13 and M14 changes remain independently owned and independently
+verified. M15, M16 and a separate non-US counterexample are not claimed as delivered here.
+
+
+## moving_reference/README.md § Review record and playback scope
+
+## Review record and playback scope
+
+- Code review: `agent://CourseNotationReview` — **PASS** (source/test behavior, geometry,
+  histories, readouts, lifecycle).
+- Math/film review: `agent://CourseNotationMath` — **PASS** (course notation, formula stages,
+  display map, readout semantics). The README history rationale was corrected after this
+  review; the readout contract (physical pre, current display coordinates in morph/post) was
+  already accurate and is unchanged.
+- Vision review: `agent://CourseNotationVision` — **PASS** on 7 actual frames
+  (0/3.5/5.3/7/9/14/20.467 s): centered long `x_1,x_2` axes, moving tipped `y_1,y_2` axes,
+  readouts, formulas and panels. It acknowledged the non-blocking `y_2` ghost-glyph graze and
+  required no rework.
+- Parent probe: `ffprobe` and full `ffmpeg -v error -xerror -i moving_reference.mp4 -f null -`
+  decode exit 0 on the current root MP4 `bef978...`: 20.500 s / 615 frames / 1440×1080 @30 /
+  no audio.
+- Playback scope: **no new playback was performed for this course-notation revision**, and no
+  current playback claim is made. Historical prior playback belongs only to the earlier
+  centered-zero-frame cut (its own normal-speed/headless playback verification); that evidence
+  is not reused for the current MP4.
+
+**Historical status at the course-notation cut:** film/math/code/vision PASS; no new playback was
+performed for that cut.
+
+
+## continuous_dependence/README.md § 2026-11-01 统一画面修订（唯一的几何改动）
+
+## 2026-11-01 统一画面修订（唯一的几何改动）
+
+用户 2026-11-01 统一规范的四项中，本片原有画面已经满足三项，本轮**未改写**：
+
+- **无底部时间进度条**：从不画底部时间轴、起点/终点刻、进度点或终点帽；内部时钟 \(\tau\)、\(t_0\) 与相位秒点保留。
+- **网格铺满画幅**：半模型单位网格 `#DFE4E7`／描边 1.0 覆盖整幅 14.4×10.8，按左上面板真实 bbox 外扩 0.12 模型单位整段裁线，不加白底板。
+- **无结尾空白**：13.9–14.6 s 保持 C 遍终态，无白尾；A→B、B→C 是**组间**导演式硬切，与片尾区分。
+
+唯一需要改的是轴——原来箭尖顶点只到 x ±5.72 / y ±4.84 场景单位，离画幅边 1.48 / 0.56：
+
+| 项 | 旧 | 新 |
+|---|---|---|
+| 轴范围（模型单位） | x ∈ [−2.6, 2.6]、y ∈ [−2.2, 2.2] | 由画幅反推：x ∈ [−3.1818, 3.1818]、y ∈ [−2.3636, 2.3636] |
+| 箭尖顶点（场景单位） | x ±5.72、y ±4.84 | x ±7.00、y ±5.20（画幅半宽 7.2 / 半高 5.4，四侧距边 0.20 场景单位 = 20 px，箭尖完整不裁切） |
+| 轴名 `x_1`/`x_2` | 原生箭尖外侧（延长后必出画） | 画内安静位置：`x_1` 在 x 轴右段下方、`x_2` 在 y 轴上方左侧；字框到画幅边 0.30、到轴线 0.24 场景单位（与箭尖也未相交） |
+
+`AXIS_TIP_MARGIN = 0.20` 只用画幅尺寸与 `MODEL_SCALE` 推出对称轴范围，因此 `MODEL_SCALE = 2.2` 各向同性、模型原点严格居中、坐标纸固定、网格范围、内容包络、三遍时间线全部不变；数学轴名/方程/读数/当前点标签的字号与真粗体模板、身份色、线宽、点径、轨迹采样也未改。内容包络（模型单位 x ∈ [−2.312, 1.420]、y ∈ [−2.084, 1.797]）仍远在轴内，轴名也落在包络之外。
+
+**本轮已实测（2026-11-01，当前文件）**：
+
+- 核心检查：`cd continuous_dependence && /opt/miniconda3/bin/python -m unittest test_m03_continuous_dependence.py` → **Ran 39 tests in 16.019s, OK**。
+- 实际渲染（禁用缓存，cwd = 本片目录）：先 720×540 预览 `media/videos/M03UnifiedPreview.mp4`（438 帧 / 14.6 s），再全分辨率 `media/videos/M03UnifiedFinal.mp4`；安装副本为本目录 `m03_continuous_dependence.mp4`。
+- 成片 ffprobe：h264 / yuv420p / 1440×1080 / 30 fps / 438 帧 / 14.600000 s / 884092 字节 / 单视频流无音轨；SHA-256 `dbedc2b8cd24b5b9bf46e75f06b352ad41d8bba17532db121ff818b7d2d0b002`（安装副本与渲染产物哈希一致）。
+- 全片解码：`ffmpeg -v error -xerror -i m03_continuous_dependence.mp4 -f null -` 退出 0。
+- 全片浏览器自然播放（headless Chromium，本片 HTTP 服务）：duration 14.6、currentTime 14.6、ended=true、error=null、dropped=0（totalVideoFrames 443）。播放成功不等于教学效果已获验收。
+- 像素扫描（原生 1440×1080，全部 438 帧）：每帧非白像素最少 71719，无全白帧；末帧 95567 非白像素，保留 C 遍终态。底部 60 px 带内暗像素仅 80–115（来自轨迹 / 标签经过，没有横贯进度轨）。
+- 箭尖实测（首帧）：右箭尖墨迹到 x = 1421（右边距 19 px）、上箭尖到 y = 18（上边距 18 px）；画面最外 8 px 内无暗墨 ⇒ 箭尖完整、未被裁切，距画幅近边约 20 px。
+- 映射核对：原点 (0,0,0)，x 单位向量 (2.2, 0)、y 单位向量 (0, 2.2)，与上一版源码 `c2p` 的最大差 1.78e-15 ⇒ 等比与坐标纸未变；每遍运动仍 3.5 s、物理终点 \(\tau=4\)、总长 14.6 s。
+- 独立复核：数学 **scoped PASS**（闭式解 / 误差恒比 1:2/3:1/3 / 固定 ε 圆 / 单时钟 / 延轴不改映射）；代码合同 **PASS**（轴几何、轴名、媒体路径、时间线）。
+- 证据文件：`media/unified-20261101/evidence.json`、`preview-evidence.json`、`final-scan-evidence.json`、`mapping-evidence.json`、`dynamic-label-risk-evidence.json`；抽帧 `media/unified-20261101/final-review/frame_{000,080,120,155,156,296,297,315,390,437}.png`。
+
+**本轮独立视觉复核（已完成，当前哈希）**：针对 SHA-256 `dbedc2b8cd24b5b9bf46e75f06b352ad41d8bba17532db121ff818b7d2d0b002` 的原生 1440×1080 成片，复核结论 **PASS**。四项判读：无底部时间轨 / 起点终点刻 / 进度点 / 终点帽（全片 438 帧底部条带最长水平 ink 连续段约 5.5 px，无 ≥50 px 段）；网格为 110×110 px 正方等距、四边贴边，面板按文字包围盒外扩约 26 px 净空裁线且无可见白底板；两个正向原生箭尖完整（\(x_2\) 尖端距上边 16–17 px、\(x_1\) 尖端距右边 16–17 px），负端无端帽，容差圆拟合半径 87.9 px 全帧恒定（未被拉伸），轨迹与圆均在画幅内；末 13 帧与末帧逐像素相同（maxdiff = 0），末帧含面板、满幅网格、C 遍轨迹、容差圆与两标签，是真实终态。采样帧同源性：由该 MP4 重抽 10 帧与 `media/unified-20261101/final-review/frame_*.png` 逐像素比对 maxdiff = 0。
+
+两项低严重度、**非阻塞**观察：① 采样帧 0/120/156/315 中，状态点→标签的细引线跨过金色虚线容差圆，标签字形本身对圆仍有 ≥9.8 px 间隙；② C 组状态点与容差圆圆心几乎重合（初值约 2–6 px、末值约 10 px，圆半径 87.9 px），与既有约 6.6 px 的记录一致，属已知历史项，未挪动任何点位。
+
+**覆盖范围与边界**：10 张采样帧逐帧判读 + 全片 438 帧底部条带 / ink 覆盖率扫描 + 末段帧间同一性检验；这不等于全片逐帧目视审核，也不等于全片逐帧无碰撞证明或主观教学效果已获用户验收。下文带哈希的历史验收段落只覆盖各自的旧几何版本。
+
+
+## continuous_dependence/README.md § 渲染与验收（实测与历史验收）
+
+本轮成片（2026-11-01 轴延长 / 轴名内移版）的实测证据与规格见页首「本轮已实测」，独立视觉复核与两项非阻塞观察见「本轮独立视觉复核（已完成，当前哈希）」；本节以下均为旧几何的历史验收，不覆盖当前哈希。
+
+历史验收（2026-10-30，粗体 / 字号 / 线宽增强；旧几何 885006 字节，SHA-256 `54a25e46b461c794b77888a8f8dea86d673f26ae6432d68c4588a34a2a3cbcb9`，不作为当前源码证据）：
+
+- 38 项聚焦测试通过（15.665 s）；Manim 禁用缓存渲染成功（9 个动画）；全片 `ffmpeg -v error -xerror` 解码成功。规格即上述旧哈希（885006 字节）。
+- 读取原生 1440×1080 帧 1、80、120、297、315、390、437：面板完整，较粗轨迹与较粗数学字形可辨；标签未压当前轨迹 / 轴 / 容差圆；末帧仍为 C 终态，无白尾。297 是精确 C 开场，315 已进入 C 运动。全 438 帧非白，固定面板 ROI 438/438 帧含非白像素。这些是抽帧检查与像素扫描，不是全片逐帧目视审核。
+- 独立代码评审 `agent://M03BoldReview`：PASS（针对该版旧哈希）。该版哈希的完整浏览器播放：duration 14.6 s、ended=true、error=null、dropped=3。独立视觉代理两次因服务限流未能执行；实现者抽帧与主控 3.33 s 画面检查不替代独立视觉签核。未提交、推送或集成 Slidev。
+
+历史验收（2026-10-30，A→B→C 直接剪辑切换，旧哈希）：
+
+- 删除两处 0.3 s 纯白间隔；同步 `clear → τ=0 → rebuild/add`，不改每遍初值、物理模型、各自完整 \(T=4\) 回放、既有静置/运动/hold 时长、版式或最后非白终态。测试检查实际 `construct` 事件顺序无 interpass wait，以及精确 phase 边界和整帧总数；聚焦套件 **38 项通过**。
+- Manim v0.22.0 禁用缓存渲染成功；`ffmpeg -v error -xerror` 全片解码成功；`ffprobe`：H.264 / yuv420p / 1440×1080 / 30 fps / 438 帧 / 14.600 s / 单视频流无音轨 / 855541 字节；SHA-256 `ea70799f41f314a7e38785beeefab20c091225396c06664e025fde357afbee0b`。
+- 全 438 帧扫描均至少有一个非白亮度像素（最暗帧像素亮度下界 Y=19）；固定左上面板 ROI 与网格 ROI 各自 438/438 帧均有非白像素。抽帧检查 B 边界 155/156、C 边界 296/297、片尾 437：相邻过渡直接切换，无全白帧；场景未反向回播或插入合成运动。
+- 两处切换是**导演式硬切**（editorial cut）：旧活动遍在同一帧被清除、新遍从 \(\tau=0\) 重新开始，上一遍的完成轨迹以极淡幽灵背景保留。**不是**淡入淡出、不是补间过渡、也不是物理上平滑的状态连续运动；每一遍各自仍是完整的同 \(T=4\) 回放。
+- 独立代码评审（`agent://M03ReplayReview`，针对该轮哈希 `ea70799f…afbee0b`）结论 **PASS**；独立视觉评审（`agent://M03ReplayVision`，同一哈希，抽帧 153–158、294–299、436–437）结论 **PASS**：无空白间隔，左上面板与网格在边界前后持续可见，下一遍在边界处复位。
+- 主控对同一哈希完整自然播放：duration 14.6 s、currentTime 14.6 s、ended=true、error=null、**dropped=0**。播放成功不等于主观教学效果已获批准。未提交、推送或接入 Slidev。
+
+历史线段–矩形判定修正记录（不覆盖本次新哈希）：
+
+- 代码评审（`agent://M03TypographyCode`）指出 `_segments_hit_box` 的 Liang–Barsky 平行约束处理有误：当 `p == 0` 且 `q ≥ 0`（该约束恒成立）时，代码仍用 `q/1.0` 去收 `t_exit`，把本应命中的线段判成不相交；具体反例 `(-1, 0.2) → (1, 0.2)` 与矩形 `(0, 1, 0, 0.4)`。修正：平行边只做“整段在半平面外则淘汰”的判断（`q < 0`），**不再更新 `t_enter/t_exit`**。未改动算法结构、候选集或任何画面参数。
+- 新增 `SegmentBoxIntersectionTest`（3 个用例，直接给几何期望，不复用被测辅助函数的判据）：水平/竖直平行边穿过矩形区间判为相交、整体位于矩形上方/下方/左侧判为不相交；另含斜穿、分离、零长度线段在框内/框外。
+- 聚焦套件 **37 项通过**。逐帧扫描 456 帧复核：标签字框与已显影轨迹段的相交次数仍为 **0**；对真实容差圆的最小间隙 +0.12 场景单位（12.0 px）；对已显影轨迹段的最小间隙 +0.1142 场景单位（11.4 px）；最长引线 1.321。
+- 禁用缓存 Manim 渲染及全片 `ffmpeg -v error -xerror` 解码成功；1440×1080、30 fps、456 帧、15.200 s、H.264 / yuv420p、单视频流无音轨、862133 字节；**SHA-256 `b1e816687dee69e7c34edaf3da73e1870c08e596fae86ed801ab4c60f7be5c2c`**（与修正前一致：修正只影响此前判定为“未命中”的平行边情形，本片实际轨迹段与标签的判定结果未变，画面逐像素不变）。
+- 重看帧 79/80/81（被指出的三帧）与末帧 455：标签仍在容差圆外、轨迹之外，引线各自指向对应状态点。
+- 独立代码评审（`agent://M03TypographyCode`，针对该轮哈希 `b1e81668…7be5c2c`）结论 **scoped ADDRESSED**；独立视觉评审（`agent://M03TypographyVision`，同一哈希，抽帧 79/80/81/444/455）结论 **PASS**。主控对同一哈希完整自然播放：duration 15.2 s、currentTime 15.2 s、ended=true、error=null、**dropped=2**（播放期间丢 2 帧，如实记录，不等于零丢帧，也不等于主观教学效果已获批准）。
+- 上一轮针对 `6d971ba5…8693` 的评审结论、以及更早针对 `db785e46…b61835` 的浏览器自然播放（ended=true、error=null、dropped=0），都只覆盖各自旧哈希，不再作为当前成片的证据。未提交、推送或接入 Slidev。
+
+上一轮验收（2026-10-30，轨迹避让修复，成片哈希 `b1e81668…7be5c2c`）：标签候选判定集加入当前 τ 下已显影的轨迹段（`_visible_path_segments` + `_segments_hit_box`），命中候选淘汰，再沿 32 个方向在容差圆外二分出净空位置并按引线长度择优；冻结的历史幽灵轨迹按前景优先处理。该轮 34 项聚焦测试通过；其视觉评审（PASS）与本节的几何数值结论对应同一成片哈希。
+
+上一轮验收（2026-10-30，ε 圆与标签避让修复，成片哈希 `6d971ba5…8693`，已被上一节的轨迹避让修复取代）：标签字框与 \(\varepsilon\) 圆相交时按四个切向候选整体挪到圆外，只接受仍满足画幅、有限轴净空、面板净空与另一标签净空的候选。该轮 33 项聚焦测试通过，成片 870705 字节；其视觉评审指出的“标签压轨迹”问题已由本节修复取代。
+
+本轮验收（2026-10-30，当前点标签）：
+
+- 先新增状态标签行为测试，旧实现因缺少标签对象失败；当前聚焦套件 32 项通过。测试对每遍 121 个 \(\tau\) 样本检查引线起点与精确状态点、标签色及组成员、标签到两点/连接线/另一标签/面板/画幅/轴名的净空、复位与冻结历史无标签；对 \(x_1/x_2\) 实际有限轴线检查字框净空，并额外覆盖 \(\tau=0,0.076,1.45,1.68,3.2\) 及三遍开场。采样不构成连续区间严格证明。
+- 标签 glyph 在进程中预编译一次，三遍复制，更新只移动已有对象；模型、点中心、时间轴及既有坐标纸不变。轴避让采用确定性短侧移：字框与有限轴相交时按当前解析方向移到净空侧，跨越轴的瞬间可能短促换侧，不做多单位绕行、不铺白板。
+- Manim v0.22.0 禁用缓存渲染成功，11 个动画；最终文件与渲染文件 SHA-256 同为 `d4d78610f67ef44e50495f1b743ae4d5710738e6a2c09ee7831b70e865c84513`。`ffmpeg -v error -xerror` 全片解码成功；`ffprobe`：h264 / yuv420p / 1440×1080 / 30 fps / 456 帧 / 15.2 s / 单视频流、无音轨 / 781211 字节。
+- 抽看 A/B/C 开场帧 1/165/315、上一轮视觉评审指出的帧 38/74/80/120、C 运动帧 390 和末帧 455：标签均已离开有限轴线，字框与轴保持可见间隔；帧 315 两标签在轴两侧贴近但未压线，帧 390 的 \(y(\tau)\) 标签靠近金色容差圆外缘。抽帧不证明全片逐帧无碰撞，也不证明轨迹/容差圆与文字全程零重叠。
+- 独立视觉复审（`agent://M03LabelVision2`，针对该轮哈希 `d4d786…c84513`，抽帧 18/38/74/80/120/315/390/455）结论 **ADDRESSED / PASS**。主控对同一哈希完整自然播放：duration 15.2 s、currentTime 15.2 s、ended=true、error=null、dropped=0。播放成功不等于主观教学效果已获批准；抽帧与播放也不构成全片逐帧无碰撞证明。
+- C 开场点心距约 6.59 px、点盘直径 5.2 px；标签与同色短引线帮助识别，原尺寸点距仍小。上一哈希的评审与播放记录不再作为当前成片的证据。未提交、推送或接入 Slidev。
+
+
+## ltv_counterexample/README.md § 6. 开发记录（2026-10-31）
+
+## 6. 开发记录（2026-10-31）
+
+### 6.1 会话、授权与记录口径
+
+- **实际父 OMP session ID：**`01a18846-e123-774d-a4c9-87630d7b4045`，不是子代理标签或 Rex 会话 ID。
+- **会话归档：**`~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-29T15-28-28-963Z_01a18846-e123-774d-a4c9-87630d7b4045.jsonl`。父会话已核对 session header（`2026-10-29T15:28:28.963Z`）及本次“做开发记录，记录session id，更新样式指南”请求（归档条目 `105da9ba`，`2026-10-31T00:51:58.843Z`）。
+- 本次仅增量更新本 README 与根指南；指南对应条目为 §7 `LTV-20261031-FIELD-BOLD`。下述“用户要求”表示制作方向已明确，不表示用户已验收最新成片。复现命令见 §4，当前五项指纹及实际验证证据见 §5；本轮文档登记不重跑测试、渲染、转码或播放。
+
+### 6.2 用户要求的演进与旧方案淘汰
+
+1. **从 r1.2 转向真实初值解：**用户先否定底部进度轨与白色结尾，并反馈圆/椭圆表达不清楚；随后要求 LaTeX 轴名、更充实的画幅和四条真实初值轨迹，取消初始圆及其流动椭圆。当前保留 `(0, ±0.1)`、`(±0.1, 0)` 四个真实起点，不再用边界形变承担轨迹解释，也不保留数学上错误的自治对照。原 r1.2 仍作为历史文件，不反向改写，适用范围见 §7。
+2. **系统与点旁读数替代解释面板：**用户明确允许本片显示系统方程，要求左上直接写符号系统并接实时数值矩阵，数值项随同一物理时钟更新；不再单列 `A` 定义或解析解面板，坐标直接随各自状态点显示，不设中央坐标栏。这是按用户要求把信息对应到当前系统与当前点，而非删掉解析计算；解析解仍驱动真实轨迹。
+3. **增强瞬时方向场：**用户要求背景有流动方向提示并进一步加密，最终为 32 个种子的真实瞬时冻结场曲线和下游软白亮带；不把亮带说成非自治系统的物质粒子。
+4. **公式变大、纵向取景收紧：**左上公式 nominal 字号由 25 增至 32；轴的屏幕长度不变，模型纵向范围改为 `±0.14`，按新范围重新布置种子。这是用户授权的本场景各向异性显示，不把屏幕形状当成模型空间等比例几何。
+5. **当前粗体版：**历史线宽 `3.4→4.8`，点半径 `0.065→0.08`，点旁坐标 nominal 字号 `19→25`，并使用真正的 LaTeX `\boldsymbol` 字形。背景按当前标签与公式盒做逐段避让；真实轨迹、时钟和模型不因避让而改变。无底部进度轨、无白尾，末帧保留真实有限时刻状态。
+
+### 6.3 最终实例参数与数学边界
+
+- 模型为 \(A(t)=\left[\begin{smallmatrix}-1&e^{2t}\\0&-1\end{smallmatrix}\right]\)，\(t=t_0+\tau\)、\(t_0=0\)。从初值 \((a,b)\) 出发，精确解为 \(x_1=e^{-\tau}a+e^{2t_0}\sinh(\tau)b\)、\(x_2=e^{-\tau}b\)。常值特征值 `−1` 不保证 LTV 稳定：一般 `b≠0` 时第一分量含增长的 `exp(t)` 项；本片有限区间只作示例，不将 7.4 s 视频冒称完整稳定性证明。
+- 时序为静止 `1.2 s`、物理 \(\tau:0→2\) 在线性 `4.5 s` 视频内推进、末态冻结 `1.7 s`，合计 `7.4 s`。状态点、历史、坐标与矩阵共用同一物理时钟，不吸附或跳到目标点。
+- 画幅 `1440×1080 / 30 fps / 4:3`；轴半长横 `6.55`、纵 `4.91` 场景单位，轴名字号 `42`。显示比例横 `15`、纵 `4.91/0.14`；因此屏幕角度、长宽比和像素距离不代表模型各向同性度量。公式 nominal 字号 `32`，实时 `e^{2t}` 槽覆盖 `1→54.60`；点旁真粗体坐标字号 `25`、点半径 `0.08`、历史线宽 `4.8`。这些是源码参数，不是实测像素字号/线宽，也不是其它场景默认值。
+- 背景 32 种子、目标模型弧长 `0.38`、冻结积分半宽上限 `0.6`；亮带线宽 `2.8`、透明度 `0.85`、空间分段 `48`、相位周期 `0.30`。种子坐标及冻结曲线公式见 §1，垂直重采样不改变模型。相位 \(q-\tau-\phi_i\) 中 \(q\) 是冻结场积分参数，\(\tau\) 才是物理时间。
+- **2026-11-01 网格（本轮新增）：**模型单位间距 `0.02`（x/y 相同），屏幕间距随 `to_scene` 各向异性为横向 `0.30`、纵向约 `0.70` 场景单位；实际绘制竖线 `47` 条（模型 x∈[−0.46, 0.46]，恰落在画幅边框上的两条边线不画以免被半裁）与横线 `15` 条（模型 y∈[−0.14, 0.14]），到画幅边缘的余量分别是一个与不足一个网格间距；`GRID_COLOR="#D6DBDD"`、`GRID_STROKE=1.0`、`GRID_OPACITY=0.9`、`GRID_Z=0.15`。遮蔽盒取公式面板、四个点旁读数与两个轴名的**当帧实际包围盒**，`grid_visible_runs` 先把每个盒在 x/y 两向各外扩一次 `LABEL_KEEPOUT_MARGIN=0.06` 再裁切，不再沿线方向额外补 pad。以上为源码参数，像素级线宽/字号仍未实测；成片规格、测试与审核口径见 §5。
+
+### 6.4 技术问题与可复用经验
+
+- **真粗体与缓存隔离：**放大普通字形不等于加粗；`BoldMathTex` / `BoldDecimalNumber` 使用独立 `BOLD_GLYPH_MAP`，避免普通/粗体字形共用缓存而串样式。两套数字、正负号、小数点与逗号都在首次等待前预热，避免动画中首次出现字符触发 TeX 编译。`glyph_ink` 的控制多边形周长不是墨迹面积或粗细指标，相关无效阈值已删除，而不是调低到通过。
+- **避让必须检查连接弦：**仅剔除盒内采样点仍可能留下穿过文字的连接段。当前帧先更新点和坐标，再用公式盒及四个实时标签盒（外扩 `0.06`）更新背景；Liang–Barsky 同时判点与线段，保留最长连续可见段，不跨被遮去的间隙重连。软亮带的实际绘制弦也判交。避让仅作用于背景，不加不透明底板，不切断真实历史、不改状态解。
+- **核验分层：**§5 的 26 项测试、冷渲染、完整解码、正常速度 headless 播放、代码/测试、数学与七帧采样视觉三路 scoped PASS 是各自范围的证据。视觉结论只覆盖 0、1.2、2.333、3.433、5、5.7、7.367 s 七个采样时刻，1× 与 6× 均看过，确认四条统一判据与网格可读性；两条轻微观察（6× 才可见的 1 px 折线缺口；5–5.7 s 玫瑰色标签附近沿用的流场截断/折角残段）均不构成判据失败，后者属既有流场遮蔽而非网格层。文字净空仍以源码整包围盒为准，视觉审核中的逐字形/像素轴读法不作为依据。数学审核结合源码与帧 103/221 确认模型、时钟与显示映射未被改动。原生 QuickTime 已打开不等于全片人工观看；采样审核不证明逐帧无碰撞，播放记录不证明零丢帧，任何 scoped PASS 都不等于用户接受。完整指纹以 §5 为准，旧目录与旧哈希仅作历史。
+- **网格遮蔽要画全所有可见段，并按两向外扩（2026-11-01）：**背景流场沿用“只画最长连续段”，因为流线是多段采样且遮蔽会改变连续性；网格线是整条直线，最长段策略会把同一行/列在无文字区域也截空，因此对每条线求“遮蔽并集的补集”，逐段全部绘制。直线上用 Liang–Barsky 精确求参数区间并合并（`rect_clip_interval` → `grid_visible_runs`），比逐点采样更省且不会在区间边界留下半格。净空必须在裁切**之前按盒子的 x、y 两向**各外扩一次：只把参数区间沿线的两端补 pad，平行贴近文字侧边的网格线一个 pad 都拿不到（该线根本不与原始盒相交），屏幕上看就是零净空；两向外扩后再裁切，横向穿越与平行贴近拿到同一个 `margin`，且不会二次叠加把缺口撑大。网格几何随标签移动而变，放在同一个 `rig.group` updater 里更新，并在装入 updater 前先 `self._sync(rig)` 一次，保证首帧就是已遮蔽的网格。`CoordinateGridTest` 为此补了“平行贴近”两向用例和“未调用 sync 的初始几何”断言。
+
+
+## ltv_counterexample/README.md § 7. Superseded r1.2 scope (historical)
+
+## 7. Superseded r1.2 scope (historical)
+
+The earlier r1.2 clip had six starts, a flowing initial-disk boundary, an incorrect autonomous comparison, a stable-subspace overlay, no formula/readout panel, and no instantaneous background field. The current user explicitly replaced those choices, so the former r1.2 hashes, renders, stills and reviews are not evidence for the current design and are not restated here.
+

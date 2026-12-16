@@ -57,13 +57,15 @@ class Spec:
 
     frame 记录的是 Camera 初始化后的实际渲染范围（camera.frame_width/frame_height），
     不是 config.frame_*；探测新 take 时不要改回 config 值。
+    ``legacy/*`` entries keep ``frame=None``: their frame is scene-owned and not
+    registered here (check_registry verifies their pinned pixels/fps by AST).
     """
 
     key: str
     role: str
     pixels: tuple[int, int]
     fps: int
-    frame: tuple[float, float]
+    frame: tuple[float, float] | None
 
 
 SPECS: Final[tuple[Spec, ...]] = (
@@ -86,8 +88,8 @@ SPECS: Final[tuple[Spec, ...]] = (
     Spec("delivery/composite-top-16x12", "delivery", (1920, 1440), 30, (16.0, 12.0)),
     # delivery/composite-bottom-16x6: local_es_distance, global_es_comparison.
     Spec("delivery/composite-bottom-16x6", "delivery", (1920, 720), 30, (16.0, 6.0)),
-    # legacy/instability-preview: instability.py INSTABILITY_PREVIEW (720x540@30, FRAME_STANDARD).
-    Spec("legacy/instability-preview", "preview", (720, 540), 30, FRAME_STANDARD),
+    # legacy/instability-preview: instability.py INSTABILITY_PREVIEW (720x540@30, scene-owned frame).
+    Spec("legacy/instability-preview", "preview", (720, 540), 30, None),
     # preview/16:9-ql-854x480: -ql previews of feedback_closed_loop, feedback_warp,
     # feedback_3d and the LYAPUNOV_SMOKE preview (camera height 14.2222*480/854).
     Spec("preview/16:9-ql-854x480", "preview", (854, 480), 15, (14.222222222222221, 7.993754879000781)),
@@ -96,59 +98,74 @@ SPECS: Final[tuple[Spec, ...]] = (
     # preview/composite-bottom-16x6: local_es_distance, global_es_comparison previews.
     Spec("preview/composite-bottom-16x6", "preview", (960, 360), 15, (16.0, 6.0)),
     # Single-take delivery contracts (probed from the take's own recipe).
-    # tangent_bundle/tangent_bundle.py: frame_width 4.8, 4:3 camera height 3.6.
-    Spec("legacy/tangent_bundle", "delivery", (1440, 1080), 30, (4.8, 3.6)),
+    # tangent_bundle/tangent_bundle.py: frame_width 4.8, scene-owned frame.
+    Spec("legacy/tangent_bundle", "delivery", (1440, 1080), 30, None),
     # gradient_descent_loss_surface_3d.py: 1920x800 pinned, -ql supplies 15 fps.
-    Spec("legacy/gradient_descent", "delivery", (1920, 800), 15, (28.8, 12.0)),
-    # equilibrium_constant.py: 1440x1080@30, frame 10.8x8.1.
-    Spec("legacy/equilibrium_constant", "delivery", (1440, 1080), 30, (10.8, 8.1)),
-    # linear_singular_point_portraits/stable_node/stable_node.py: 7.8x7.8.
-    Spec("legacy/stable_node", "delivery", (1440, 1440), 30, (7.8, 7.8)),
-    # linear_singular_point_portraits/unstable_focus/unstable_focus.py: 11.8x11.8.
-    Spec("legacy/unstable_focus", "delivery", (1440, 1440), 30, (11.8, 11.8)),
-    # linear_singular_point_portraits/unstable_node/unstable_node.py: 6.8x6.8.
-    Spec("legacy/unstable_node", "delivery", (1440, 1440), 30, (6.8, 6.8)),
-    # lyapunov_level_surface_3d.py: 1920x1440@30, frame 10.6667x8.0.
-    Spec("legacy/lyapunov_level_surface_3d", "delivery", (1920, 1440), 30, (10.666666666666666, 8.0)),
-    # pendulum.py: 1400x1260@30, frame 7.0x6.3.
-    Spec("legacy/pendulum", "delivery", (1400, 1260), 30, (7.0, 6.3)),
-    # chaos_lorenz/lorenz_chaos.py: 1200x800@30, frame 10.5x7.0.
-    Spec("legacy/chaos_lorenz", "delivery", (1200, 800), 30, (10.5, 7.0)),
+    Spec("legacy/gradient_descent", "delivery", (1920, 800), 15, None),
+    # equilibrium_constant.py: 1440x1080@30 (cfg-owned pixels/fps).
+    Spec("legacy/equilibrium_constant", "delivery", (1440, 1080), 30, None),
+    # linear_singular_point_portraits/stable_node/stable_node.py: CLI-owned 1440x1440@30.
+    Spec("legacy/stable_node", "delivery", (1440, 1440), 30, None),
+    # linear_singular_point_portraits/unstable_focus/unstable_focus.py: 1440x1440@30.
+    Spec("legacy/unstable_focus", "delivery", (1440, 1440), 30, None),
+    # linear_singular_point_portraits/unstable_node/unstable_node.py: CLI-owned 1440x1440@30.
+    Spec("legacy/unstable_node", "delivery", (1440, 1440), 30, None),
+    # lyapunov_level_surface_3d.py: 1920x1440@30.
+    Spec("legacy/lyapunov_level_surface_3d", "delivery", (1920, 1440), 30, None),
+    # pendulum.py: 1400x1260@30.
+    Spec("legacy/pendulum", "delivery", (1400, 1260), 30, None),
+    # chaos_lorenz/lorenz_chaos.py: 1200x800@30.
+    Spec("legacy/chaos_lorenz", "delivery", (1200, 800), 30, None),
     # Single-take preview contracts (probed from the take's preview recipe).
-    # tangent_bundle.py TANGENT_BUNDLE_PREVIEW: 720x540@15, 4.8x3.6.
-    Spec("legacy/tangent_bundle-preview", "preview", (720, 540), 15, (4.8, 3.6)),
-    # equilibrium_constant.py EQUILIBRIUM_CONSTANT_PREVIEW: 960x720@15, 10.8x8.1.
-    Spec("legacy/equilibrium_constant-preview", "preview", (960, 720), 15, (10.8, 8.1)),
-    # moving_reference.py MOVING_REFERENCE_PREVIEW: 960x720@30, FRAME_WIDE_4_3.
-    Spec("legacy/moving_reference-preview", "preview", (960, 720), 30, FRAME_WIDE_4_3),
-    # Lyapunov_surface/lyapunov_2d_manim.py LYAPUNOV_PREVIEW: 720x540@15, 11.8x8.85.
-    Spec("legacy/lyapunov_2d-preview", "preview", (720, 540), 15, FRAME_CLASSIC),
-    # Lie_bracket_four_step_motion.py LIE_BRACKET_PREVIEW: 960x540@30, 16:9 frame.
-    Spec("legacy/lie_bracket-preview", "preview", (960, 540), 30, (14.222222222222221, 8.0)),
-    # pendulum.py PENDULUM_PREVIEW: 700x630@15, frame 7.0x6.3.
-    Spec("legacy/pendulum-preview", "preview", (700, 630), 15, (7.0, 6.3)),
+    # tangent_bundle.py TANGENT_BUNDLE_PREVIEW: 720x540@15.
+    Spec("legacy/tangent_bundle-preview", "preview", (720, 540), 15, None),
+    # equilibrium_constant.py EQUILIBRIUM_CONSTANT_PREVIEW: 960x720@15.
+    Spec("legacy/equilibrium_constant-preview", "preview", (960, 720), 15, None),
+    # moving_reference.py MOVING_REFERENCE_PREVIEW: 960x720@30.
+    Spec("legacy/moving_reference-preview", "preview", (960, 720), 30, None),
+    # Lyapunov_surface/lyapunov_2d_manim.py LYAPUNOV_PREVIEW: 720x540@15.
+    Spec("legacy/lyapunov_2d-preview", "preview", (720, 540), 15, None),
+    # Lie_bracket_four_step_motion.py LIE_BRACKET_PREVIEW: 960x540@30.
+    Spec("legacy/lie_bracket-preview", "preview", (960, 540), 30, None),
+    # pendulum.py PENDULUM_PREVIEW: 700x630@15.
+    Spec("legacy/pendulum-preview", "preview", (700, 630), 15, None),
 )
 
 
-def find_spec(role: str, pixels: tuple[int, int], fps: int, frame: tuple[float, float]) -> Spec:
+def find_spec(
+    role: str,
+    pixels: tuple[int, int],
+    fps: int,
+    frame: tuple[float, float] | None = None,
+) -> Spec:
     """The registered Spec matching this quadruple; ``ValueError`` if none does.
 
     Pixels, fps and role must match exactly; the scene frame is compared with
     ``math.isclose`` (1e-9) because the same frame reaches the spec through
     literals of different precision (module constant vs ``manim.cfg`` text).
+    A ``legacy/*`` spec has ``frame=None`` (scene-owned): it matches any frame
+    when a frame is supplied, and a ``frame=None`` query only matches legacy
+    specs.
     """
-    want = (role, (int(pixels[0]), int(pixels[1])), int(fps), (float(frame[0]), float(frame[1])))
+    want = (role, (int(pixels[0]), int(pixels[1])), int(fps))
+    wanted_frame = None if frame is None else (float(frame[0]), float(frame[1]))
     for spec in SPECS:
-        if (spec.role, spec.pixels, spec.fps) != want[:3]:
+        if (spec.role, spec.pixels, spec.fps) != want:
             continue
-        if all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(spec.frame, want[3])):
+        if wanted_frame is None:
+            if spec.frame is None:
+                return spec
+            continue
+        if spec.frame is None:
+            return spec
+        if all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(spec.frame, wanted_frame)):
             return spec
     listing = "\n".join(
         f"  {spec.key}: {spec.role} {spec.pixels[0]}x{spec.pixels[1]}@{spec.fps} frame={spec.frame}"
         for spec in SPECS
     )
     raise ValueError(
-        f"no spec matches role={want[0]!r} {want[1][0]}x{want[1][1]}@{want[2]} frame={want[3]};"
+        f"no spec matches role={want[0]!r} {want[1][0]}x{want[1][1]}@{want[2]} frame={wanted_frame};"
         f" candidates:\n{listing}"
     )
 

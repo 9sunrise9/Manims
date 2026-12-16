@@ -14,10 +14,11 @@ the README table row.
 Only the encoded facts are checked: width, height and frame rate.  ``Spec.frame``
 is a scene-unit contract (the Manim frame the scene draws in); an encoded file
 does not carry it and it cannot be recovered from the video, so this tool does
-not pretend to verify it.  Assert the frame by passing ``--spec KEY``, which
-pins the registry entry the pixels and fps belong to; when several keys share
-that entry's pixels and fps the tool prints a WARN naming them, because the
-file cannot tell those entries apart either.
+not pretend to verify it.  ``legacy/*`` specs keep ``frame=None`` (scene-owned),
+so only their pixels and fps are registered.  Assert the contract by passing
+``--spec KEY``, which pins the registry entry the pixels and fps belong to; when
+several keys share that entry's pixels and fps the tool prints a WARN naming
+them, because the file cannot tell those entries apart either.
 
 Exit code 0 means every requested check passed, 1 means a mismatch, a decode
 failure or no determinable file.  Nothing is written.
@@ -80,7 +81,8 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__.splitlines()[0],
         epilog=(
             "Checks width, height and frame rate only: Spec.frame is a scene-unit contract"
-            " that the encoded file does not carry, so assert it with --spec KEY."
+            " (None for legacy/* specs) that the encoded file does not carry, so assert it"
+            " with --spec KEY."
         ),
     )
     parser.add_argument("path", help="mp4 file, or a directory with one top-level mp4")

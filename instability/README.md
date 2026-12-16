@@ -5,11 +5,11 @@ accepted.** The 2026-11-01 unified visual requirements — no bottom time rail, 
 low-contrast model-unit grid, native visible arrows near the frame edges with an isotropic
 safe body, and a real final state with no white/fade — are implemented in `instability.py`.
 The current sources, tests and config, the cold preview and HD renders, the encode/decode,
-the full-file playback and the frame-level cuts are recorded in §6b; §6c maps the four user
+the full-file playback and the frame-level cuts are recorded in PROGRESS.md（§ instability/README.md § 6. Evidence）; that section maps the four user
 visual items to the independent HD vision PASS on the current MP4 (SHA-256 `7c24751e…`).
-The code review remains scoped to the earlier source/spec and preview render. §8 records
+The code review remains scoped to the earlier source/spec and preview render. PROGRESS.md（§ instability/README.md § 8. Nonautonomous teaching review, 2026-11-04） records
 the fresh 2026-11-04 preservation checks and bounded Sol mathematical review of this
-unchanged film. No user acceptance is claimed. §6a remains historical evidence only.
+unchanged film. No user acceptance is claimed. PROGRESS.md（§ instability/README.md § 6a. Historical delivery — superseded, not current evidence） remains historical evidence only.
 
 ## 1. Mathematical contract
 
@@ -118,7 +118,7 @@ clip; the frame-derived 113/30 = 3.766667 s is used here, not the metadata value
   directions. Vertical lines span exactly the full 10.8-unit frame height and horizontal
   lines exactly the full 14.4-unit frame width, so the guides cover all four edges; grid
   positions themselves are strictly inside the frame. Line end-cap stroke pixels can reach
-  the border subpixel/cosmetically (see the vision border note in §6c/§7). There is no text
+  the border subpixel/cosmetically (see the vision border note in PROGRESS.md § instability/README.md § 6. Evidence and §7). There is no text
   panel, so the grid needs no keep-out cut.
 - **Axes:** two thin dark-grey (`#333333`) lines of stroke width 2.5 with a small solid
   origin dot; no ticks, no numbers, no text. Native `Line.add_tip` arrowheads
@@ -216,74 +216,14 @@ current visual artifacts and act as the delivery/preview thumbnails.
 (`0…tau_end`); it does not directly inspect the per-frame updater slice. The lifecycle
 probe stubs `play`/`wait`/`add`, so it verifies the schedule, cover count and
 single-tracker wiring, not Manim's animation machinery or the rendered pixels. The real
-render, decode and playback in §6b are what cover those paths.
+render, decode and playback in PROGRESS.md（§ instability/README.md § 6. Evidence） are what cover those paths.
 
-## 6. Evidence
-
-### 6b. Current rework — measured evidence
-
-Delivered from the current files. Hashes are actual `shasum -a 256` values; file facts are
-from `ffprobe`; timing is derived from partial frame counts, not from nominal assumptions.
-
-| item | measured value (current) |
-|---|---|
-| tests | `10 passed in 0.73s` |
-| preview render | 720 × 540, 30 fps, cold render, exit 0 |
-| delivery render | 1440 × 1080, 30 fps, cold render, exit 0 |
-| encode / decode | `libx264 -crf 18 -preset slow -pix_fmt yuv420p -an`; full `ffmpeg -xerror` decode exit 0 |
-| `instability.mp4` | H.264 High, yuv420p, 1440 × 1080, 30/1 fps, 603 frames, 20.100000 s, 263,020 bytes, one video stream, no audio |
-| deliverable path | `~/Documents/Code.nosync/Manims/instability/instability.mp4` |
-| `instability.py` | SHA-256 `1b3f56bf60439b3538af171ea18d126b9cb40bd5532e5568e42762beb0841d4f` |
-| `test_instability.py` | SHA-256 `392bc84e4e2c61692d3c1f0ae02238b060e9c9941e06f625e783fbbe123277f4` |
-| `manim.cfg` | SHA-256 `edda54f225ec1594d0759e32059f55d91762bd846c96984ad62bd5e9bc420a43` |
-| `instability.mp4` | SHA-256 `7c24751e9601fd2768547643203f95817312dad01730ec1ed7bfe5eb26a6b243` |
-| playback | browser natural 1× full play of the current MP4: `duration 20.1`, `currentTime 20.1`, `ended true`, `error null`, width 1440, height 1080. The headless player counter reports `totalVideoFrames 608`, **dropped 5**, while `ffprobe` and the full decode report 603 frames — both readings are kept as measured, and neither is a zero-drop claim |
-| frame cuts | partial counts 30/113/8/166/8/218/60 → frames 30/143/151/317/325/543/603 → 1.000000/4.766667/5.033333/10.566667/10.833333/18.100000/20.100000 s; final hold 18.1–20.1 s |
-| keyframes | `media/unified_20261101/review/{delivery,preview}/`, 8 frames each at n = 0, 140, 146, 311, 321, 545, 580, 602 |
-| hold sample | mean RGB difference over hold frames 545→602 = 0.0939446/255; last non-white fraction below 240 = 0.0223598 |
-| reviews | Code review (`agent://InstabilityUnifiedReview`) **PASS**, scoped to source/spec and the preview render only. Vision review (`agent://InstabilityUnifiedVision`) **PASS** on the current HD MP4 SHA-256 `7c24751e…`, with byte-exact PNG↔MP4 index mapping verified for both the preview and HD frame sets. No user acceptance and no mathematical sign-off are claimed. |
-
-The hold figure is pixel-level codec/measurement noise, not a mathematical proof that the
-model clock is frozen; the lifecycle test and the source clock contract are what establish
-the frozen hold. Raw numbers are in
-`media/unified_20261101/review/delivery_evidence.json`. No poster or thumbnail exists at
-the repository root; the extracted keyframes under `media/unified_20261101/review/` are the
-current visual artifacts and act as the delivery/preview thumbnails.
-
-### 6c. Acceptance status — user visual items
-
-The four 2026-11-01 unified visual requirements, verified by the independent HD vision review
-on the current MP4 (SHA-256 `7c24751e…`). The review checked keyframes n = 0, 140, 146, 311,
-321, 545, 580, 602 (byte-exact PNG index mapping for both preview and HD) and also
-raster-scanned all 603 HD frames.
-
-| # | user visual item | status / evidence |
-|---|---|---|
-| 1 | No bottom time rail — no bottom axis, ticks, endpoint caps or progress points | **PASS** — no horizontal bottom ink found |
-| 2 | Full-frame low-contrast model-unit grid | **PASS** — 108 px pitch at HD reaching all four borders; grid ink ≈245/255 vs axis ≈51/255 (≈1.10:1 hierarchy) |
-| 3 | Native visible axis arrows near the frame edges, isotropic mapping, body safely inside | **PASS** — tips complete, apexes at HD x = 1413 / y = 26 (0.25-unit inset); ε circle ≈867 px; no ink touches the border across the full 603-frame scan, minimum margin 42 px at HD; first frame complete |
-| 4 | Last frame is the real state, no white/fade, 2.0 s hold | **PASS** — only two white runs (frames 143–150 and 317–324), none after; frame 602 has content and the hold is frozen; terminal marker envelope ≈0.915 > ε ≈0.803, final endpoint 71 px from the top edge |
-
-The review additionally read model start radii ≈0.199 / 0.1006 / 0.0496 and terminal radii
-≈0.896 / 0.907 / 0.915, with each later start escaping later and ε fixed at ≈0.803. These
-are pixel-readback marker-envelope values; the analytic centre norms in §1
-(0.8963 / 0.9025 / 0.9087) are unchanged.
-
-**Non-blocking vision observations and limits.** Grid ink at ≈245/255 is the low end of the
-intended low contrast and may read as faint on a poor projector; the experiment-3 peak frames
-537–541 pass ≈14 px (HD) below the arrowhead base with no overlap; the experiment-2 end
-(frame 316) is the closest border approach at 42 px; grid strokes at the border are
-subpixel/cosmetic; preview strokes are half-density, so stroke judgements should use HD. The
-headless player counter's 608 total / 5 dropped is a player-side artifact while `ffprobe` and
-the full decode agree on 603 frames — both are kept, and no zero-drop claim is made. These
-findings are a scoped visual review, not whole-film mathematical proof and not user
-acceptance.
 
 ## 7. Risks and open points
 
 - **Verification scope.** Tests, cold preview and HD renders, encode/full-decode, a
   natural-speed full playback and the independent HD vision review have all been measured
-  (§6b/§6c). Vision is scoped to the current MP4 for the four user visual items; the code
+  (PROGRESS.md § instability/README.md § 6. Evidence). Vision is scoped to the current MP4 for the four user visual items; the code
   review is scoped to source/spec plus the preview render. Nothing here is a full
   mathematical proof or user acceptance.
 - **Encoded timing is frame-quantised** (§2): measured cuts are 1.000000 / 4.766667 /
@@ -320,40 +260,3 @@ acceptance.
   to the **historical** delivery and is not a current claim. No shared guide, other scene,
   global configuration, git index, branch, stash, commit, push or Slidev work is part of
   this change.
-
-## 8. Nonautonomous teaching review, 2026-11-04
-
-Decision. Retain this film and its autonomous model. Fixed-start-time instability is
-already sufficient to negate stability. Replacing the carrier solely to add a time
-argument would not improve that claim. This film does not represent a system stable at
-every fixed initial time but not uniformly stable.
-
-The source, test file and MP4 are unchanged from §6b. The current MP4 SHA-256 remains
-`7c24751e9601fd2768547643203f95817312dad01730ec1ed7bfe5eb26a6b243`.
-This run did not render a replacement or claim to add visible nonautonomous content.
-
-Fresh checks in this run:
-
-- `PYTHONDONTWRITEBYTECODE=1 python -m pytest . -q -p no:cacheprovider` with the existing
-  `/opt/miniconda3/bin/python3` interpreter returned `10 passed in 1.37s`.
-- Full `ffmpeg -v error -xerror -i instability.mp4 -f null -` decode returned exit 0.
-- `ffprobe` measured H.264 High, yuv420p, 1440×1080, 30 fps, 603 frames, 20.1 s,
-  263020 bytes and no audio.
-- Natural-speed browser playback reached `ended=true`, `error=null`, `currentTime=20.1`.
-  The browser reported 607 presented frames and 0 dropped frames for this run. Its
-  presentation counter is separate from the encoded 603-frame count.
-- Fresh vision review passed on five newly extracted frames n=0,140,316,545,602.
-  It checked fixed tolerance, decreasing initial radii, visible escape, grid and arrows,
-  no text or time rail, and the nonzero final hold. It did not inspect group cuts or
-  verify every encoded frame.
-- Sol mathematician `ClusterMathContract`, reporting runtime `openai-codex/gpt-6.1-sol`,
-  re-read the current source, checked its actual hash and inspected eight current HD
-  keyframes. Its bounded PASS covers the exact flow, fixed-start quantifiers and sampled
-  film meaning. It is not a full-time pixel or continuous-playback certification.
-
-Playback and new keyframes are under `media/nonautonomous_20261104/review/`.
-The shared coordination record is
-`~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-28T05-42-13-561Z_01a18107-c939-70eb-944d-8d5e899108f1/local/nonautonomous-groups-20261104/`.
-Its `m09-retained-math-review.md` and `m09-retained-vision-review.md` preserve the current
-review scopes. M11, M13 and M14 changes remain independently owned and independently
-verified. M15, M16 and a separate non-US counterexample are not claimed as delivered here.

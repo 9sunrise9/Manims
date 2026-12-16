@@ -179,9 +179,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for key in filter(None, (args.spec, args.preview_spec)):
         try:
-            film_utils.resolve_spec(key)
+            spec = film_utils.resolve_spec(key)
         except KeyError as error:
             print(f"FAIL {error}")
+            return 1
+        if spec.frame is None:
+            print(f"FAIL spec {key!r} is scene-owned (frame=None); new_scene needs a registered frame")
             return 1
 
     target = Path(args.out) / directory

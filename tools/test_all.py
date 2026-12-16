@@ -3,8 +3,12 @@
 
 Per-scene ``manim.config`` is process-global, so tests from different scene
 directories cannot share one pytest process.  This runner discovers
-``test_*.py`` files, groups them by parent directory, runs pytest once per
-directory with that directory as cwd, and prints a summary table.
+``test_*.py`` files that contain at least one ``def test_`` or ``class Test``,
+groups them by parent directory, runs pytest once per directory with that
+directory as cwd, and prints a summary table.  Test-named manual scripts with
+no test definitions (for example
+``Lie_bracket_four_step_motion/test_verifier_failure.py``) are skipped, so
+their directory is not reported as a test group.
 
     python3 -B tools/test_all.py
     python3 -B tools/test_all.py --list
@@ -13,6 +17,7 @@ directory with that directory as cwd, and prints a summary table.
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import time
@@ -20,6 +25,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_PARTS = {".git", "achieve", ".omp", "__pycache__", "media"}
+TEST_DEF = re.compile(r"^\s*(?:async\s+)?def\s+test_|^\s*class\s+Test", re.MULTILINE)
+
+
+def has_tests(path: Path) -> bool:
+    """True when a test_*.py file defines a pytest test function or class."""
+    return bool(TEST_DEF.search(path.read_text(errors="ignore")))
 
 
 def discover(root: Path) -> list[Path]:
@@ -27,6 +38,8 @@ def discover(root: Path) -> list[Path]:
     for path in root.rglob("test_*.py"):
         rel = path.relative_to(root)
         if any(part in SKIP_PARTS for part in rel.parts):
+            continue
+        if not has_tests(path):
             continue
         directories.add(path.parent)
     return sorted(directories)

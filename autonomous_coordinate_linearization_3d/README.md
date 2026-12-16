@@ -186,6 +186,7 @@ The page background colour is `utils.PAPER` from the repository-root `utils.py`.
 ## Delivery status
 
 - Final output regenerated with the project config: `media/videos/AutonomousCoordinateLinearization3D.mp4`; H.264, 1800×1200 (3:2), 30 fps, 744 frames, 24.8 s, 5,287,131 bytes.
+- Canonical delivery copy: `AutonomousCoordinateLinearization3D.mp4` in this directory (byte-identical to the render output).
 - Final SHA-256: `9216c6f42f128e95ed3d6f3e969928f5fc195376ebff6dbd76967189a890b694`.
 - Current preview: `media/videos/autonomous_coordinate_linearization_3d_preview.mp4`; 900×600, 15 fps, 372 frames, 24.8 s, regenerated from the final MP4 with `ffmpeg -vf "fps=15,scale=900:600"`.
 - Preview SHA-256: `876540808ea2dca21c7303c74a682e3980622a887812174e0ad2344cfe9bc17b`.
