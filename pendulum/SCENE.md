@@ -93,8 +93,9 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
   the angle between the downward vertical and the rod is degenerate.
 - Arrow annotations (`-k theta` on the damping arrow, `F_t` on the resultant) are
   hidden while their arrows are shorter than `ARROW_LABEL_MIN_LENGTH = 0.18`;
-  arrow lengths stay linear and signed. Arrowheads scale to
-  `min(0.07, 0.25 * abs(length))`.
+  arrow lengths stay linear and signed. Arrowheads use Manim's fixed
+  `tip_length` (0.07 for velocity/friction/gravity, 0.09 for the resultant), so
+  the visible head keeps that extent even when the shaft is shorter.
 - The damping annotation sits next to the moving mass on the side away from the
   rod, the `mg` annotation on the opposite side, and the resultant annotation is
   pushed radially clear, so no two annotations overlap.
