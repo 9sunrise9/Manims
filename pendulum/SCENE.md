@@ -76,13 +76,12 @@ measured with `ffprobe`, never inferred from the command line.
   per-frame integration, the video/model time mapping, and an independent
   physical-torque reference integration.
 - Whole-file decode of the final MP4 with `ffmpeg -xerror` — exit 0.
-- Keyframes from the final MP4 (`t=0.50, 3.50, 5.80, 8.50, 13.00` s, plus the
-  earlier eight-frame pass) inspected: the residual dashed parallelogram lines
-  are gone; the velocity, gravity, centripetal and resultant arrows start on
-  the bob and follow it; the opening frames are the identical opening still,
-  the capture and the shortened balance hold the top, the disturbance ring
-  appears inside the pulse window, the pendulum then falls, damps, and ends at
-  the computed resting state (`theta ~= 1.4101e-4 rad`,
+- Keyframes from the final MP4 (`t=0.50, 3.50, 5.80, 6.40, 8.50, 13.00, 34.70`
+  s) inspected: the residual dashed parallelogram lines are gone; the
+  velocity, gravity, centripetal and resultant arrows start on the bob and
+  follow it; the balance hold sits at the top with the blue pivot cue, the
+  disturbance ring appears inside the pulse window, the pendulum then falls,
+  damps, and ends at the computed resting state (`theta ~= 1.4101e-4 rad`,
   `omega ~= 7.32e-6 rad/s`) with no fade or white frame.
 - Browser playback of this new render was not observable in the headless session; no end-to-end browser observation exists for this render. Whole-file decode is the evidence below.
 - Math verdict: `media/vector-revision-final/math_review.md` (historical render path; not in repo).
@@ -92,29 +91,30 @@ measured with `ffprobe`, never inferred from the command line.
 
 - The theta indicator and its label fade out for `abs(theta) < 0.15 rad`, where
   the angle between the downward vertical and the rod is degenerate.
-- Arrow annotations (`-k theta` on the damping arrow, `F_t` on the resultant) are
-  hidden while their arrows are shorter than `ARROW_LABEL_MIN_LENGTH = 0.18`;
-  arrow lengths stay linear and signed. Arrowheads use Manim's fixed
-  `tip_length` (0.07 for velocity/friction/gravity, 0.09 for the resultant), so
-  the visible head keeps that extent even when the shaft is shorter.
-- The damping annotation sits next to the moving mass on the side away from the
-  rod, the `mg` annotation on the opposite side, and the resultant annotation is
-  pushed radially clear, so no two annotations overlap.
-- Velocity, resultant/damping/gravity/centripetal and disturbance arrows use
-  fixed scales (`VELOCITY_ARROW_SCALE = 0.10`, `FORCE_SCALE = 0.04`,
-  `DISTURBANCE_ARROW_SCALE = 0.624`). Each arrow is linear in its own
-  quantity, so lengths track that quantity exactly, but lengths are **not**
-  comparable across kinds and the figure is not a common-scale force diagram.
-  The net-force arrow shows `F_t * direction + centripetal` (`F_t` is the
-  tangential resultant including control and disturbance inputs). There is no
-  separate control-force arrow: the controller's action is shown by the blue
-  pivot cue, the resultant arrow, and the resulting motion.
+- Arrow lengths stay linear and signed; arrowheads use Manim's fixed
+  `tip_length` (0.07 for velocity/gravity, 0.09 for the resultant), so the
+  visible head keeps that extent even when the shaft is shorter.
+- Only the velocity, gravity, centripetal and resultant arrows are added to the
+  scene. `friction_arrow` and `disturbance_arrow` are still constructed and
+  updated in code (so the damping and disturbance laws remain unit-testable)
+  but are **not** in `self.dynamics`, so no damping or disturbance arrow is
+  drawn; the disturbance is shown only by the fading ring on the bob. The
+  tangential decomposition is not drawn (the dashed parallelogram objects were
+  removed; the unused `_draw_arrow` helper remains in code).
+- Visible arrow scales are fixed (`VELOCITY_ARROW_SCALE = 0.10`,
+  `FORCE_SCALE = 0.04`). Each arrow is linear in its own quantity, so lengths
+  track that quantity exactly, but lengths are **not** comparable across kinds
+  and the figure is not a common-scale force diagram. The net-force arrow shows
+  `F_t * direction + centripetal` (`F_t` is the tangential resultant including
+  control and disturbance inputs). There is no separate control-force arrow:
+  the controller's action is shown by the blue pivot cue, the resultant arrow,
+  and the resulting motion.
 - The view (`FRAME_HEIGHT = 6.3`, width `7.0`) keeps the display radius `2.3` so the
   longer arrows fit; the circle therefore occupies less of the frame than in
   the previous render.
-- Only `l`, `theta` and `mg` are standalone variable labels; `m`, `k` and `g`
-  appear only inside the equation notation, without separate labels. The arrow
-  annotations are `-k theta` (damping) and `F_t` (tangential resultant).
+- Only `l`, `theta` and `mg` are visible labels. The `friction_label` and
+  `force_label` objects (`-k theta`, `F_t`) remain in the dynamics group but
+  their opacity is forced to 0.0 every update, so they never appear on screen.
 - The lecture page is internally inconsistent about damping: its governing
   equation implies `k/(m l) = 0.8`, while the state-space matrix at
   `slides.md:494-500` writes `-k/m` (= `1.2`). This scene follows the governing
