@@ -9,7 +9,7 @@
 
 `DESIGN_NOTES.md` 中 `Lyapunov_surface/提示词.md`、`Lyapunov_surface/设计稿.md` 两节为历史材料；其半归一化 V、固定圆、经过状态点的边界和旧时间轴已过时，本指南及当前源码优先。旧 `LYAPUNOV_SCENE_DESIGN_TEMPLATE.md` 的有用内容归入本文后删除副本；README 引用根指南，不另维护通用规范。
 
-证据简称：**S**＝`Lyapunov_surface/lyapunov_2d_manim.py`，**T**＝同目录 `test_lyapunov_2d_manim.py`，**R**＝`README.md`。行号为本次锚点，后续按函数/测试名定位。本文仅只读核对，未重跑测试、渲染或审片；R 的通过记录不等于本次认证。
+证据简称：**S**＝`Lyapunov_surface/lyapunov_2d_manim.py`，**T**＝同目录 `test_lyapunov_2d_manim.py`，**R**＝`SCENE.md`。行号为本次锚点，后续按函数/测试名定位。本文仅只读核对，未重跑测试、渲染或审片；R 的通过记录不等于本次认证。
 本指南中的文字/公式/读数配方（例如 4.2 的读数行、`Copy-ready visual recipes` 中带标签或方程的写法、日志里获准显示公式的实例）都是**历史记录或按需配方**：只有在用户明确要求该场景显示时才使用，不能作为加标签、加公式或加说明文字的一般许可。默认仍然是不显示标题、解释文字与方程。
 
 ## 2. 用户明确表达的默认偏好
@@ -191,9 +191,9 @@ $$
 | 固定几何、变化描边降低闪烁风险 | T 核对几何/连续性；`RenderedFieldTests` 仅 240×180、40 帧探针，不证明全片。 |
 | 几何与像素验证互补 | `ExteriorShadeTests` 查 Annulus；`RenderedExteriorShadeTests` 是 480×360 压缩时间探针的首/中/末检查；成片另查角落/压缩/层级。 |
 | 固定字槽避免跳位 | S:`MathValue`；T:`ReadoutTests` 检查变号和位数变化；新场景重新预算极值与进位。 |
-| 冻结场积分参数不冒充物理时间 | `ltv_counterexample/README.md` §1，以及 `PROGRESS.md`（§ ltv_counterexample/README.md § 6. 开发记录（2026-10-31））：冻结曲线 `exp(q A(t))x_s` 与真实非自治解不同；亮带相位随物理时钟推进只表示当前冻结场的下游方向，不宣称为物质粒子。区分两类时间是数学口径，32 种子等数值仅为该片参数。 |
-| 真粗体、缓存隔离与预热分别处理 | 同片 README §2，以及 `PROGRESS.md`（§ ltv_counterexample/README.md § 6. 开发记录（2026-10-31））：`\boldsymbol` 字形与普通字形使用独立缓存，首次等待前预热数字、符号、小数点和逗号；放大普通字体不是加粗。控制多边形周长不是墨迹面积或粗细，已删除无效周长阈值，不以调阈值代替正确度量；nominal 字号不冒称像素实测。 |
-| 动态背景避让须检查点与绘制弦 | 同片 README §1、§5，以及 `PROGRESS.md`（§ ltv_counterexample/README.md § 6. 开发记录（2026-10-31））：先更新当前标签盒，再做 Liang–Barsky 点/弦判交；截断后不跨遮去区重连，亮带的实际弦也需判交。只避让背景，不靠切断真实轨迹或修改模型解消除遮挡；本片仅保留最长连续段，具体余量与采样数不推广。 |
+| 冻结场积分参数不冒充物理时间 | `ltv_counterexample/SCENE.md` §1，以及 `PROGRESS.md`（§ ltv_counterexample/SCENE.md § 6. 开发记录（2026-10-31））：冻结曲线 `exp(q A(t))x_s` 与真实非自治解不同；亮带相位随物理时钟推进只表示当前冻结场的下游方向，不宣称为物质粒子。区分两类时间是数学口径，32 种子等数值仅为该片参数。 |
+| 真粗体、缓存隔离与预热分别处理 | 同片 README §2，以及 `PROGRESS.md`（§ ltv_counterexample/SCENE.md § 6. 开发记录（2026-10-31））：`\boldsymbol` 字形与普通字形使用独立缓存，首次等待前预热数字、符号、小数点和逗号；放大普通字体不是加粗。控制多边形周长不是墨迹面积或粗细，已删除无效周长阈值，不以调阈值代替正确度量；nominal 字号不冒称像素实测。 |
+| 动态背景避让须检查点与绘制弦 | 同片 README §1、§5，以及 `PROGRESS.md`（§ ltv_counterexample/SCENE.md § 6. 开发记录（2026-10-31））：先更新当前标签盒，再做 Liang–Barsky 点/弦判交；截断后不跨遮去区重连，亮带的实际弦也需判交。只避让背景，不靠切断真实轨迹或修改模型解消除遮挡；本片仅保留最长连续段，具体余量与采样数不推广。 |
 | 标签检查覆盖全显示区间 | 旧参考标签与其它圆交叉的布局/例外已淘汰；迁移碰撞检查方法，不迁移遮挡许可。 |
 | 大场景编辑使用新鲜快照 | 同一文件仅一个写入者；按函数/常量定位并在编辑前读取完整目标块。将同一逻辑的非重叠修改合并；下一次独立编辑前重新读取目标块，行号/hash 仅对当前快照有效。锚点失败时先读错误、检查当前源码及是否部分应用，再从新快照重建剩余补丁；不猜行号或扩大旧范围。 |
 | 按职责组织文件 | 优先复用现有区段与 helper；仅当职责稳定、接口清晰且确有独立复用或测试需求时才抽取模块，不因文件较长或锚点失败而拆分。 |
@@ -444,7 +444,7 @@ PHASEPLANE-20261029-ULHOLD / 2026-10-29：
 可迁移规则：把文字块移进原本有背景元素的空白角时，先算实际包围盒，再只删**真正相交**的背景元素（按盒外扩一个显式净空常量判定），不要用不透明底板或整列/整片遮罩，也不要为了避让而改网格或向量长度；这类一次性判交内联在唯一调用点，不为单次使用抽 helper；若成片末段被要求"停在真实状态上"，直接删掉 remove+wait 的白帧段（不是淡出），并把契约测试从"白段时长"改为"末帧仍是完整构图、$\tau$ 不重置、无 remove、总时长正确"。
 适用范围：仅 M02 本场景的实例参数与本次授权；"左上系统方程 + 单支场箭头避让"不推广为其它场景默认；无末段白帧自 2026-11-01 起为全局默认；不改动第 2 节默认偏好与第 4 节 Lyapunov 2D 快照。
 置信度 / 状态：已确认——源码与测试已改并实际运行 12 passed（内联后复跑）；成片由内联前的等价源码渲染，已实测规格、哈希、全片解码、逐帧空白扫描、末帧点位置与方程像素，且内联后场箭头几何与渲染时逐点全等。未做独立视觉代理审核，未做 Slidev 嵌入，未提交 Git。
-替代旧规则 ID：本场景上一条中"方程置于右上（`to_corner(UR)`）""15.0 s / 450 帧""末段 0.5 s 纯白硬切 + `remove(*mobjects)`""24 支场箭头"等表述作废，现行值以本条与 phase_plane/README.md 为准。失效条件：用户要求把方程移回右上、恢复末段白帧，或改画幅/时长/场网格。
+替代旧规则 ID：本场景上一条中"方程置于右上（`to_corner(UR)`）""15.0 s / 450 帧""末段 0.5 s 纯白硬切 + `remove(*mobjects)`""24 支场箭头"等表述作废，现行值以本条与 phase_plane/SCENE.md 为准。失效条件：用户要求把方程移回右上、恢复末段白帧，或改画幅/时长/场网格。
 ```
 
 ```text
@@ -485,19 +485,19 @@ M01-20261029-ARROWSHIFT / 2026-10-29：
 
 ```text
 PHASEPLANE-20261029-DOWNSHIFT / 2026-10-29：
-场景与版本：Manims/phase_plane，M02PhasePlane；最终源码 SHA-256 36cc4f639dc0cc72635ba3b2ec0dcf557bdfea83531823c66d2d4822ae9aef7c，测试 SHA-256 6978db31c61e09402c6797a07b3840600af31af90ef82af0952f7b180dd01ee8；成片 phase_plane/m02_phase_plane.mp4，SHA-256 e66fe8f92d953de3ac1d28bdf2d48ce785ab43da09ebc56f4a159f2da54fed90（757829 B / H.264 / yuv420p / 1440×1080 / 30 fps / 435 帧 / 14.500 s / 无音轨）。详细开发与交付记录见 phase_plane/README.md。
+场景与版本：Manims/phase_plane，M02PhasePlane；最终源码 SHA-256 36cc4f639dc0cc72635ba3b2ec0dcf557bdfea83531823c66d2d4822ae9aef7c，测试 SHA-256 6978db31c61e09402c6797a07b3840600af31af90ef82af0952f7b180dd01ee8；成片 phase_plane/m02_phase_plane.mp4，SHA-256 e66fe8f92d953de3ac1d28bdf2d48ce785ab43da09ebc56f4a159f2da54fed90（757829 B / H.264 / yuv420p / 1440×1080 / 30 fps / 435 帧 / 14.500 s / 无音轨）。详细开发与交付记录见 phase_plane/SCENE.md。
 用户要求 / 批准状态：用户明确确认只缩小底部留白，图形整体下移 0.30 场景单位，左上公式固定，不再做其它视觉修改；随后要求补开发记录。保留此前已批准的加强样式、14.5 s 无白尾结局、1 s 真实末态定格及无底部进度条。**本场景授权的是 0.30 下移量、左上公式固定与 23 支场箭头保留**；无白尾与无底部进度条自 2026-11-01 起为全局默认。
 具体观察：DIAGRAM_DOWN_SHIFT=0.30 仅在 _build_axes 中调用 axes.shift(DOWN * DIAGRAM_DOWN_SHIFT) 一次；轴名经轴端定位，其余图形与动态更新经 axes.c2p 统一映射。系统方程独立 to_corner(UL, buff=0.30)，不随图形移动。按实现阶段像素检查，最低墨迹由 y=967 到 y=1003，底边留白约 113→77 px，方程墨迹包围盒保持 (36,36)–(341,188)，无裁切。为保持“除整体下移外无其它修改”，场箭头判交盒的 bottom/top 同减 0.30，保留原先的 23 支箭头集合；这是一块随图形平移的保留避让区，不应表述为该被省略箭头在下移后仍与固定公式实际重叠。
 证据：当前源码 phase_plane/m02_phase_plane.py:60（下移量）、:106–111（14.5 s 时序）、:252–262（线性运动后保留 1 s hold）、:286（统一平移）、:299–307（固定左上公式）、:310–347（保留箭头集合）。最后一次实现阶段运行 /opt/miniconda3/bin/python3 -m pytest phase_plane -q → 12 passed（1.60 s，6 条既有 tip.set_points 弃用警告）；Manim 渲染、ffmpeg 全片解码 exit 0。独立视觉审核 PASS，抽查首段、运动段及末态，确认公式固定、底部有安全留白、无裁切/进度条、末态非白。本次记录阶段只读复核源码、三文件 SHA-256 与 ffprobe 规格；未重跑测试或渲染。
 可迁移规则：只要求压缩某侧留白而保留比例和相对布局时，在拥有坐标映射的单一边界施加平移，避免分别挪动轴、静态轨道与 updater；明确哪些固定画幅元素不跟随移动。若要求视觉元素集合不变，保留避让区与实际文字碰撞区的含义须在记录中区分。
 适用范围：仅 M02 的 0.30 下移量、左上公式固定及 23 支箭头保留决策；不修改全局默认或其它场景。
 置信度 / 状态：实现、测试、渲染和解码证据已记录，独立视觉采样审核通过；不是全片连续目视播放或数学终审。用户要求本轮收束，未提交/推送/Slidev 集成；用户目录改名与其它本地变更保持原样。
-替代旧规则 ID：本条替代 PHASEPLANE-20261029-ULHOLD 的成片/源码/测试哈希、原点居中构图与相交避让的当前语义；其 14.5 s、左上公式与无白尾契约继续有效。PHASEPLANE-20261029-EQTYPO 的右上公式、15 s 与白尾仅作历史；此前“未做独立视觉代理审核”不代表本轮状态。当前交付以本条和 phase_plane/README.md 为准。
+替代旧规则 ID：本条替代 PHASEPLANE-20261029-ULHOLD 的成片/源码/测试哈希、原点居中构图与相交避让的当前语义；其 14.5 s、左上公式与无白尾契约继续有效。PHASEPLANE-20261029-EQTYPO 的右上公式、15 s 与白尾仅作历史；此前“未做独立视觉代理审核”不代表本轮状态。当前交付以本条和 phase_plane/SCENE.md 为准。
 ```
 
 ```text
 ORIGIN-20261030-CENTER-DERIVATION / 2026-10-30：
-场景与版本：origin_reduction/origin_reduction.py，OriginReduction；成片 origin_reduction/origin_reduction.mp4。最新版本只放大点旁 x* 标识：nominal font_size 22→32，坐标对仍 22，方程及关系式 30，右下偏移 (0.24,-0.24) 不变。成片 SHA-256 95c05ea11ff7f7e4861935bbf729d507ea1a1279977e6e7051f8a30fa01a9653；源码 SHA-256 1d063a2470358634da9bd940a1e89e3ef29efb2cb880815caaaced7cc284d635。完整资产指纹与复现入口见 origin_reduction/README.md。
+场景与版本：origin_reduction/origin_reduction.py，OriginReduction；成片 origin_reduction/origin_reduction.mp4。最新版本只放大点旁 x* 标识：nominal font_size 22→32，坐标对仍 22，方程及关系式 30，右下偏移 (0.24,-0.24) 不变。成片 SHA-256 95c05ea11ff7f7e4861935bbf729d507ea1a1279977e6e7051f8a30fa01a9653；源码 SHA-256 1d063a2470358634da9bd940a1e89e3ef29efb2cb880815caaaced7cc284d635。完整资产指纹与复现入口见 origin_reduction/SCENE.md。
 开发会话：OMP session 01a18846-e0f1-77bb-be10-190e93a69938；归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-29T15-28-28-913Z_01a18846-e0f1-77bb-be10-190e93a69938.jsonl。已用归档内本次用户请求核对，不以 Rex session 或子代理任务名替代。
 用户要求 / 批准状态：明确要求全程居中深色主轴、仅旧轴虚影随坐标纸平移、紧凑等比例构图、LaTeX 轴名、左上两分量各一行且左对齐、持续显示 bar{x}=x-x*、平移过程中保持匹配推导、点旁动态坐标且无引线、x* 标识放大、末帧保留。仅为本片例外；方程底板的遮挡实现属于制作决策，不表述为用户单独批准。
 数学与时钟：x*=(2,1)，A=-0.3I+J，初始偏差 (0.6,0.2)，精确解 z(tau)=exp(-0.3tau)R(tau)z0。固定目标 bar{x}=x-x* 与中间显示 w_eta=x-eta*x* 必须区分。屏幕映射唯一为 1.8(x-eta*x*)；固定深色十字表示显示坐标架，旧物理轴虚影、网格及点使用共同映射。0–1.3 s 静；1.3–7.3 s eta 线性 0→1，推导前 4 s 并行、后 2 s 保持，tau=0；7.3–13.3 s tau 线性 0→2.4，速率 0.4；13.3–14.3 s 冻结。保留 72 段完整已走过尾迹，末态非零，不吸附原点。
@@ -523,7 +523,7 @@ LTV-20261031-FIELD-BOLD / 2026-10-31：
 
 ```text
 M03-20261031-THREEPASS-BOLD / 2026-10-31：
-场景与版本：continuous_dependence/m03_continuous_dependence.py，M03ContinuousDependence；最终三遍、无组间白场、满画幅网格、真粗体版。源码 SHA-256 b9e1c72056d937b500c06eeace3729fe38dea606cb883b9632d122ea0798461d；成片 m03_continuous_dependence.mp4，SHA-256 54a25e46b461c794b77888a8f8dea86d673f26ae6432d68c4588a34a2a3cbcb9。完整指纹、复现命令与演进见 `PROGRESS.md`（§ continuous_dependence/DEV_NOTES.md）、README.md。
+场景与版本：continuous_dependence/m03_continuous_dependence.py，M03ContinuousDependence；最终三遍、无组间白场、满画幅网格、真粗体版。源码 SHA-256 b9e1c72056d937b500c06eeace3729fe38dea606cb883b9632d122ea0798461d；成片 m03_continuous_dependence.mp4，SHA-256 54a25e46b461c794b77888a8f8dea86d673f26ae6432d68c4588a34a2a3cbcb9。完整指纹、复现命令与演进见 `PROGRESS.md`（§ continuous_dependence/DEV_NOTES.md）、SCENE.md。
 开发会话：父 OMP session 01a187b4-e925-7646-9af3-4cde313315e9；归档 ~/.omp/agent/sessions/-Documents-Code.nosync-Manims/2026-10-29T12-49-02-757Z_01a187b4-e925-7646-9af3-4cde313315e9.jsonl。已由 PI_SESSION_FILE、session header 及用户记录请求 5b0a6620（2026-10-31T00:54:42.223Z）核对，不以子代理 ID 代替。
 用户要求 / 批准状态：先只读审查，后明确授权执行并重新组织数学叙事；新增第三组、左上方程/实时值、数学轴名、点旁 y(τ)/z(τ)、更密且铺满画面的网格、粗线与大号真粗体；取消底部时间轨、白尾及组间白场。用户明确不走更长实际轨道、不移动坐标纸。仅为本片授权，非最终成片主观验收。
 数学与时钟：dot x=(0.2I+J)x，y0=(1,0)，T=4，epsilon=0.4，delta=0.2exp(-0.8)，u=(1,1)/sqrt(2)；三个初值差分别 delta*u、2delta*u/3、delta*u/3。同一 τ 的连接线比较当前状态；窗末误差 0.2、0.4/3、0.2/3。样例不是全初值证明，连续依赖不是稳定性。每遍运动 3.5 s，速率 8/7；A/B/C 从影片 0/5.2/9.9 s 开始，各自重置 τ，无倒放或补间物理运动；13.9–14.6 s 保留 C 终态，全片 438 帧无白场。
@@ -546,8 +546,8 @@ STYLE-20261101-UNIFIED-FRAME / 2026-11-01：
 ```
 ```text
 M11-20261102-GRID / 2026-11-02：
-场景与版本：Manims/local_exponential_stability，LocalExponentialStability 相平面网格版；源码 SHA-256 809b07124b3d45784153aa0e5bc8f15881ec79ce58981c29dc5695dd05a3d8ac，测试 SHA-256 f35d720c9cd87d2d9d2ec02279e5874bb4d464f6e6e8070c9ae6917beda86a73；成片 local_exponential_stability.mp4 SHA-256 ec82a8a0c67557c1ce8a54e0884c2871b3b64e38f3cf0693a20b509b8c713165（1920×1080 / 30 fps / 267 帧 / 8.9 s，H.264 High / yuv420p / 无音轨）；预览 SHA-256 d45513b4c3a1543ea8634ac2ea491f2d28ae62e6e6f9054cedbc43715b78c77b；距离片未改（afde8ea42929557a6e16a42b6a50f9416a3826a47aa94e107d3fecb25fbdcf1f）；完整指纹、复现命令与验证范围见 local_exponential_stability/README.md §11/§12。
-开发会话：同 README §12 第一条（ID/归档路径/条目 368d168a）。
+场景与版本：Manims/local_exponential_stability，LocalExponentialStability 相平面网格版；源码 SHA-256 809b07124b3d45784153aa0e5bc8f15881ec79ce58981c29dc5695dd05a3d8ac，测试 SHA-256 f35d720c9cd87d2d9d2ec02279e5874bb4d464f6e6e8070c9ae6917beda86a73；成片 local_exponential_stability.mp4 SHA-256 ec82a8a0c67557c1ce8a54e0884c2871b3b64e38f3cf0693a20b509b8c713165（1920×1080 / 30 fps / 267 帧 / 8.9 s，H.264 High / yuv420p / 无音轨）；预览 SHA-256 d45513b4c3a1543ea8634ac2ea491f2d28ae62e6e6f9054cedbc43715b78c77b；距离片未改（afde8ea42929557a6e16a42b6a50f9416a3826a47aa94e107d3fecb25fbdcf1f）；完整指纹、复现命令与验证范围见 local_exponential_stability/SCENE.md §11/§12。
+开发会话：同 SCENE.md §12 第一条（ID/归档路径/条目 368d168a）。
 用户要求 / 批准状态：用户要求给稳定性相平面片加满幅低对比网格，并随后要求“记录进展、session id，更新样式指南”——本条授权记录阶段在场景目录之外增量编辑根指南（与 LTV 条目先例口径一致）；实现阶段仅改本场景。仅为本片授权；用户教学效果验收未做。
 具体观察与可迁移规则（四条，对应 evidence 的四个新事实）：(1) 网格端点的等距量化：`floor` 取整会留出小于一格距的端带，竖线满高可令四边仍有墨迹但横线族不到顶/底；验收按族逐像素计数。(2) `VGroup` 包围盒假通过：一族格线可撑满整族 bbox，使边界断言对另一族失效；逐族断言 + 像素墨迹计数。(3) 编码色彩平化：#E4E9EC 2 px 细线在 yuv420p 4:2:0 下呈中性 (240,240,240)、对比 ~6%；色彩规格以源码/无损渲染为准，视觉验收以编码后像素为准，不在编码后追色相。(4) 静态背景网格只构造一次、不入 updater，z 置于全部运动对象与标签之下；无固定面板时不得发明面板裁切；多渲染对比以确定性图层为基准（场线层跨渲染有轻微差异，属本次观察）。
 证据：19 passed / 20.01 s；×3 全解码 exit 0；单片正常速率播放自然结束 8.9 s；审查代理链 M11GridReview/M11Readme/M11FinalReadmeRecheck/M11FinalVision/M11GridVision 及各自范围声明；本次记录阶段只写两份文档，未重跑测试/渲染/解码。
@@ -584,7 +584,7 @@ M11-20261102-GRID / 2026-11-02：
    ```bash
    python3 -B tools/check_delivery.py <final-mp4> --spec <key> --decode
    ```
-6. 需要粘贴 README 表格行时追加 `--readme-block`：
+6. 需要粘贴 SCENE.md 表格行时追加 `--readme-block`：
    ```bash
    python3 -B tools/check_delivery.py <final-mp4> --spec <key> --readme-block
    ```

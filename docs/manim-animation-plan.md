@@ -199,7 +199,7 @@ p_4=\phi_{-h}^{Y}\circ\phi_{-h}^{X}\circ\phi_h^{Y}\circ\phi_h^{X}(p_0)
 | 当前仓库 | \(X=(1,0),Y=(1,1+x),h=0.75\)；\(\phi_s^Y(x,y)=(x+s,y+(1+x)s+s^2/2)\) | \((0,0),(h,0),(2h,h+\tfrac32h^2),(h,h+\tfrac32h^2),(0,h^2)\) | \(p_4-p_0=(0,h^2)=(0,0.5625),\ [X,Y]=(0,1)\) |
 | 课程保留副本 | \(X=(1,0),Y=(0,1+0.6x),h=1\)；\(\phi_s^Y(x,y)=(x,y+s(1+0.6x))\) | \((0,0),(1,0),(1,1.6),(0,1.6),(0,0.6)\) | \(p_4-p_0=(0,0.6h^2)=(0,0.6),\ [X,Y]=(0,0.6)\) |
 
-当前仓库四段的完整路径为：\(+X:(\lambda,0)\)；\(+Y:(h+\lambda,(1+h)\lambda+\lambda^2/2)\)；\(-X:(2h-\lambda,h+\tfrac32h^2)\)；\(-Y:(h-\lambda,h+\tfrac32h^2-(1+h)\lambda+\lambda^2/2)\)。当前版本的 \(+Y,-Y\) 段通常为曲线；课程副本因 \(Y\) 不改变 \(x\) 而走直线。表中两个指定仿射例的 \(p_4-p_0\) 都是精确残差；它表示终点减起点的位移向量，不是第五段运动或括号向量场本身。两模型须分开（当前：\(Y=(1,1+x)\)；课程副本：\(Y=(0,1+0.6x)\)），见 `Lie_bracket_four_step_motion/README.md:1–22` 与 `../Nonlinear_course/Manims/Lie_bracket_four_step_motion/README.md:3–26`。只依据解析模型，未审看 MP4。
+当前仓库四段的完整路径为：\(+X:(\lambda,0)\)；\(+Y:(h+\lambda,(1+h)\lambda+\lambda^2/2)\)；\(-X:(2h-\lambda,h+\tfrac32h^2)\)；\(-Y:(h-\lambda,h+\tfrac32h^2-(1+h)\lambda+\lambda^2/2)\)。当前版本的 \(+Y,-Y\) 段通常为曲线；课程副本因 \(Y\) 不改变 \(x\) 而走直线。表中两个指定仿射例的 \(p_4-p_0\) 都是精确残差；它表示终点减起点的位移向量，不是第五段运动或括号向量场本身。两模型须分开（当前：\(Y=(1,1+x)\)；课程副本：\(Y=(0,1+0.6x)\)），见 `Lie_bracket_four_step_motion/SCENE.md:1–22` 与 `../Nonlinear_course/Manims/Lie_bracket_four_step_motion/README.md:3–26`。只依据解析模型，未审看 MP4。
 
 ### 5. 相对阶：输入首次进入哪阶输出导数
 

@@ -5,11 +5,11 @@ accepted.** The 2026-11-01 unified visual requirements — no bottom time rail, 
 low-contrast model-unit grid, native visible arrows near the frame edges with an isotropic
 safe body, and a real final state with no white/fade — are implemented in `instability.py`.
 The current sources, tests and config, the cold preview and HD renders, the encode/decode,
-the full-file playback and the frame-level cuts are recorded in PROGRESS.md（§ instability/README.md § 6. Evidence）; that section maps the four user
+the full-file playback and the frame-level cuts are recorded in PROGRESS.md（§ instability/SCENE.md § 6. Evidence）; that section maps the four user
 visual items to the independent HD vision PASS on the current MP4 (SHA-256 `7c24751e…`).
-The code review remains scoped to the earlier source/spec and preview render. PROGRESS.md（§ instability/README.md § 8. Nonautonomous teaching review, 2026-11-04） records
+The code review remains scoped to the earlier source/spec and preview render. PROGRESS.md（§ instability/SCENE.md § 8. Nonautonomous teaching review, 2026-11-04） records
 the fresh 2026-11-04 preservation checks and bounded Sol mathematical review of this
-unchanged film. No user acceptance is claimed. PROGRESS.md（§ instability/README.md § 6a. Historical delivery — superseded, not current evidence） remains historical evidence only.
+unchanged film. No user acceptance is claimed. PROGRESS.md（§ instability/SCENE.md § 6a. Historical delivery — superseded, not current evidence） remains historical evidence only.
 
 ## 1. Mathematical contract
 
@@ -118,7 +118,7 @@ clip; the frame-derived 113/30 = 3.766667 s is used here, not the metadata value
   directions. Vertical lines span exactly the full 10.8-unit frame height and horizontal
   lines exactly the full 14.4-unit frame width, so the guides cover all four edges; grid
   positions themselves are strictly inside the frame. Line end-cap stroke pixels can reach
-  the border subpixel/cosmetically (see the vision border note in PROGRESS.md § instability/README.md § 6. Evidence and §7). There is no text
+  the border subpixel/cosmetically (see the vision border note in PROGRESS.md § instability/SCENE.md § 6. Evidence and §7). There is no text
   panel, so the grid needs no keep-out cut.
 - **Axes:** two thin dark-grey (`#333333`) lines of stroke width 2.5 with a small solid
   origin dot; no ticks, no numbers, no text. Native `Line.add_tip` arrowheads
@@ -216,14 +216,14 @@ current visual artifacts and act as the delivery/preview thumbnails.
 (`0…tau_end`); it does not directly inspect the per-frame updater slice. The lifecycle
 probe stubs `play`/`wait`/`add`, so it verifies the schedule, cover count and
 single-tracker wiring, not Manim's animation machinery or the rendered pixels. The real
-render, decode and playback in PROGRESS.md（§ instability/README.md § 6. Evidence） are what cover those paths.
+render, decode and playback in PROGRESS.md（§ instability/SCENE.md § 6. Evidence） are what cover those paths.
 
 
 ## 7. Risks and open points
 
 - **Verification scope.** Tests, cold preview and HD renders, encode/full-decode, a
   natural-speed full playback and the independent HD vision review have all been measured
-  (PROGRESS.md § instability/README.md § 6. Evidence). Vision is scoped to the current MP4 for the four user visual items; the code
+  (PROGRESS.md § instability/SCENE.md § 6. Evidence). Vision is scoped to the current MP4 for the four user visual items; the code
   review is scoped to source/spec plus the preview render. Nothing here is a full
   mathematical proof or user acceptance.
 - **Encoded timing is frame-quantised** (§2): measured cuts are 1.000000 / 4.766667 /

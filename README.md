@@ -23,7 +23,7 @@ For each approved video handoff, render and review it in this repository, copy t
 
 ## Current animation sources
 
-- `limit_cycle_attraction/README.md` — seven-state Van der Pol limit-cycle source, 13 scene contract tests and independent verifier. The updated 41-second MP4 uses 16 fixed-geometry streamlines initially and 64 from scene time 30; markers retain their staggered schedule and one-second stationary holds.
+- `limit_cycle_attraction/SCENE.md` — seven-state Van der Pol limit-cycle source, 13 scene contract tests and independent verifier. The updated 41-second MP4 uses 16 fixed-geometry streamlines initially and 64 from scene time 30; markers retain their staggered schedule and one-second stationary holds.
 The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`, referenced by `Nonlinear_course/slidev/Lecture1/slides.md:1152`. The destination is a silent H.264, 1440×1080, 30 fps, 41-second file (3,068,064 bytes); its SHA-256 is `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`, matching the source render. The deck was not built and browser playback was not verified. The LaSalle preview remains an unapproved working render (its folder is now `achieve/lasalle_invariance/`).
 
 ## Archived black-background sources (`achieve/`)

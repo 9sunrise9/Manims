@@ -9,7 +9,7 @@
 default check is width, height and frame rate against ``--spec`` (a registry key
 from ``utils.SPECS``) or ``--expect WxH@fps``, which are mutually exclusive;
 ``--decode`` adds a full ``ffmpeg -xerror`` decode, and ``--readme-block`` prints
-the README table row.
+the SCENE.md table row.
 
 Only the encoded facts are checked: width, height and frame rate.  ``Spec.frame``
 is a scene-unit contract (the Manim frame the scene draws in); an encoded file
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--expect", help="explicit WxH@fps when the spec is not registered")
     parser.add_argument("--role", choices=("delivery", "preview"), help="expected spec role")
     parser.add_argument("--decode", action="store_true", help="decode the whole file (ffmpeg -xerror)")
-    parser.add_argument("--readme-block", action="store_true", help="print the README table row")
+    parser.add_argument("--readme-block", action="store_true", help="print the SCENE.md table row")
     args = parser.parse_args(argv)
 
     try:

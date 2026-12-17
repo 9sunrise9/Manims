@@ -98,7 +98,7 @@
 
 1. **M13 竖版是主要版面风险。** 合成片 8:9，不是 16:9。等比按幻灯片内容区高度容纳时，会变窄且两侧留白，视频内数字/标签显著缩小；独立页也不能自动保证可读。先按当前原片独立页 + 原生全屏入口验实际投影/浏览器字号。若仍不可读，再请用户决定是否允许用两支源片重排为横版教学页；不得先裁切、拉伸或改动已批准的上下结构。
 2. **M11 两片并排有标签缩小风险。** 同页只留短标题/一句局部条件，其余解说放讲稿；保留每片全屏入口，核对圆/标签及距离上界可辨。如果并排无法读清，再讨论拆成相邻两页，当前六张新页的统计不含这一备选。
-3. **M07 当前最终记录已补齐。** `moving_reference/README.md:940–1005` 记录当前 e72edd4d… 的代码、数学、视觉 PASS 及播放；不能继续引用早期“最终复核缺失”的历史状态。仍披露旧幽灵轴在约 4.2 s 的一帧箭尖隐藏和小线段残留；固定新轴不受影响。
+3. **M07 当前最终记录已补齐。** `moving_reference/SCENE.md:940–1005` 记录当前 e72edd4d… 的代码、数学、视觉 PASS 及播放；不能继续引用早期“最终复核缺失”的历史状态。仍披露旧幽灵轴在约 4.2 s 的一帧箭尖隐藏和小线段残留；固定新轴不受影响。
 4. **M14 不采用旧审查子会话作为现状。** 当前正式片 SHA 为 452f7b12…，不是旧纯旋转，也不是更早 Duffing 哈希。README:88–90 仍明确最终小改后独立 reviewer 重审受额度阻断；不宣称当前哈希独立 reviewer 最终 PASS。
 5. **风格差异如实保留。** M14、M13 当前 README 明示无坐标网格；M11 距离片也未加网格，而 M11 相图片已加。不能统称全部片已符合统一网格规范；本次规划不擅自补网格或改视频。实施发布前记录保留现版的决定，需返工则另行授权。
 6. **播放与导出**：沿用现有 SlidevVideo，`object-fit: contain`，不拉伸；控制条、进入页重置、离页暂停、`preload="metadata"`；按需完整播放而非默认无限循环。PDF 使用当前正式片的代表性静帧，不把浏览器偶然暂停帧当固定海报；不删除旧图片，静态输出仍可复用。
@@ -147,7 +147,7 @@
 | Lecture2_3 p14 / p25 / p30 / p91 | 370–388 / 652–679 / 931–951 / 2368–2386 |
 | Lecture4 p11 / p13 / p14 / p21 / p22 | 234–253 / 269–286 / 287–307 / 426–451 / 452–471 |
 
-当前资产合同：各主题 README；重点版本为 `local_exponential_stability/README.md:286–333`、`global_exponential_stability/README.md:144–162`、`moving_reference/README.md:940–1005`、`uniform_stability/README.md:1–102`。
+当前资产合同：各主题 README；重点版本为 `local_exponential_stability/SCENE.md:286–333`、`global_exponential_stability/SCENE.md:144–162`、`moving_reference/SCENE.md:940–1005`、`uniform_stability/SCENE.md:1–102`。
 
 本轮原始核对工件：`local://current-slide-pages-20261104.json`、`local://current-embedded-videos-20261104.json`、`local://animation-inventory-20261104.json`、`local://animation-decode-20261104.json`。这是会话工件指针，非需发布的课件资源路径。
 

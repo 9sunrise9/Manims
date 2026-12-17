@@ -1,11 +1,12 @@
 # PROGRESS — 全仓研制进展与开发记录
 
-本文件是仓库内所有动画目录的研制进展、开发记录、修订与被取代历史章节的唯一汇总。各节按原相对路径命名，正文逐字摘自原文件；原文件已删除，现行契约与命令见各自 README。
+本文件是仓库内所有动画目录的研制进展、开发记录、修订与被取代历史章节的唯一汇总。各节按原相对路径命名，正文逐字摘自原文件；原文件已删除，现行契约与命令见各自 `SCENE.md`。
 
 归档正文逐字保留，其中仍按原目录书写的相对链接（如 `../docs/…`、`validation.md`、`global_stability/videos/…`）不再按此处位置解析；需要这些文档时用顶部目录定位同名小节。
 
 > 2026-12-16：目录 `stability_definatone/` 已改名为 `stability_definition/`；目录与小节标题使用新路径，归档正文保留原路径。
 > 2026-12-16：目录 `Laypnuov_surface/` 已改名为 `Lyapunov_surface/`；目录与小节标题使用新路径，归档正文保留原路径。
+> 2026-12-17：各动画目录的 `README.md` 已改名为 `SCENE.md`；目录与小节标题使用新文件名，归档正文保留旧写法。
 
 ## 目录
 
@@ -3305,7 +3306,7 @@ full-length continuous-motion proof, and Slidev integration (not requested).
 
 # 附录：README 中移出的历史章节
 
-## continuous_dependence/README.md § 三遍版本变更摘要
+## continuous_dependence/SCENE.md § 三遍版本变更摘要
 
 ## 三遍版本变更摘要
 
@@ -3323,7 +3324,7 @@ full-length continuous-motion proof, and Slidev integration (not requested).
 - 旧版本白场为 156–164 与 306–329；前一三遍版本实测白场为 156–164 与 306–314。当前直接剪辑版无任何白场，逐帧扫描结果见本轮验收记录。
 
 
-## equilibrium_constant/README.md § 历史：r1.3 旧版面证据（不对应 r1.4 几何）
+## equilibrium_constant/SCENE.md § 历史：r1.3 旧版面证据（不对应 r1.4 几何）
 
 ### 历史：r1.3 旧版面证据（不对应 r1.4 几何）
 
@@ -3349,7 +3350,7 @@ full-length continuous-motion proof, and Slidev integration (not requested).
   未做 Slidev 引用/内嵌、deck 构建与静态导出。
 
 
-## feedback_linearization_closed_loop/README.md § 历史版本记录
+## feedback_linearization_closed_loop/SCENE.md § 历史版本记录
 
 ## 历史版本记录
 
@@ -3358,7 +3359,7 @@ full-length continuous-motion proof, and Slidev integration (not requested).
 独立 Manim 场景 `FeedbackLinearizationClosedLoop`。在 X 相平面用 **随坐标一起变换的背景坐标网** + \(F_s\) **拧歪坐标轴** 先跑闭环轨迹与动点；再 \(s:1\to0\) **还原**到直立 X 轴（旧轨保留成欧氏像）；最后运动点从各 \(x_0\) **重跑**（只显点）。此目录独立运行，不导入 `feedback_linearization_warp`。
 
 
-## feedback_linearization_warp/README.md § 历史版本记录
+## feedback_linearization_warp/SCENE.md § 历史版本记录
 
 ## 历史版本记录
 
@@ -3368,7 +3369,7 @@ Manim scene `FeedbackLinearizationWarp` — 欧式闭环抛物相轨经同伦 \(
 正式成片：`feedback_linearization_warp.mp4`（1920×1080、30 fps）。配套：`MATH_DERIVATION.md`、`DEV_NOTES.md`、`REVISION_20261018.md`。
 
 
-## global_exponential_stability/README.md § 9. 历史交付与验证证据
+## global_exponential_stability/SCENE.md § 9. 历史交付与验证证据
 
 ## 9. 历史交付与验证证据
 
@@ -3414,7 +3415,7 @@ ffmpeg -y -v error -i media/decay-release/videos/global_exponential_stability/72
 ```
 
 
-## hysteresis/README.md § 8. Development record
+## hysteresis/SCENE.md § 8. Development record
 
 ## 8. Development record
 
@@ -3457,7 +3458,7 @@ untouched. No row in this table is a playback acceptance.
 - **归档边界**：仅补充开发记录并核对旧成片哈希；未做 Slidev 集成、提交或推送。
 
 
-## instability/README.md § 6a. Historical delivery — superseded, not current evidence
+## instability/SCENE.md § 6a. Historical delivery — superseded, not current evidence
 
 ### 6a. Historical delivery — superseded, not current evidence
 
@@ -3489,7 +3490,7 @@ current build. The old README's scoped-PASS wording, its derived ≤0.08 px chor
 its per-frame cut table are likewise historical.
 
 
-## local_exponential_stability/README.md § 历史记录（以下各节均已被上节取代，仅作沿革）
+## local_exponential_stability/SCENE.md § 历史记录（以下各节均已被上节取代，仅作沿革）
 
 ---
 
@@ -3508,7 +3509,7 @@ its per-frame cut table are likewise historical.
 `media/release-20261105/`（37 项检查、网格/引线版审查、旧哈希）、`media/dynamic-release/`（38 项检查、旧合成 6aa592…）、`media/closure-repair/`、`media/closure_20261104/`、`media/historical-1080p-20261104/` 记录了网格流场、1920×1080 旧画幅与历史哈希，均不得作为当前通过依据。
 
 
-## moving_reference/README.md § HISTORICAL artifact evidence (course-notation cut)
+## moving_reference/SCENE.md § HISTORICAL artifact evidence (course-notation cut)
 
 ## HISTORICAL artifact evidence (course-notation cut)
 
@@ -3555,7 +3556,7 @@ its per-frame cut table are likewise historical.
   the seven actual frames; no rework was performed. At 14 s the ghost label is clear.
 
 
-## moving_reference/README.md § White-zoom composition revision (2026-10-31)
+## moving_reference/SCENE.md § White-zoom composition revision (2026-10-31)
 
 ## White-zoom composition revision (2026-10-31)
 
@@ -4176,12 +4177,12 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
 - Scope: only `moving_reference/` was updated; no shared design/guide/index, Slidev or Git changes.
 
 
-## origin_reduction/README.md § lines 131-131
+## origin_reduction/SCENE.md § lines 131-131
 
 历史构建（仅存档，均已被当前构建取代）：首轮候选（修复前）成片 `32fe7103c3f42c7242848707a5891aabe34472b5f51fea1c6e1ddddf7ef52c71`、预览 `46402f7e6eb5f21f23b43d32270e0184adfeb215a3e7aa29443921b4ee8892c1`、终帧 `09ad14169813365b092d48170d8f9c95e12b6e812df9a08449e98957eff6cad0`（源码/测试 `c2f8c94a…` / `45ea8de9…` 亦属该候选）；更早的不透明底板版成片 `95c05ea11ff7f7e4861935bbf729d507ea1a1279977e6e7051f8a30fa01a9653`、源码 `1d063a2470358634da9bd940a1e89e3ef29efb2cb880815caaaced7cc284d635`、测试 `86a1dd1f27f4a8e38fd01f3ae7bffd427112d8d7c192c69feac50f1320658abc`。历史哈希与其旧审核结论不适用于当前成片。
 
 
-## origin_reduction/README.md § 开发进展与会话追溯（2026-10-29—30）
+## origin_reduction/SCENE.md § 开发进展与会话追溯（2026-10-29—30）
 
 ### 开发进展与会话追溯（2026-10-29—30）
 
@@ -4205,14 +4206,14 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
 指南对应条目：`ANIMATION_STYLE_GUIDE.md` §2 统一画面规范、§3.3 网格/轴箭头几何口径与“文字区按实际包围盒裁背景”条款、§7 `ORIGIN-20261030-CENTER-DERIVATION` 与 `STYLE-20261101-UNIFIED-FRAME`。本章源码设计与证据对应当前最终构建；测试、全片渲染、ffprobe、解码、headless 播放、视觉（受限范围）、数学与 fallback 代码评审已完成，常规独立 reviewer 因 provider `usage_limit` 未产出。
 
 
-## phase_plane/README.md § 历史交付（2026-10-29，已被本轮取代）
+## phase_plane/SCENE.md § 历史交付（2026-10-29，已被本轮取代）
 
 ## 历史交付（2026-10-29，已被本轮取代）
 
 以下仅为旧版本事实记录，不是当前源码的验证证据：比例尺 1.75、无网格、`U_RANGE=(-2.8,2.8)`/`V_RANGE=(-2.0,2.0)`；源码 SHA-256 `36cc4f639dc0cc72635ba3b2ec0dcf557bdfea83531823c66d2d4822ae9aef7c`，测试 SHA-256 `6978db31c61e09402c6797a07b3840600af31af90ef82af0952f7b180dd01ee8`，成片 SHA-256 `e66fe8f92d953de3ac1d28bdf2d48ce785ab43da09ebc56f4a159f2da54fed90`（757829 B / H.264 / yuv420p / 1440×1080 / 30 fps / 435 帧 / 14.500 s / 无音轨）。当时记录为 12 passed、Manim 渲染与全片解码 exit 0、独立视觉抽样 PASS；这些结论不覆盖当前源码。旧版“仅下移 0.30、箭头自动避让方程”的细节见根指南 §7 `PHASEPLANE-20261029-DOWNSHIFT`，勿按旧稿复核新画面。
 
 
-## uniform_stability/README.md § 2026-11-05 交付记录（历史，非当前 inkclip 证据）
+## uniform_stability/SCENE.md § 2026-11-05 交付记录（历史，非当前 inkclip 证据）
 
 ## 2026-11-05 交付记录（历史，非当前 inkclip 证据）
 以下记录对应 2026-11-05 交付，保留作历史；当前 inkclip 证据见上文“当前文件与复现命令”与根目录成片，本表不再作为当前证据。
@@ -4246,7 +4247,7 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
 
 
 
-## hysteresis/README.md § 6. Verification
+## hysteresis/SCENE.md § 6. Verification
 
 ## 6. Verification
 
@@ -4383,7 +4384,7 @@ neither of them is a playback acceptance by the mathematician. No native-player 
 dropped-frame measurement were performed.
 
 
-## instability/README.md § 6. Evidence
+## instability/SCENE.md § 6. Evidence
 
 ## 6. Evidence
 
@@ -4447,7 +4448,7 @@ findings are a scoped visual review, not whole-film mathematical proof and not u
 acceptance.
 
 
-## instability/README.md § 8. Nonautonomous teaching review, 2026-11-04
+## instability/SCENE.md § 8. Nonautonomous teaching review, 2026-11-04
 
 ## 8. Nonautonomous teaching review, 2026-11-04
 
@@ -4487,7 +4488,7 @@ review scopes. M11, M13 and M14 changes remain independently owned and independe
 verified. M15, M16 and a separate non-US counterexample are not claimed as delivered here.
 
 
-## moving_reference/README.md § Review record and playback scope
+## moving_reference/SCENE.md § Review record and playback scope
 
 ## Review record and playback scope
 
@@ -4513,7 +4514,7 @@ verified. M15, M16 and a separate non-US counterexample are not claimed as deliv
 performed for that cut.
 
 
-## continuous_dependence/README.md § 2026-11-01 统一画面修订（唯一的几何改动）
+## continuous_dependence/SCENE.md § 2026-11-01 统一画面修订（唯一的几何改动）
 
 ## 2026-11-01 统一画面修订（唯一的几何改动）
 
@@ -4553,7 +4554,7 @@ performed for that cut.
 **覆盖范围与边界**：10 张采样帧逐帧判读 + 全片 438 帧底部条带 / ink 覆盖率扫描 + 末段帧间同一性检验；这不等于全片逐帧目视审核，也不等于全片逐帧无碰撞证明或主观教学效果已获用户验收。下文带哈希的历史验收段落只覆盖各自的旧几何版本。
 
 
-## continuous_dependence/README.md § 渲染与验收（实测与历史验收）
+## continuous_dependence/SCENE.md § 渲染与验收（实测与历史验收）
 
 本轮成片（2026-11-01 轴延长 / 轴名内移版）的实测证据与规格见页首「本轮已实测」，独立视觉复核与两项非阻塞观察见「本轮独立视觉复核（已完成，当前哈希）」；本节以下均为旧几何的历史验收，不覆盖当前哈希。
 
@@ -4596,7 +4597,7 @@ performed for that cut.
 - C 开场点心距约 6.59 px、点盘直径 5.2 px；标签与同色短引线帮助识别，原尺寸点距仍小。上一哈希的评审与播放记录不再作为当前成片的证据。未提交、推送或接入 Slidev。
 
 
-## ltv_counterexample/README.md § 6. 开发记录（2026-10-31）
+## ltv_counterexample/SCENE.md § 6. 开发记录（2026-10-31）
 
 ## 6. 开发记录（2026-10-31）
 
@@ -4630,7 +4631,7 @@ performed for that cut.
 - **网格遮蔽要画全所有可见段，并按两向外扩（2026-11-01）：**背景流场沿用“只画最长连续段”，因为流线是多段采样且遮蔽会改变连续性；网格线是整条直线，最长段策略会把同一行/列在无文字区域也截空，因此对每条线求“遮蔽并集的补集”，逐段全部绘制。直线上用 Liang–Barsky 精确求参数区间并合并（`rect_clip_interval` → `grid_visible_runs`），比逐点采样更省且不会在区间边界留下半格。净空必须在裁切**之前按盒子的 x、y 两向**各外扩一次：只把参数区间沿线的两端补 pad，平行贴近文字侧边的网格线一个 pad 都拿不到（该线根本不与原始盒相交），屏幕上看就是零净空；两向外扩后再裁切，横向穿越与平行贴近拿到同一个 `margin`，且不会二次叠加把缺口撑大。网格几何随标签移动而变，放在同一个 `rig.group` updater 里更新，并在装入 updater 前先 `self._sync(rig)` 一次，保证首帧就是已遮蔽的网格。`CoordinateGridTest` 为此补了“平行贴近”两向用例和“未调用 sync 的初始几何”断言。
 
 
-## ltv_counterexample/README.md § 7. Superseded r1.2 scope (historical)
+## ltv_counterexample/SCENE.md § 7. Superseded r1.2 scope (historical)
 
 ## 7. Superseded r1.2 scope (historical)
 

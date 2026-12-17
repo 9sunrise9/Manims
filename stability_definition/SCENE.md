@@ -10,7 +10,7 @@ Container for the Lyapunov-stability scenes and the shared flow-field helpers. I
 | `lyapunov_stability/` | `lyapunov_stability_animation.mp4` | `lyapunov_stability` | `delivery/4:3-wide` |
 | `_shared/` | — (helpers and tests only) | — | — |
 
-Each child scene directory is a canonical leaf directory: scene module, `README.md`, delivered film, `manim.cfg` where present, and tests. `_shared/` is the only helper-only subfolder; see `_shared/README.md`.
+Each child scene directory is a canonical leaf directory: scene module, `SCENE.md`, delivered film, `manim.cfg` where present, and tests. `_shared/` is the only helper-only subfolder; see `_shared/SCENE.md`.
 
 ## Shared-helper contract
 
@@ -32,4 +32,4 @@ Outputs go to `/tmp/render-takes/<take>` by default.
 python3 -B tools/test_all.py --dir stability_definition
 ```
 
-This runs each scene test directory and the `stability_definition/_shared` group in separate pytest processes. See `_shared/README.md` for the known pre-existing failures in the shared group.
+This runs each scene test directory and the `stability_definition/_shared` group in separate pytest processes. See `_shared/SCENE.md` for the known pre-existing failures in the shared group.

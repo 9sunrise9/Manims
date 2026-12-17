@@ -74,7 +74,7 @@ z(\tau)=e^{-0.3\tau}R(\Theta(t_0,\tau))z_0,\qquad \|z(\tau)\|=e^{-0.3\tau}\|z_0\
 - `global_exponential_stability.py`：两 Scene、共享模型 helper、读数字形、同步逻辑、媒体路由。
 - `test_global_exponential_stability.py`：模型、共同上界、远初值、历史端点、无未来、真实距离、第二部纯下降构成及共享线性时钟、零/非零、末态 hold、坐标等比、场切向/相位方向、相平面读数。已删除第二部基线比较专属断言。
 - `manim.cfg`：本场景局部 media_dir=./media；像素尺寸由各 Scene 用自己的 pane 常量设置（cfg 的值仅作兜底）。
-- `README.md`：本文件。
+- `SCENE.md`：本文件。
 
 ## 7. 运行命令
 

@@ -44,7 +44,7 @@
 渲染
     每次渲染（预览 / 成片）都把**全部**生成物写进本场景目录下的独立运行目录
     ``equilibrium_constant/media/<run-id>/``：视频、图片、Tex 与 text 缓存都在其中，
-    绝不写到本场景目录之外，也不与其它运行共享缓存。具体命令见 ``README.md``。
+    绝不写到本场景目录之外，也不与其它运行共享缓存。具体命令见 ``SCENE.md``。
 """
 
 from __future__ import annotations

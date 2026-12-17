@@ -47,7 +47,7 @@ Both panes use the SAME model width 16 and therefore the SAME 120 px per scene
 unit, so the phase plane stays isotropic and nothing is stretched by the stack.
 The phase-plane geometry is entirely derived from ``axes`` (scale ``UNIT`` and
 frame height), so the earlier 1920×1080 layout is recalled only by the model
-size; see README.md for the approved contract.
+size; see SCENE.md for the approved contract.
 """
 
 from __future__ import annotations

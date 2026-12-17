@@ -77,7 +77,7 @@ p_4=\phi_{-t}^{Y}\circ\phi_{-t}^{X}\circ\phi_t^{Y}\circ\phi_t^{X}(p_0)
 
 ## 资产、课程证据与状态
 
-- 当前仓库 `Lie_bracket_four_step_motion/README.md:1–22` 记录 \(X=(1,0),Y=(1,1+x)\)、步长 \(0.75\)、精确流与端点；该 README 记录了场景设计，但不等同于本指南对成片适配性的审查。
+- 当前仓库 `Lie_bracket_four_step_motion/SCENE.md:1–22` 记录 \(X=(1,0),Y=(1,1+x)\)、步长 \(0.75\)、精确流与端点；该 README 记录了场景设计，但不等同于本指南对成片适配性的审查。
 - 课程保留副本 `../Nonlinear_course/Manims/Lie_bracket_four_step_motion/README.md:1–20` 明确采用 \(X=(1,0),Y=(0,1+0.6x)\)、步长 1 及精确终点，且记载视频不显示公式。课程副本与当前仓库独立，不自动同步。
 - 课件 `../Nonlinear_course/slidev/Lecture7/slides.md:2293–2309` 定义 \(DYX-DXY\)；`:2380–2429` 规定流次序并给出括号方向极限。
 - 本文件是**开发设计规格**。解析端点可核对，但未在本次任务中运行 Manim、重跑数值仿真或审看任何 MP4；不据 README 声称场景已经适配教学目标。

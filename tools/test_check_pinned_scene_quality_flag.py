@@ -61,7 +61,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _write(root, "lyapunov_level_surface_3d.py", HISTORICAL_ASSIGNMENT)
-            readme = root / "README.md"
+            readme = root / "SCENE.md"
             readme.write_text("```bash\n" + HISTORICAL_COMMAND + "```\n", encoding="utf-8")
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
@@ -89,7 +89,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             )
             _write(
                 root,
-                "README.md",
+                "SCENE.md",
                 "manim -r 1440,1080 --fps 30 equilibrium_constant.py EquilibriumConstant\n",
             )
             self.assertEqual(CHECK.scan(root), [])
@@ -109,9 +109,9 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "if not _cli_resolution_requested():\n"
                 "    config.pixel_width, config.pixel_height, config.frame_rate = 1400, 1260, 30\n",
             )
-            _write(root, "README.md", "manim -ql pendulum.py Pendulum\n")
+            _write(root, "SCENE.md", "manim -ql pendulum.py Pendulum\n")
             self.assertEqual(CHECK.scan(root), [])
-            _write(root, "README.md", "manim -r 1920,1080 pendulum.py Pendulum\n")
+            _write(root, "SCENE.md", "manim -r 1920,1080 pendulum.py Pendulum\n")
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("-r 1920,1080", errors[0])
@@ -122,7 +122,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             _write(root, "scene.py", HISTORICAL_ASSIGNMENT)
             _write(
                 root,
-                "README.md",
+                "SCENE.md",
                 "manim --quality='h' scene.py Scene\nmanim -q 'h' scene.py Scene\n",
             )
             errors = CHECK.scan(root)
@@ -142,7 +142,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "    config.pixel_height = 1260\n"
                 "    config.frame_rate = 30\n",
             )
-            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            _write(root, "SCENE.md", "manim -qh scene.py Scene\n")
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("-qh", errors[0])
@@ -156,7 +156,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "def unused():\n"
                 "    config.pixel_width = 1400\n",
             )
-            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            _write(root, "SCENE.md", "manim -qh scene.py Scene\n")
             self.assertEqual(CHECK.scan(root), [])
             _write(
                 root,
@@ -168,7 +168,7 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "    def __init__(self):\n"
                 "        _apply_pane_size()\n",
             )
-            _write(root, "README.md", "manim -r 1920,1440 scene.py Scene\n")
+            _write(root, "SCENE.md", "manim -r 1920,1440 scene.py Scene\n")
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("-r 1920,1440", errors[0])
@@ -180,14 +180,14 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             _write(root, "lyapunov_level_surface_3d.py", HISTORICAL_ASSIGNMENT)
             _write(
                 root,
-                "README.md",
+                "SCENE.md",
                 "manim -qh global_stability.py GlobalStability && "
                 "manim lyapunov_level_surface_3d.py LyapunovLevelSurface3D\n",
             )
             self.assertEqual(CHECK.scan(root), [])
             _write(
                 root,
-                "README.md",
+                "SCENE.md",
                 "manim global_stability.py GlobalStability && "
                 "manim -qh lyapunov_level_surface_3d.py LyapunovLevelSurface3D\n",
             )
@@ -204,9 +204,9 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
                 "config.pixel_width = 1920\n"
                 "config.pixel_height = 1440\n",
             )
-            _write(root, "README.md", "manim -qh scene.py Scene\n")
+            _write(root, "SCENE.md", "manim -qh scene.py Scene\n")
             self.assertEqual(CHECK.scan(root), [])
-            _write(root, "README.md", "manim -r 1920,1440 scene.py Scene\n")
+            _write(root, "SCENE.md", "manim -r 1920,1440 scene.py Scene\n")
             errors = CHECK.scan(root)
             self.assertEqual(len(errors), 1)
             self.assertIn("-r 1920,1440", errors[0])

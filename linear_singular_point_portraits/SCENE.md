@@ -11,7 +11,7 @@ Container for the six 2-D linear singular-point portrait scenes. It holds only t
 | `unstable_focus/` | `unstable_focus.mp4` | `unstable_focus` | `legacy/unstable_focus` |
 | `unstable_node/` | `unstable_node.mp4` | `unstable_node` | `legacy/unstable_node` |
 
-Each child is a canonical leaf directory: scene module, `README.md`, delivered film, `final_frame.png` and `ffprobe.txt` (plus `assets/` with the eight SVG inputs in `saddle/`). `unstable_node/` also keeps its independent verifier `verify_unstable_node.py`.
+Each child is a canonical leaf directory: scene module, `SCENE.md`, delivered film, `final_frame.png` and `ffprobe.txt` (plus `assets/` with the eight SVG inputs in `saddle/`). `unstable_node/` also keeps its independent verifier `verify_unstable_node.py`.
 
 ## Shared helpers
 

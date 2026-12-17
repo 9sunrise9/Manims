@@ -5,7 +5,7 @@
     python3 -B tools/new_scene.py my_scene --class MyScene --spec delivery/4:3-wide \
         --preview-spec preview/4:3-wide --preview-env MY_SCENE_PREVIEW
 
-Writes ``scene.py``, ``test_<dir>.py`` and ``README.md`` under ``<out>/<dir>``
+Writes ``scene.py``, ``test_<dir>.py`` and ``SCENE.md`` under ``<out>/<dir>``
 (default ``--out`` is the repository root), refuses to overwrite an existing
 directory, and prints the ``Take(...)`` line to add to
 ``tools/render_takes.py`` by hand.  It never edits that file itself.
@@ -103,7 +103,7 @@ def test_preview_matches_preview_spec(monkeypatch):
     assert (config.frame_width, config.frame_height) == spec.frame
 '''
 
-README_TEMPLATE = """# {directory}
+SCENE_DOC_TEMPLATE = """# {directory}
 
 One video, one knowledge point: describe the subject here.
 
@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         TEST_HEADER.format(directory=directory, slug=slug, spec=args.spec)
         + (TEST_PREVIEW.format(env=env, slug=slug, preview_spec=args.preview_spec) if preview else "")
     )
-    (target / "README.md").write_text(README_TEMPLATE.format(
+    (target / "SCENE.md").write_text(SCENE_DOC_TEMPLATE.format(
         directory=directory,
         class_name=args.class_name,
         slug=slug,
@@ -215,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     ))
 
     print(f"created {target}")
-    print(f"  scene.py, test_{slug}.py, README.md")
+    print(f"  scene.py, test_{slug}.py, SCENE.md")
     print("add this take to tools/render_takes.py:")
     print(take_snippet(directory, args.class_name, args.spec, env))
     return 0

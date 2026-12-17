@@ -11,8 +11,8 @@ internal memory must be kept.** The operator is multivalued; it is *not* a singl
 | Delivered video | `hysteresis/m01_hysteresis.mp4` — 1440×1080, 30 fps, 420 frames, 14.000 s, H.264 / yuv420p, single video stream, no audio track; contains the background grid and the longer axes of §7.13. |
 | sha256 (deliverable) | `c9a8c4c178335b929f9a76c1f8210c5b9653d10273199b407ac3eac517cef2a5` |
 | sha256 (source / tests) | `m01_hysteresis.py` `42af3b2abf143b60250cb739973e7d137209ac4b297a560741431e5b32abc757`, `test_m01_hysteresis.py` `b093c1bf9f94a829d231762ce3a45adfd3285f8a6006eb2181d485d4593f9edc` |
-| Renders | master `hysteresis/media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4` (intermediate, hash not recorded); preview `hysteresis/media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`. No re-render after the test-only fix (PROGRESS.md § hysteresis/README.md § 8. Development record) — the MP4 above is still the file the reviews in PROGRESS.md § hysteresis/README.md § 6. Verification looked at |
-| Tests | `hysteresis/test_m01_hysteresis.py` — **26 tests (19 behavioural + 7 geometry/mapping), OK, exit code 0** (PROGRESS.md § hysteresis/README.md § 6. Verification) |
+| Renders | master `hysteresis/media/videos/m01_hysteresis/1080p30/M01Hysteresis.mp4` (intermediate, hash not recorded); preview `hysteresis/media/videos/m01_hysteresis/720p15/M01Hysteresis.mp4`. No re-render after the test-only fix (PROGRESS.md § hysteresis/SCENE.md § 8. Development record) — the MP4 above is still the file the reviews in PROGRESS.md § hysteresis/SCENE.md § 6. Verification looked at |
+| Tests | `hysteresis/test_m01_hysteresis.py` — **26 tests (19 behavioural + 7 geometry/mapping), OK, exit code 0** (PROGRESS.md § hysteresis/SCENE.md § 6. Verification) |
 | Poster / thumbnail | none — this scene has no root-linked thumbnail and none was created |
 | Slidev integration | none — not created, not requested |
 
@@ -27,7 +27,7 @@ internal memory must be kept.** The operator is multivalued; it is *not* a singl
 | `/workspace/manims-brief/math-targets-20261029/MATH-EXPRESSION-DESIGN-MERGED-20261029.md` (external, not in this checkout) | §1 shared math contract, §2 (L1 p35 · M01) — the authoritative mathematical statement |
 | `/workspace/manims-brief/review/math-targets-storyboard-r1.2-math-20261029.md` (external, not in this checkout) | mathematician sign-off on the r1.2 storyboard (clock / identity colours accepted) |
 | `ANIMATION_STYLE_GUIDE.md` | §2 user defaults (white 2-D, no text by default, complete opening frame, solid state point), the 2026-11-01 unified framing rule and the M01 scene bullets, §3.1–3.3 (math contract, one model-time clock, layout and the grid/arrow geometry detail), §6 acceptance checklist, §7 log entries `M01-20261029-STYLE`, `M01-20261029-HOLDEND`, `M01-20261029-ARROWSHIFT` |
-| `M01MathFinal` (Sol, bounded source-level mathematical final review of this build, PROGRESS.md § hysteresis/README.md § 6. Verification) | the analytic drive `u(t) = −2cos t`, right-continuous thresholds at `u = ±b`, the single 11 s linear model clock, the two genuine `u = 0` outputs, the isotropic `to_scene` mapping, and the two-frame afterimage as a marker rather than an intermediate output. **Source only — it does not cover the rendered video** |
+| `M01MathFinal` (Sol, bounded source-level mathematical final review of this build, PROGRESS.md § hysteresis/SCENE.md § 6. Verification) | the analytic drive `u(t) = −2cos t`, right-continuous thresholds at `u = ±b`, the single 11 s linear model clock, the two genuine `u = 0` outputs, the isotropic `to_scene` mapping, and the two-frame afterimage as a marker rather than an intermediate output. **Source only — it does not cover the rendered video** |
 
 
 Red lines honoured (design稿 §红线):
@@ -125,7 +125,7 @@ frame's inner margin (§7.13): `u`-axis from `u = -2.40` to `+2.40` (scene `x = 
 units ≈ 40 px to the left and right frame edge) and `y`-axis from `y = -1.70` to `+1.75`
 (scene `y = -5.01` … `+4.65` after the vertical offset; 0.323 units ≈ 33 px below and 0.683
 units ≈ 69 px above the frame edge). The subject keeps its size: the closed relay rectangle
-measures 566 × 566 px on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/README.md § 6. Verification), and its two branch
+measures 566 × 566 px on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/SCENE.md § 6. Verification), and its two branch
 extensions stretch the drawing to 1134 px wide (78.8 % of the frame width); the axes are now
 1361 px (`u`) and 978 px (`y`) long, the state disc is 32 px across and each hollow record
 49 px across. The
@@ -168,7 +168,7 @@ lines. Vertical lines run `y ∈ [-5.333, +5.333]`, horizontal lines `x ∈ [-7.
 flush with all four frame edges. The vertical line nearest the `u` glyph (`u = +2.5`) is split
 around that glyph's bounding box expanded by `GRID_LABEL_CLEARANCE = 0.18` scene units, so the
 grid is 17 line segments in total; no opaque backing plate is drawn. Grid colour `#DFE4E7`,
-`stroke_width` 1.0. Measured on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/README.md § 6. Verification): visible pitch
+`stroke_width` 1.0. Measured on the delivered frame (`M01FrameVision`, PROGRESS.md § hysteresis/SCENE.md § 6. Verification): visible pitch
 141.8 px in both directions, grid luminance 244.7–246.0 on white 255.
 
 ---
@@ -345,7 +345,7 @@ get the small preview. `config.media_dir` points inside this directory.
     rectangle and branch extensions, the state disc, the records, the afterimage, colours,
     stroke widths, label size, the model, the clock, the shot lengths and `SCENE_Y_OFFSET`. The
     values above are read-only bounding-box / geometry probes of the source; the rendered build
-    (PROGRESS.md § hysteresis/README.md § 6. Verification) confirms them at the pixel level — visible lattice pitch 141.8 px in both directions,
+    (PROGRESS.md § hysteresis/SCENE.md § 6. Verification) confirms them at the pixel level — visible lattice pitch 141.8 px in both directions,
     `u` tip 40 px from the right edge, `y` tip 69 px from the top, `u` glyph 24 px inside the
     right edge, `y` glyph 45 px below the top, relay rectangle 566 × 566 px, grid luminance
     244.7–246.0 on white 255.
