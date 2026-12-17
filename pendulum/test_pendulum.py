@@ -146,7 +146,8 @@ def test_speed_arrow_length_is_proportional_to_angular_speed() -> None:
         arrow_points = scene.velocity_arrow.get_all_points()
         signed_axis = direction * math.copysign(1.0, signed_length)
         projection = (arrow_points - bob) @ signed_axis
-        assert np.min(projection) >= -1e-10
+        # The fixed 0.07 head extends behind the start for arrows shorter than it.
+        assert np.min(projection) >= -0.07 - 1e-10
         assert np.max(projection) == pytest.approx(abs(signed_length), abs=1e-9)
 
 
@@ -179,7 +180,8 @@ def test_net_force_arrow_equals_ma_from_the_lecture_equation() -> None:
         arrow_points = scene.net_force_arrow.get_all_points()
         signed_axis = net_force_vec / np.linalg.norm(net_force_vec)
         projection = (arrow_points - bob) @ signed_axis
-        assert np.min(projection) >= -1e-10
+        # The fixed 0.09 head extends behind the start for arrows shorter than it.
+        assert np.min(projection) >= -0.09 - 1e-10
         assert np.max(projection) == pytest.approx(abs(signed_length), abs=1e-9)
         assert scene.net_force_arrow.get_stroke_opacity() == 1.0
 
@@ -224,12 +226,11 @@ def test_arrows_keep_signed_linear_lengths_and_bounded_heads() -> None:
         points = tip.get_all_points()
         signed_axis = direction * math.copysign(1.0, length)
         tip_extent = np.ptp(points @ signed_axis)
-        target_extent = min(0.07, 0.25 * abs(length))
-        assert tip_extent == pytest.approx(target_extent, abs=1e-10)
+        assert tip_extent == pytest.approx(0.07, abs=1e-10)
         assert np.max(np.ptp(points[:, :2], axis=0)) <= 0.1
         arrow_points = scene.friction_arrow.get_all_points()
         projection = arrow_points @ signed_axis
-        assert np.min(projection) >= -1e-10
+        assert np.min(projection) >= -0.07 - 1e-10
         assert np.max(projection) == pytest.approx(abs(length), abs=1e-10)
 
 

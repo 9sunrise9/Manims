@@ -683,7 +683,10 @@ class PendulumScene(Scene):
         gravity_tangent_vec = (-MODEL.m * MODEL.g * math.sin(theta)) * direction * FORCE_SCALE
         friction_vec = (-MODEL.k * omega) * direction * FORCE_SCALE
         centripetal_vec = -MODEL.m * MODEL.l * omega**2 * radial * FORCE_SCALE
-        net_force_vec = gravity_tangent_vec + friction_vec + centripetal_vec
+        net_force_vec = (
+            tangential_resultant(MODEL, theta, omega, u, d) * direction * FORCE_SCALE
+            + centripetal_vec
+        )
         self._set_arrow(self.gravity_arrow, bob, DOWN, MODEL.m * MODEL.g * FORCE_SCALE)
         self._set_arrow(
             self.friction_arrow, bob, direction, -MODEL.k * omega * FORCE_SCALE
@@ -694,6 +697,7 @@ class PendulumScene(Scene):
             -radial,
             MODEL.m * MODEL.l * omega**2 * FORCE_SCALE,
         )
+        self._set_arrow(self.velocity_arrow, bob, direction, VELOCITY_ARROW_SCALE * omega)
         if np.linalg.norm(net_force_vec) > 0:
             self._set_arrow(
                 self.net_force_arrow,
@@ -719,7 +723,6 @@ class PendulumScene(Scene):
             self.disturbance_arrow, bob, direction, DISTURBANCE_ARROW_SCALE * d
         )
 
-        self.net_force_arrow.set_opacity(0.0)
         self.para_line_3.set_opacity(0.0)
         self.para_line_4.set_opacity(0.0)
         self.friction_label.set_opacity(0.0)
