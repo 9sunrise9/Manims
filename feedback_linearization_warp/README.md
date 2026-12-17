@@ -4,7 +4,7 @@
 
 黑色实线保留原轴身份，蓝色虚线直轴在 \(s=1\) 显示。变换段只显示 \(q=F_s(x)\)、当前 \(s\) 和冻结于 \(t=2.65\) 的模型时间。线性坐标端明确显示 \(\dot z_2=v=0\)。网格随 \(F_s\) 变形，背景流线已移除。两段运动均以每视频秒 0.2 模型时间单位推进。
 
-`feedback_linearization_warp.mp4` 与 `FeedbackLinearizationWarp/feedback_linearization_warp.mp4` 逐字节一致。实测 H.264/yuv420p、1920×1080、30 fps、1163 帧、38.766667 s。SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`。海报取自 33 s，末帧截图取自 38.7 s。
+`feedback_linearization_warp.mp4` 是本目录根的唯一交付副本（原嵌套副本目录已删除）。实测 H.264/yuv420p、1920×1080、30 fps、1163 帧、38.766667 s。SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`。海报取自 33 s，末帧截图取自 38.7 s。
 
 `python -m pytest -q -p no:cacheprovider` 通过 21 项。Manim CE 0.22.0 以 `--disable_caching -r 1920,1080 --fps 30` 重渲染，FFmpeg 全片解码无错。抽查 8、21、33 s 三个阶段。Chromium 以原速播至片尾，无媒体错误，浏览器报告 3 个掉帧。
 
@@ -56,9 +56,9 @@ ffmpeg -y -v error \
   feedback_linearization_warp.mp4
 ```
 
-Preview (854×480, 15 fps, 470 frames, 31.333333 s) is available at `feedback_linearization_warp_preview.mp4` and `FeedbackLinearizationWarp/feedback_linearization_warp_preview.mp4` (SHA-256 `e507f8b8c40e17b229b6faf34fd986ed8074dc04943c39d286660666839de50c`).
+Preview (854×480, 15 fps, 470 frames, 31.333333 s) is regenerable with `python3 -B tools/render_takes.py --only feedback_warp --preview` (root preview file removed; previous SHA-256 `e507f8b8c40e17b229b6faf34fd986ed8074dc04943c39d286660666839de50c`).
 
-Formal delivery `feedback_linearization_warp.mp4` and `FeedbackLinearizationWarp/feedback_linearization_warp.mp4`: H.264/yuv420p, 1920×1080, 30 fps, 936 frames, 31.2 s; identical SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`. `poster.png` (29.0 s) SHA-256 `a7fe0d1438120c32a2684911d14e8133544d1bcce4602cc5877dc62c36d9295b`; `final_frame.png` SHA-256 `aa7dab50a8aa84981223cfcfbb9b119691c4d6c70642d7bc270c9e1d3fe8fb1a`.
+Formal delivery `feedback_linearization_warp.mp4` (single delivery copy at the directory root): H.264/yuv420p, 1920×1080, 30 fps, 936 frames, 31.2 s; SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`. `poster.png` (29.0 s) SHA-256 `a7fe0d1438120c32a2684911d14e8133544d1bcce4602cc5877dc62c36d9295b`; `final_frame.png` SHA-256 `aa7dab50a8aa84981223cfcfbb9b119691c4d6c70642d7bc270c9e1d3fe8fb1a`.
 
 The final z segment is genuine model advancement from 2.65 to 4.45 over 9 video seconds (0.2 model units/video second), not a longer static hold. All 19 unit tests pass; the new scene-level timing test binds the actual z-phase plays and model-clock advance to this contract. The 31.2 s formal file decoded without errors. Visual review of the preview found continued motion through the late z phase and all state points inside frame; the \(z_1\) subscript nearly touches the diagonal axis and the parabola clips at the top border during the morph, both unchanged from the prior design and not caused by this timing change.
 

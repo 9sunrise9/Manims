@@ -2,7 +2,7 @@
 
 ## 当前交付
 
-正式文件：`global_asymptotic_stability.mp4`。本次已替换旧 Duffing 相平面及后来缺少精确当前端点的标量实现；当前为单一 τ 时钟、真实运动点及因果历史的标量图。原 `d35d21b4…` 及旧 videos/ 媒体不再作为当前交付证据。
+正式文件：`global_asymptotic_stability.mp4`。本次已替换旧 Duffing 相平面及后来缺少精确当前端点的标量实现；当前为单一 τ 时钟、真实运动点及因果历史的标量图。原 `d35d21b4…` 及旧 `videos/`、`images/` 媒体目录已从仓库移除，不再作为当前交付证据。
 
 唯一集成 owner 为协调会话 `01a19259-024a-7470-b92d-1f5218528ba6`；最终实际修复者为 `ClosureEscalatedImplementation`。此前失败 writer 的摘要不作为完成证明。未作用户最终教学效果验收。
 

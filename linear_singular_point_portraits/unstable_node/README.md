@@ -8,7 +8,7 @@ Orbits of a linear unstable node (`A = [[4,1],[2,5]]`, eigenvalues 3 and 6) from
 - `verify_unstable_node.py` — numerical verification of the eigenstructure, entry/exit events and palette.
 - `unstable_node.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `PROGRESS.md`（§ linear_singular_point_portraits/unstable_node/ACCEPTANCE.md） — acceptance notes for this portrait.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

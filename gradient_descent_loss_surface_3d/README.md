@@ -71,7 +71,7 @@ uv run --with 'manim>=0.18' \
 cp media/videos/gradient_descent_loss_surface_3d/800p15/gradient_descent_loss_surface_3d_final.mp4 \
   gradient_descent_loss_surface_3d_final.mp4
 ffmpeg -v error -y -ss 14.2 -i gradient_descent_loss_surface_3d_final.mp4 \
-  -frames:v 1 -update 1 gradient_descent_loss_surface_3d_final.png
+  -frames:v 1 -update 1 final_frame.png
 ```
 
 实测环境：Manim Community v0.22.1，NumPy 2.5.5，Python 3.12.12。成片实测：H.264 / yuv420p，1920×800，15 fps，215 帧，14.333 s。
@@ -81,6 +81,6 @@ ffmpeg -v error -y -ss 14.2 -i gradient_descent_loss_surface_3d_final.mp4 \
 - `gradient_descent_loss_surface_3d.py`
 - `verify_gradient_descent_loss_surface_3d.py`
 - `gradient_descent_loss_surface_3d_final.mp4`
-- `gradient_descent_loss_surface_3d_final.png`
+- `final_frame.png`
 
 末帧保留 `theta12 = (0.206158430208, 0.000033554432)`、`L = 0.021250650862`，不吸附到原点，不追加白帧；左侧当前点、橙色梯度箭头头部与洋红更新箭头头部均由 fixed-in-frame 叠加保持可见。

@@ -67,6 +67,8 @@
 | FeedbackLinearizationClosedLoop | `feedback_linearization_closed_loop/FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4` | `Lecture9/animations/feedback_linearization_closed_loop.mp4` | Lecture9 **p10** | 8.1 反馈线性化闭环（线性阻尼） |
 | FeedbackLinearization3DClosedLoop | `feedback_linearization_3d/FeedbackLinearization3DClosedLoop/1080p30/FeedbackLinearization3DClosedLoop.mp4` | `Lecture9/animations/feedback_linearization_3d_closed_loop.mp4` | Lecture9 **p79** / **p80** | 8.3 补充例：三维反馈线性化（模型 / 轨迹） |
 
+> 注（2026-12-17 结构整理）：表中 `videos/`、`FeedbackLinearizationWarp/`、`FeedbackLinearizationClosedLoop/`、`FeedbackLinearization3DClosedLoop/1080p30/` 路径已整理到各动画目录根部的成片文件（`stability_definition/global_*/<dir>.mp4`、`feedback_linearization_{warp,closed_loop}/<dir>.mp4`、`feedback_linearization_3d/FeedbackLinearization3DClosedLoop.mp4`）；表体保留原记录。
+
 ### 1.2 既存页：改为引用 Manims 的**白色成熟成片**（3 页）
 
 课件原先通过 `Lecture2_3/figures/`（指向 `latex/Lecture2、3/figures` 的符号链接）引用这三段视频。

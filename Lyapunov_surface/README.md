@@ -33,8 +33,8 @@ Vdot = -2*alpha*V < 0  (x != 0)
 | `lyapunov_2d_manim.py` | 2D 动画源码 | `33c2e000cb5aef7f9b0eb1c7e24484a3512cd3b03f935f3a29fbc81b1bbec2c1` |
 | `test_lyapunov_2d_manim.py` | 数值、边界、流场、白底/曲外阴影及实际渲染像素测试（84 tests） | `e4954548b6b83b44d524a3f2a3ad05dba03372f613135669e59856c4752be443` |
 | `lyapunov_2d.mp4` | 全规格交付成片 | `d6a98c711ab696c8a184920b1328213cf9f7c6d9fb93873ce2c30f2689db7baa` |
-| `lyapunov_2d_poster.png` | 成片 15 秒抽帧海报（`select=eq(n,450)`），1440×1080 RGB | `ef7b3f5a0ab57b0f0e051cba7533f5ba53af7f899a9f5441e0ba209752ddeb79` |
-| `lyapunov_2d_final.png` | 成片冻结段末帧（`-sseof -0.04` 末个解码帧），1440×1080 RGB | `69edca94a062b7e9b81e3442476e2fab970bd5f6a43f969e38207cea55fcb469` |
+| `poster.png` | 成片 15 秒抽帧海报（`select=eq(n,450)`），1440×1080 RGB | `ef7b3f5a0ab57b0f0e051cba7533f5ba53af7f899a9f5441e0ba209752ddeb79` |
+| `final_frame.png` | 成片冻结段末帧（`-sseof -0.04` 末个解码帧），1440×1080 RGB | `69edca94a062b7e9b81e3442476e2fab970bd5f6a43f969e38207cea55fcb469` |
 
 本轮（曲外阴影改为共用白底 + 低饱和中性阴影）TDD RED 记录：在改回 `C_CURVE`+`0.155` 的源码上，新增/改写的 9 项阴影测试中有 4 项按预期失败——专用色 token 断言 `#D39A24 != #A29E96`、曲外与四角中位色通道差 `0.106 > 0.06`、以及“曲外压暗像素比例仅 0.016 < 0.60”（金色阴影不满足近中性判据）。改为 `C_SHADE=#A29E96` + `SHADE_OPACITY=0.22` 后全套 84 项通过（22 s）。上一轮的动态-only 与 exterior Annulus RED 记录仍适用。
 
@@ -47,8 +47,8 @@ python3 -B -m unittest test_lyapunov_2d_manim
 manim --format mp4 --media_dir <临时目录> lyapunov_2d_manim.py Lyapunov2D
 ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames -show_entries format=duration -of default=noprint_wrappers=1 lyapunov_2d.mp4
 ffmpeg -v error -i lyapunov_2d.mp4 -f null -
-ffmpeg -v error -y -i lyapunov_2d.mp4 -vf "select=eq(n\,450)" -vframes 1 lyapunov_2d_poster.png   # 15.0 s
-ffmpeg -v error -y -sseof -0.04 -i lyapunov_2d.mp4 -update 1 -vframes 1 lyapunov_2d_final.png      # 冻结段末帧
+ffmpeg -v error -y -i lyapunov_2d.mp4 -vf "select=eq(n\,450)" -vframes 1 poster.png   # 15.0 s
+ffmpeg -v error -y -sseof -0.04 -i lyapunov_2d.mp4 -update 1 -vframes 1 final_frame.png      # 冻结段末帧
 ```
 
 本目录仅维护 2D 场景源码、测试、README 与对应 MP4/海报/末帧；不改动 Slidev 文件或素材副本，也不制作/恢复 3D 动画。历史设计稿见 `DESIGN_NOTES.md`（§ Lyapunov_surface/设计稿.md、§ Lyapunov_surface/提示词.md）。

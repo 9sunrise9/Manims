@@ -9,7 +9,7 @@ Chart homotopy from the physical display of Example 8.2 to its design coordinate
 - `verify_out.txt` — recorded output of `verify.py`.
 - `ffprobe.txt` — recorded stream probe of the delivered film.
 - `example_82_coordinate_warp.mp4` — checked-in delivery copy (1920x1080, 30 fps, 801 frames).
-- `final_frame.png`, `mid_warp.png`, `poster.png` — stills from the delivered film.
+- `final_frame.png`, `poster.png` — stills from the delivered film.
 
 ## Render
 

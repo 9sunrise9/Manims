@@ -7,7 +7,7 @@ directories cannot share one pytest process.  This runner discovers
 groups them by parent directory, runs pytest once per directory with that
 directory as cwd, and prints a summary table.  Test-named manual scripts with
 no test definitions (for example
-``Lie_bracket_four_step_motion/test_verifier_failure.py``) are skipped, so
+``Lie_bracket_four_step_motion/check_verifier_failure.py``) are skipped, so
 their directory is not reported as a test group.
 
     python3 -B tools/test_all.py

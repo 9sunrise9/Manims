@@ -25,7 +25,7 @@ python -m manim -r 1920,1080 --fps 30 --media_dir /tmp/integrability-render \
 
 数学测试 6 项通过。两部成片均为 1920×1080、30 fps、H.264/yuv420p、无音轨，均通过 `ffmpeg -v error -xerror` 完整解码。面板为左上角纯数学公式卡片（无中文解说行）。抽查了改版后 17 张低清帧；这不等于全速播放审查。
 
-| 影片 | 成片时长 | 帧数 | 同名 PNG 时间码 |
-|---|---:|---:|---:|
-| `frobenius_involutivity.mp4` | 48.000 秒 | 1440 | 48 秒 |
-| `frobenius_integrability.mp4` | 53.000 秒 | 1590 | 52 秒 |
+| 影片 | 成片时长 | 帧数 | 海报 PNG（时间码） |
+|---|---:|---:|---|
+| `frobenius_involutivity.mp4` | 48.000 秒 | 1440 | `frobenius_involutivity_poster.png`（48 秒） |
+| `frobenius_integrability.mp4` | 53.000 秒 | 1590 | `frobenius_integrability_poster.png`（52 秒） |

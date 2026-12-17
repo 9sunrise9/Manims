@@ -28,7 +28,7 @@ PYTHONDONTWRITEBYTECODE=1 manim --format mp4 --media_dir /tmp/lie_bracket_render
   lie_bracket_four_step_motion.py LieBracketFourStepMotion
 ffmpeg -y -v error -i /tmp/lie_bracket_render/videos/lie_bracket_four_step_motion/1080p30/LieBracketFourStepMotion.mp4 \
   -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an lie_bracket_four_step_motion.mp4
-ffmpeg -y -v error -i lie_bracket_four_step_motion.mp4 -vf 'select=eq(n\,1589)' -fps_mode passthrough -frames:v 1 lie_bracket_four_step_motion_final.png
+ffmpeg -y -v error -i lie_bracket_four_step_motion.mp4 -vf 'select=eq(n\,1589)' -fps_mode passthrough -frames:v 1 final_frame.png
 PYTHONDONTWRITEBYTECODE=1 python3 -B verify_lie_bracket_four_step_motion.py
 ```
 

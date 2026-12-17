@@ -4,7 +4,7 @@
 
 开场在真实直线型 \(z\) 轴上展示线性闭环运动，同时保留标为 \(x_1,x_2\) 的黑色原轴像。逆变换期间模型时间冻结于 \(t=10\)，面板显示 \(q=F_s(x)\) 和当前 \(s\)。到达 \(x\) 坐标后切换为非线性闭环方程，从同一初始状态重放。背景仅保留映射网格。
 
-`feedback_linearization_closed_loop.mp4` 与 `FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4` 逐字节一致。实测 H.264/yuv420p、1920×1080、30 fps、968 帧、32.266667 s。SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。海报取自 5 s，末帧截图取自 32.2 s。
+`feedback_linearization_closed_loop.mp4` 是本目录根的唯一交付副本（原嵌套副本目录已删除）。实测 H.264/yuv420p、1920×1080、30 fps、968 帧、32.266667 s。SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。海报取自 5 s，末帧截图取自 32.2 s。
 
 `python -m pytest -q -p no:cacheprovider` 通过 39 项，含两套屏幕方程的符号核验。Manim CE 0.22.0 以 `--disable_caching -r 1920,1080 --fps 30` 重渲染，FFmpeg 全片解码无错。抽查 5、16、26 s 三个阶段。Chromium 以原速播至片尾，无媒体错误，浏览器报告 5 个掉帧。
 
@@ -150,12 +150,12 @@ manim -ql --config_file ./manim.cfg \
 
 | 角色 | 路径 | 说明 |
 |---|---|---|
-| 预览副本 | `feedback_linearization_closed_loop_preview.mp4` 与 `FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop_preview.mp4` | 两份字节相同 |
-| 正式交付 | `feedback_linearization_closed_loop.mp4` 与 `FeedbackLinearizationClosedLoop/feedback_linearization_closed_loop.mp4` | 两份字节相同 |
+| 正式交付 | `feedback_linearization_closed_loop.mp4` | 目录根唯一交付副本 |
+| 预览 | 由 `python3 -B tools/render_takes.py --only feedback_closed_loop --preview` 重新生成 | 根目录预览文件已删除（历史 SHA-256 见下） |
 | Manim 中间输出 | `media/videos/FeedbackLinearizationClosedLoop.mp4` | 渲染产物（gitignore） |
 
-预览 H.264/yuv420p、854×480、15 fps、481 帧、32.066667 s；两副本 SHA-256 `b55facd778d853675767466f808991ff06be4a0fc8d35e3fd54c70979e5ab375`。
-正式交付 H.264/yuv420p、1920×1080、30 fps、962 帧、32.066667 s；两副本 SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。
+历史预览 H.264/yuv420p、854×480、15 fps、481 帧、32.066667 s；SHA-256 `b55facd778d853675767466f808991ff06be4a0fc8d35e3fd54c70979e5ab375`。
+正式交付 H.264/yuv420p、1920×1080、30 fps、962 帧、32.066667 s；SHA-256 `acd53a69029085bec5d11914190e55a04c8836aa9b74f38d98e9bf88b83a9580`。
 正式片 `poster.png`（15 s）与 `final_frame.png`（末 0.2 s）SHA-256 分别为 `336ce69498a21dde1a293d4e935b78a264e6ae427cb9bbc86857d110028f2527`、`803d9eca7065dce2c2940cc712e5dbb445f09b226d26115db3e3507be90e342f`。
 
 首帧已从正式 MP4 抽取检查：大括号联立 \(z\) 方程、坐标关系、网格、坐标轴、场线、轨迹点均可见。定稿引言后未重跑完整测试套件；此前完整闭环套件耗时过长而中止。本轮未做性能基准或完整最终碰撞验证。

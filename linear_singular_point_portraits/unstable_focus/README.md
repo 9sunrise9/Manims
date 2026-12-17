@@ -7,7 +7,7 @@ Outward clockwise spiral of a linear unstable focus (`A = [[-1,2],[-4,3]]`, eige
 - `unstable_focus.py` — the scene (`UnstableFocus`); imports `utils.py` for the palette.
 - `unstable_focus.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `PROGRESS.md`（§ linear_singular_point_portraits/unstable_focus/ACCEPTANCE.md） — acceptance notes for this portrait.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

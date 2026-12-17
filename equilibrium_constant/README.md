@@ -7,7 +7,7 @@
 源文件    equilibrium_constant.py      场景类 EquilibriumConstant
 测试      test_equilibrium_constant.py 14 项契约/回归测试（14 passed, 1.92 s）
 成片      equilibrium_constant.mp4     1440×1080 @30，8.8 s（264 帧），136204 bytes，无音轨
-抽帧      opening.png 0 s · high.png 2.7 s · low.png 5.7 s · hold.png 8.7 s（r1.4 重制）
+抽帧      0 s · 2.7 s · 5.7 s 抽帧（检查用图已删）；8.7 s 末帧 final_frame.png（r1.4 重制）
 局部配置  manim.cfg                    1440×1080 / 30 fps
 渲染证据  media/<run-id>/              预览、成片、Tex 缓存（按运行目录独立，gitignore）
 ```
@@ -116,7 +116,7 @@ python3 -m pytest test_equilibrium_constant.py -q -p no:cacheprovider
 ```text
 media/unified-final-1101/videos/equilibrium_constant/1080p30/EquilibriumConstant.mp4  # 本轮成片
 equilibrium_constant.mp4  # 成片原样副本（136204 bytes）
-opening.png / high.png / low.png / hold.png  # 本轮成片抽帧 0 / 2.7 / 5.7 / 8.7 s（已重制）
+final_frame.png  # 本轮成片 8.7 s 末帧（0 / 2.7 / 5.7 s 抽帧检查用图已删；已重制）
 ```
 
 交付文件实测（本目录就地核对）：
@@ -194,8 +194,8 @@ play   headless Chromium 本地 HTTP：0 → 8.8 s，rate = 1，ended = true，e
   root `equilibrium_constant.mp4` 是成片输出的原样副本，SHA-256
   `66edd76e672b7119bb721a3ebcf3f45202d424e7443e6f38a492b284bdb6b31c`、
   136204 bytes。
-- **抽帧**：`opening.png / high.png / low.png / hold.png` 从本轮成片按
-  0 / 2.7 / 5.7 / 8.7 s 重制。
+- **抽帧**：从本轮成片按 0 / 2.7 / 5.7 / 8.7 s 抽帧核对（0 / 2.7 / 5.7 s 检查用图已删）；
+  8.7 s 末帧保留为 `final_frame.png`。
 - **真实播放**：headless Chromium 通过本地 HTTP 播放本轮成片——0 → 8.8 s，rate = 1，
   ended = true，error = null，elapsed = 8806.3 ms，画面 1440×1080；播放结束关闭 tab/server。
 - **代码/规范/文档审核**：`agent://UnifiedM06Review` 对源码/规范 PASS，文档跟进亦 PASS；

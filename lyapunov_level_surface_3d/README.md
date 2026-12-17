@@ -114,8 +114,8 @@ manim --format mp4 lyapunov_level_surface_3d.py LyapunovLevelSurface3D
 | 文件 | 说明 | SHA-256 |
 |---|---|---|
 | `lyapunov_level_surface_3d.mp4` | 交付成片（与 `media/videos/LyapunovLevelSurface3D.mp4` 同哈希） | `ac0d05236becb14bf22ae33a9c7e00f5fc8f30e8e1eb8b5fcee6e9e3d3d369e6` |
-| `lyapunov_level_surface_3d_poster.png` | 海报，抽自第 450 帧（15.0 s），1920×1440 RGB | `be805d407fb30028b78b2ebc47ae944db4b783f8e246cddb5d1c04e9e85cee06` |
-| `lyapunov_level_surface_3d_final.png` | 冻结段末帧（`-sseof -0.04`），1920×1440 RGB | `80ec3d22a4f81e1ff8a62b9512718e03bea85054305282f07bd11ff0b7b29d0a` |
+| `poster.png` | 海报，抽自第 450 帧（15.0 s），1920×1440 RGB | `be805d407fb30028b78b2ebc47ae944db4b783f8e246cddb5d1c04e9e85cee06` |
+| `final_frame.png` | 冻结段末帧（`-sseof -0.04`），1920×1440 RGB | `80ec3d22a4f81e1ff8a62b9512718e03bea85054305282f07bd11ff0b7b29d0a` |
 | `lyapunov_level_surface_3d.py` | 场景源码（本记录对应版本） | `51b1e62743c2990bd5eff0dad81feb077dacea7de3cff0b8cc2ceccde02cff64` |
 | `test_lyapunov_level_surface_3d.py` | 契约测试（本记录对应版本） | `b001dd0814c8ebac848c799bceb3c6b38188681d230a5014aa3b6334441c4443` |
 
@@ -165,6 +165,6 @@ cp media/videos/LyapunovLevelSurface3D.mp4 lyapunov_level_surface_3d.mp4
 ffprobe -v error -show_entries stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames \
   -show_entries format=duration,size,bit_rate -of default=noprint_wrappers=1 lyapunov_level_surface_3d.mp4
 ffmpeg -v error -i lyapunov_level_surface_3d.mp4 -f null -
-ffmpeg -v error -y -i lyapunov_level_surface_3d.mp4 -vf "select=eq(n\,450)" -vframes 1 lyapunov_level_surface_3d_poster.png
-ffmpeg -v error -y -sseof -0.04 -i lyapunov_level_surface_3d.mp4 -update 1 -vframes 1 lyapunov_level_surface_3d_final.png
+ffmpeg -v error -y -i lyapunov_level_surface_3d.mp4 -vf "select=eq(n\,450)" -vframes 1 poster.png
+ffmpeg -v error -y -sseof -0.04 -i lyapunov_level_surface_3d.mp4 -update 1 -vframes 1 final_frame.png
 ```

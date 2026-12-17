@@ -7,7 +7,7 @@ Orbits of a linear stable node (`A = [[-4,-1],[-2,-5]]`, eigenvalues -3 and -6) 
 - `stable_node.py` — the scene (`StableNode`); imports `utils.py` for the page colour, palette and grid clipping.
 - `stable_node.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `PROGRESS.md`（§ linear_singular_point_portraits/stable_node/ACCEPTANCE.md） — acceptance notes for this portrait.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

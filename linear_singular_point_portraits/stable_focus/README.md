@@ -7,7 +7,7 @@ Inward spiral of a linear stable focus (`A = [[1,-2],[4,-3]]`, eigenvalues -1 ±
 - `stable_focus.py` — the scene (`StableFocus`); imports `utils.py` for the pane frame, palette and grid clipping.
 - `stable_focus.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `PROGRESS.md`（§ linear_singular_point_portraits/stable_focus/ACCEPTANCE.md） — acceptance notes for this portrait, including the TeX shim recipe.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

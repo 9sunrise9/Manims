@@ -72,6 +72,8 @@ manim render \
 
 视频输出分别为 `stability_definition/global_stability/videos/global_stability/1080p30/GlobalStability.mp4` 和 `stability_definition/global_asymptotic_stability/videos/global_asymptotic_stability/1080p30/GlobalAsymptoticStability.mp4`。
 
+> 注（2026-12-17 结构整理）：上述 `videos/` 输出目录已移除；当前成片位于 `stability_definition/global_stability/global_stability.mp4` 与 `stability_definition/global_asymptotic_stability/global_asymptotic_stability.mp4`。
+
 
 导出更高清的视频：
 

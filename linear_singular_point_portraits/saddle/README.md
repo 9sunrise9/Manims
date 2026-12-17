@@ -8,7 +8,7 @@ Hyperbolic orbits of a linear saddle (`A = [[-2,-3],[-6,-5]]`, eigenvalues -8 an
 - `saddle.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `assets/` — SVG assets the scene loads (`SVGMobject`).
 - `PROGRESS.md`（§ linear_singular_point_portraits/saddle/ACCEPTANCE.md） — acceptance notes for this portrait.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

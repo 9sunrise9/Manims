@@ -7,7 +7,7 @@ Closed elliptical orbits of a linear centre (`A = [[0,-1],[4,0]]`, eigenvalues �
 - `center.py` — the scene (`CenterPortrait`); imports `utils.py` for the pane frame, page colour, palette and grid clipping.
 - `center.mp4` — checked-in delivery copy (1440x1440, 30 fps, 450 frames).
 - `PROGRESS.md`（§ linear_singular_point_portraits/center/ACCEPTANCE.md） — acceptance notes for this portrait.
-- `ffprobe.txt`, `last_frame.png` — recorded probe and closing still.
+- `ffprobe.txt`, `final_frame.png` — recorded probe and closing still.
 
 ## Render
 

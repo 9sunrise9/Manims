@@ -35,7 +35,7 @@ and formulas are unchanged.
 - `moving_reference.mp4` (root) + `../../Manims-media-archive/moving_reference/media/large-label-tight-view/moving_reference.mp4` (archived at `Manims-media-archive/moving_reference/media/large-label-tight-view/moving_reference.mp4`; see `../../Manims-media-archive/manifest.csv`)
 - SHA-256 `a7dc05a351428fa7f1907ac21cebd9afbc71d80f30ed15d3992d643ff2c0520b`
 - 1440×1080@30, 20.500 s, H.264 High yuv420p, crf18 preset-slow, 725566 B
-- Keyframes: `media/large-label-tight-view/keyframes/{frame_0,frame_3.5,frame_5.3,frame_7,frame_9,frame_14,frame_end}.png`
+- Keyframes: archived under `Manims-media-archive/moving_reference/media/large-label-tight-view/` (not in repo)
 
 
 Model rate `c = 8/13` model units per video second, `t* = 3c = 24/13 ≈ 1.846154`.
@@ -279,9 +279,7 @@ PYTHONDONTWRITEBYTECODE=1 /opt/miniconda3/bin/manim --format mp4 \
 - Render-tree video: `../../Manims-media-archive/moving_reference/media/20261102-bidirectional-axes-final/videos/moving_reference/1080p30/moving_reference.mp4` (archived at `Manims-media-archive/moving_reference/media/20261102-bidirectional-axes-final/videos/moving_reference/1080p30/moving_reference.mp4`; see `../../Manims-media-archive/manifest.csv`).
 - Root video: `moving_reference.mp4`, SHA-256 `e72edd4d790bdce6defb2ab58735136d4fe511e63fcabe7b4e912d7c8c4a5a1d`.
   It is byte-identical to the render-tree video.
-- Root preview `moving_reference_preview.png` (sampled at `s=7.0`), SHA-256:
-  `1a46eb7d80509bba286294b2b4c31fea598dc589b204ccb85d104721eed61b7a`.
-- Root hold `moving_reference_hold.png` (exact frame `n=614`, approximately 20.4667 s), SHA-256:
+- Root `final_frame.png` (exact hold frame `n=614`, approximately 20.4667 s), SHA-256:
   `b73c0c5506a9035a01a065806482825fc9f0c7911ba0893d021698beb454c3d0`.
 - `ffprobe`: H.264 High, yuv420p, 1440×1080, 30/1 fps, 615 frames, 20.500 s,
   1,325,282 bytes, video-only (no audio).
