@@ -25,7 +25,7 @@ python3 -B limit_cycle_attraction/verify_limit_cycle_attraction.py
 Run the real-scene phase-plane contract test:
 
 ```sh
-python3 -B -m unittest limit_cycle_attraction.test_single_phase_plane
+python3 -B -m unittest limit_cycle_attraction.test_limit_cycle_attraction
 ```
 
 The 13 scene contract tests construct the real scene with playback suppressed and assert exactly one `Axes`, seven distinct live `Dot`s, zero state arrows (the axes retain their arrowheads), and 64 sparse symmetric background streamlines after the density increase at scene time 30. They exercise the real delayed-marker updater before and after launch, check that the 0–14-second schedule and one-second stationary hold are respected, confirm that history stays hidden during the hold, verify that the gold cycle uses the last complete cycle of `(3,0)`, and check that fixed streamline geometry is unchanged while the traveling brightness crest moves smoothly.

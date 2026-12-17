@@ -5,10 +5,9 @@ Per-scene ``manim.config`` is process-global, so tests from different scene
 directories cannot share one pytest process.  This runner discovers
 ``test_*.py`` files that contain at least one ``def test_`` or ``class Test``,
 groups them by parent directory, runs pytest once per directory with that
-directory as cwd, and prints a summary table.  Test-named manual scripts with
-no test definitions (for example
-``Lie_bracket_four_step_motion/check_verifier_failure.py``) are skipped, so
-their directory is not reported as a test group.
+directory as cwd, and prints a summary table.  Files without a test definition
+are skipped, so a directory that only holds helpers is not reported as a test
+group.
 
     python3 -B tools/test_all.py
     python3 -B tools/test_all.py --list

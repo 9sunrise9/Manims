@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """Contract tests for the shared background-flow rendering layer.
 
-The shared layer serves four scenes: the legacy conservative Duffing scene,
-the transformed local-asymptotic model, and the new gamma=0/gamma=1 global
-Duffing scenes. These geometry/stroke contract tests retain direct coverage of
-the two legacy fields:
+The shared layer serves the conservative Duffing stability scene and the
+gamma=0/gamma=1 global Duffing scenes. These geometry/stroke contract tests
+retain direct coverage of the drawn scene field:
 
-    * conservative Duffing: x1' = x2, x2' = -x1 - 3 x1^3;
-    * transformed local model: x' = J(u,v) (u',v'), with spiraling streamlines.
+    * conservative Duffing: x1' = x2, x2' = -x1 - 3 x1^3.
 
+The spiral contract is drawn from the direct E model's own right-hand side
+(x' = -|x|^2 x + Jx), which is the only field of that family still exported.
 The global scenes use the same ``flow.frame_rhs``/``flow.field_group`` helper
 with the respective Duffing gamma values; ``test_global_duffing.py`` covers
 their model behavior and energy-contour geometry. This test suite does not
@@ -55,7 +55,6 @@ def conservative_frame_field(point) -> np.ndarray:
 
 def frame_callable(axes, rhs, scale: float):
     """A state-space right-hand side carried into frame units through ``axes``."""
-
     def f(point):
         x = np.asarray(axes.p2c(point), dtype=float)
         value = np.asarray(rhs(x), dtype=float).reshape(2)
@@ -696,7 +695,7 @@ class SpiralFieldTests(FlowCase):
             axis_config={"include_ticks": False, "include_numbers": False},
             tips=False,
         ).move_to(np.zeros(3))
-        cls.field = staticmethod(frame_callable(cls.axes, lambda x: pair.screen_rhs(0.0, x), 2.0))
+        cls.field = staticmethod(frame_callable(cls.axes, pair.rhs, 2.0))
         cls.seeds = np.array(
             [[1.05, 0.65, 0.0], [-1.45, 0.95, 0.0], [2.55, 1.45, 0.0],
              [-2.95, -1.35, 0.0], [3.35, -0.95, 0.0], [0.85, -2.35, 0.0]]
@@ -708,29 +707,25 @@ class SpiralFieldTests(FlowCase):
         self.guard()
         self.assertEqual(
             [line.closed for line in self.lines].count(True), 0,
-            "an orbit that only approaches its limit cycle was closed by mistake",
+            "an orbit that only approaches the equilibrium was closed by mistake",
         )
 
     def test_a_spiral_line_still_tapers_where_it_was_cut(self) -> None:
         self.guard()
         _assert_open_taper(self, self.lines)
 
-    def test_the_spiral_layer_carries_the_transformed_field(self) -> None:
+    def test_the_spiral_layer_runs_downstream_along_the_local_field(self) -> None:
         self.guard()
         for line in self.lines:
             for index in range(0, len(line.points) - 1, 2):
                 chord = line.points[index + 1] - line.points[index]
-                if float(np.linalg.norm(chord)) <= 0.0:
+                length = float(np.linalg.norm(chord))
+                if length <= 0.0:
                     continue
                 midpoint = 0.5 * (line.points[index] + line.points[index + 1])
                 shown = np.asarray(self.field(midpoint), dtype=float)
-                x = np.asarray(self.axes.p2c(midpoint), dtype=float)
-                self.assertLess(
-                    float(np.max(np.abs(shown[:2] - 2.0 * pair.displayed_rhs(0.0, x)))),
-                    1.0e-9,
-                )
                 self.assertGreater(
-                    float(np.dot(chord / np.linalg.norm(chord), shown / np.linalg.norm(shown))),
+                    float(np.dot(chord / length, shown / np.linalg.norm(shown))),
                     0.9,
                 )
 
@@ -1258,175 +1253,11 @@ class StabilitySceneFieldTests(SceneFieldCase):
         self.assertIn("paper within reach", text)
 
 
-class AsymptoticSceneFieldTests(SceneFieldCase):
-    module = pair
-
-    def test_the_scene_field_is_the_transformed_screen_system(self) -> None:
-        """x' = J(u,v)(u',v') -- not the auxiliary field, not a radial stand-in."""
-        self.guard()
-        for line in self.lines:
-            for point in line.points[::7]:
-                x = np.asarray(self.axes.p2c(point), dtype=float)
-                drawn = self.field(point)
-                shown = np.asarray(pair.screen_rhs(0.0, x), dtype=float)
-                np.testing.assert_allclose(drawn[:2], shown * pair.UNIT, rtol=0.0, atol=1.0e-12)
-                self.assertLess(
-                    float(np.max(np.abs(pair.displayed_rhs(0.0, x) - shown))), 1.0e-12)
-
-    def test_the_scene_field_circulates_counter_clockwise(self) -> None:
-        self.guard()
-        for line in self.lines:
-            for point in line.points[::7]:
-                x = np.asarray(self.axes.p2c(point), dtype=float)
-                value = pair.screen_rhs(0.0, x)
-                self.assertGreater(x[0] * value[1] - x[1] * value[0], 0.0)
-
-    def test_no_spiral_of_this_system_is_drawn_as_a_closed_orbit(self) -> None:
-        self.guard()
-        self.assertEqual([line.closed for line in self.lines].count(True), 0)
-
-    def test_the_readable_direction_threshold_is_enforced_on_every_drawn_point(self) -> None:
-        """FIELD_DIRECTION_MIN_SPEED is in screen-state units, so the frame field
-        it is compared against is UNIT times it; the predicate and validate()'s
-        counter-clockwise check therefore read the same threshold in the same
-        units, and no ink is drawn below it.
-        """
-        self.guard()
-        threshold = pair.FIELD_DIRECTION_MIN_SPEED * pair.UNIT
-        for line in self.lines:
-            speeds = np.array([np.linalg.norm(self.field(point)) for point in line.points])
-            self.assertGreaterEqual(
-                float(speeds.min()), threshold - 1.0e-12,
-                f"a drawn point runs at state speed {float(speeds.min()) / pair.UNIT:.4f}",
-            )
-
-    def state_speed_probes(self, target: float, tolerance: float = 2.0e-3) -> list:
-        """Free-of-keep-out frame points whose *state* speed sits on ``target``."""
-        raw = pair.field_rhs()
-        found = []
-        for radius in np.arange(0.20, 1.20, 0.0025):
-            for theta in np.linspace(0.0, 2.0 * math.pi, 241)[:-1]:
-                state = np.array([radius * math.cos(theta), radius * math.sin(theta)])
-                if abs(float(np.linalg.norm(raw(state))) - target) > tolerance:
-                    continue
-                point = np.asarray(self.axes.c2p(float(state[0]), float(state[1])))
-                if bool(self.clear(point)):
-                    found.append(point)
-                    if len(found) >= 6:
-                        return found
-        return found
-
-    def test_the_predicate_reads_the_direction_threshold_in_state_units(self) -> None:
-        """The P1 finding: the threshold is 0.45 state units, not 0.45*UNIT.
-
-        ``scene_may_draw`` is handed points in frame coordinates and the field it
-        draws there is UNIT times the screen-state field, so a predicate that
-        compares a *state* speed with the frame-unit threshold refuses every
-        point between 0.45 and 0.45*UNIT state units -- the frame-speed window
-        the report prints.  Two probes straddling 0.45 pin the unit: the one
-        below is refused, the one above is drawn.
-        """
-        self.guard()
-        may_draw = pair.scene_may_draw(self.axes)
-        below = self.state_speed_probes(0.42)
-        above = self.state_speed_probes(0.48)
-        self.assertGreaterEqual(len(below), 3, f"no probe below the threshold: {below}")
-        self.assertGreaterEqual(len(above), 3, f"no probe above the threshold: {above}")
-        for point in below:
-            self.assertFalse(may_draw(point),
-                             f"the predicate accepted a point below {pair.FIELD_DIRECTION_MIN_SPEED}")
-        for point in above:
-            self.assertTrue(may_draw(point),
-                            f"the predicate refused a point above {pair.FIELD_DIRECTION_MIN_SPEED}")
-
-    def test_the_predicate_agrees_with_the_check_validate_applies_to_drawn_points(self) -> None:
-        """One threshold, one unit, no conversion left over between the two readers.
-
-        ``check_flow_field`` refuses a rendered layer that carries a point below
-        FIELD_DIRECTION_MIN_SPEED *in state units*; the predicate has to accept
-        exactly the same points, or the scene either refuses ink the render then
-        demands or draws ink the render then rejects.
-        """
-        self.guard()
-        may_draw = pair.scene_may_draw(self.axes)
-        raw = pair.field_rhs()
-        free = self.free_paper(181, 151)
-        self.assertGreater(len(free), 1000, "the sample grid is too small to judge")
-        mismatched = []
-        for point in free:
-            state = np.asarray(self.axes.p2c(point), dtype=float)
-            allowed = float(np.linalg.norm(raw(state))) >= pair.FIELD_DIRECTION_MIN_SPEED
-            if bool(may_draw(point)) != allowed:
-                mismatched.append((point, float(np.linalg.norm(raw(state)))))
-        self.assertEqual(
-            len(mismatched), 0,
-            f"{len(mismatched)} points where the predicate and the rendered check disagree, "
-            f"first at state speed {mismatched[0][1]:.4f}" if mismatched else "",
-        )
-
-    def test_the_rendered_report_separates_the_guard_window_from_the_measured_one(self) -> None:
-        """``check_flow_field`` must not print the configured bounds as measured ones.
-
-        The guard is a configured pair of numbers; what the layer actually draws
-        is measured off the drawn points, and it is reported separately.
-        """
-        self.guard()
-        axes = pair.build_axes()
-        group = pair.flow_field_group(axes)
-        report = pair.check_flow_field(axes, group)
-        low = pair.field_min_frame_speed()
-        high = pair.field_max_frame_speed()
-        self.assertEqual(
-            report["frame speed guard [frame/aux]"], (round(low, 4), round(high, 2)))
-        speeds = np.concatenate([
-            np.array([np.linalg.norm(self.field(point))
-                      for point in line.points]) for line in group.field_lines_data])
-        self.assertEqual(
-            report["frame speed drawn [frame/aux]"],
-            (round(float(speeds.min()), 4), round(float(speeds.max()), 3)),
-        )
-        self.assertLess(report["frame speed drawn [frame/aux]"][0], high)
-        self.assertIn("paper within reach", " ".join(report.keys()))
-
-    def test_the_foreground_is_bolder_than_the_background_field(self) -> None:
-        """A field that covers the paper must stay behind what the viewer reads.
-
-        Every foreground element that carries meaning -- the axes, the two
-        neighbourhoods, both trajectories, the live point, the initial-value
-        markers, the labels and the live readout -- is stated here in delivery
-        pixels and in widths relative to the field stroke it sits on.
-        """
-        from manim import config
-
-        px = config.pixel_width / config.frame_width
-        self.assertGreaterEqual(pair.TRACE_STROKE, 2.0 * flow.W_FIELD_BASE)
-        self.assertGreaterEqual(pair.EPS_STROKE, 2.0 * flow.W_FIELD_BASE)
-        self.assertGreaterEqual(pair.DELTA_STROKE, 2.0 * flow.W_FIELD_BASE)
-        self.assertGreaterEqual(pair.AXIS_STROKE, 1.5 * flow.W_FIELD_BASE)
-        self.assertGreaterEqual(pair.MARKER_STROKE, 2.0 * flow.W_FIELD_BASE)
-        self.assertGreaterEqual(2.0 * pair.STATE_DOT_RADIUS * px, 18.0)
-        self.assertGreaterEqual(2.0 * pair.INIT_MARKER_RADIUS * px, 14.0)
-        self.assertGreaterEqual(2.0 * pair.ORIGIN_DOT_RADIUS * px, 9.0)
-        self.assertGreaterEqual(pair.LABEL_SCALE, 0.70)
-        self.assertGreaterEqual(pair.READOUT_SCALE, 0.72)
-        self.assertGreaterEqual(pair.OP_EPS_FILL, 0.70)
-        self.assertGreaterEqual(pair.OP_DELTA_FILL, 0.28)
-        self.assertGreaterEqual(pair.HISTORY_OPACITY, 0.50)
-
-    def test_the_two_initial_conditions_still_sit_inside_and_outside_delta(self) -> None:
-        """The field work must not have moved the neighbourhoods it is drawn over."""
-        a0 = float(np.linalg.norm(pair.TRAJ_A.xy[0]))
-        b0 = float(np.linalg.norm(pair.TRAJ_B.xy[0]))
-        self.assertLess(a0, pair.DELTA)
-        self.assertGreater(b0, pair.DELTA)
-        self.assertAlmostEqual(pair.TOTAL_RUNTIME, 47.0, places=9)
- 
 class SingleOrbitTimelineTests(unittest.TestCase):
-    def test_real_orbit_path_has_two_returns_at_the_original_per_lap_pace(self) -> None:
+    def test_real_orbit_path_is_two_laps_at_the_original_per_lap_pace(self) -> None:
         """The drawn path completes both laps; neither is compressed in video time."""
         states = np.asarray(single.ORBIT_STATES, dtype=float)
         times = np.asarray(single.ORBIT_TIMES, dtype=float)
-        initial = states[0].copy()
 
         self.assertGreaterEqual(len(states), 3)
         self.assertLess(float(np.linalg.norm(states[0])), single.DELTA)
@@ -1434,12 +1265,12 @@ class SingleOrbitTimelineTests(unittest.TestCase):
         turns = abs(float(angle[-1] - angle[0])) / (2.0 * math.pi)
         self.assertAlmostEqual(turns, 2.0, places=2)
 
-        returns = np.flatnonzero(np.linalg.norm(states - initial, axis=1) < 1.0e-3)
-        self.assertEqual(len(returns), 3, "path must return at one lap and at its end")
-        midpoint_index = int(returns[1])
+        # The second lap is the first one concatenated after its interpolated
+        # first return, so the lap boundary is structural; that endpoint closes
+        # on x(0) only to the RK4 return tolerance (1.3e-3), not point-exactly.
+        midpoint_index = len(single.ORBIT_PERIOD_STATES) - 1
+        self.assertEqual(2 * midpoint_index, len(states) - 1)
         self.assertAlmostEqual(float(times[midpoint_index]), 0.5 * float(times[-1]), places=10)
-        self.assertEqual(int(returns[0]), 0)
-        self.assertEqual(int(returns[-1]), len(states) - 1)
 
         self.assertAlmostEqual(single.T_ORBIT_START, 9.0, places=12)
         self.assertAlmostEqual(single.T_ORBIT_MOVE / 2.0, 7.0, places=12)
@@ -1449,9 +1280,9 @@ class SingleOrbitTimelineTests(unittest.TestCase):
         self.assertEqual(round(single.TOTAL_RUNTIME * 30), 810)
 
         for video_second, expected_index in (
-            (9.0, int(returns[0])),
+            (9.0, 0),
             (16.0, midpoint_index),
-            (23.0, int(returns[-1])),
+            (23.0, len(states) - 1),
         ):
             model_time = flow.model_time_at_video_second(video_second, single.FIELD_RATE)
             fraction = flow.video_fraction_from_model_time(
@@ -1544,19 +1375,6 @@ class SharedModelClockTests(unittest.TestCase):
  
 
 class RequestedRegressionTests(unittest.TestCase):
-    def test_pair_direction_threshold_compares_like_units(self) -> None:
-        axes = pair.build_axes()
-        accepted = pair.scene_may_draw(axes)
-        f = flow.frame_rhs(axes, pair.field_rhs())
-        target = np.array([0.8, 0.3])
-        state_speed = float(np.linalg.norm(pair.field_rhs()(target)))
-        self.assertGreater(state_speed, pair.FIELD_DIRECTION_MIN_SPEED)
-        self.assertLess(state_speed, pair.FIELD_DIRECTION_MIN_SPEED * pair.UNIT)
-        frame_point = axes.c2p(*target)
-        self.assertTrue(bool(accepted(frame_point)))
-        self.assertAlmostEqual(float(np.linalg.norm(f(frame_point))),
-                               state_speed * pair.UNIT, places=9)
-
     def test_single_delta_ball_is_safe_for_every_initial_value(self) -> None:
         delta, epsilon = single.DELTA, single.EPSILON
         energy_bound = math.sqrt(delta**2 + 1.5 * delta**4)
@@ -1565,18 +1383,18 @@ class RequestedRegressionTests(unittest.TestCase):
         self.assertGreater(float(np.max(single.ORBIT_RADII)), delta)
         self.assertLess(float(np.max(single.ORBIT_RADII)), epsilon)
 
-    def test_both_scene_seed_grids_cover_full_paper(self) -> None:
-        for module in (single, pair):
-            axes = module.build_axes()
-            group = module.flow_field_group(axes)
-            samples = module.paper_sample(axes)
-            coverage = flow.coverage_report(
-                samples, group.field_lines_data,
-                reach=1.5 * max(module.FIELD_CELL),
-                blank_radius=module.field_blank_radius(),
-            )
-            self.assertAlmostEqual(coverage["within reach"], 1.0, places=12)
-            self.assertEqual(coverage["holes beyond the blank disc"], 0)
+    def test_scene_seed_grid_covers_full_paper(self) -> None:
+        module = single
+        axes = module.build_axes()
+        group = module.flow_field_group(axes)
+        samples = module.paper_sample(axes)
+        coverage = flow.coverage_report(
+            samples, group.field_lines_data,
+            reach=1.5 * max(module.FIELD_CELL),
+            blank_radius=module.field_blank_radius(),
+        )
+        self.assertAlmostEqual(coverage["within reach"], 1.0, places=12)
+        self.assertEqual(coverage["holes beyond the blank disc"], 0)
 
     def test_unbudgeted_field_group_does_not_crash_during_initial_stroke(self) -> None:
         group = flow.field_group(

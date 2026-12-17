@@ -49,5 +49,5 @@
 ## 源码、验证与交付状态
 
 - 场景：`../../limit_cycle_attraction/limit_cycle_attraction.py`，类 `LimitCycleAttraction`。
-- 场景契约测试：`../../limit_cycle_attraction/test_single_phase_plane.py`；独立数值 verifier：`../../limit_cycle_attraction/verify_limit_cycle_attraction.py`。
+- 场景契约测试：`../../limit_cycle_attraction/test_limit_cycle_attraction.py`；独立数值 verifier：`../../limit_cycle_attraction/verify_limit_cycle_attraction.py`。
 - **交付状态：** 最新静音 H.264 已在 Manim v0.22.0 渲染并审看，1440×1080、30 fps、41 秒；抽查 0、15、30、40.9 秒关键帧。场景与独立轨迹数值核验通过。视频已集成到 `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`，引用为 `Nonlinear_course/slidev/Lecture1/slides.md:1152`；文件大小 3,068,064 字节，SHA-256 `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`。课件构建和浏览器播放核验尚未执行。

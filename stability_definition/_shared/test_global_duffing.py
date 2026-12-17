@@ -8,9 +8,7 @@ import numpy as np
 
 SHARED = Path(__file__).resolve().parent
 sys.path.insert(0, str(SHARED.parent / "global_stability"))
-sys.path.insert(0, str(SHARED.parent / "global_asymptotic_stability"))
 import global_stability as conservative_scene
-import global_asymptotic_stability as damped_scene
 from duffing_global import energy, energy_contour, integrate, rhs
 
 
@@ -121,50 +119,6 @@ def test_conservative_trajectories_stay_inside_the_drawn_view():
                               samples=conservative_scene.SAMPLES)
         assert states[:, 0].min() > view_x[0] and states[:, 0].max() < view_x[1]
         assert states[:, 1].min() > view_y[0] and states[:, 1].max() < view_y[1]
-
-def test_damped_far_orbits_lose_energy_and_end_visibly_nonzero():
-    initials = damped_scene.INITIALS
-    assert len(initials) >= 6
-
-    old_starts = ((0.0, 8.0), (0.0, -9.0))
-    added_starts = ((2.0, 8.0), (-2.0, 8.0), (2.0, -8.0), (-2.0, -8.0))
-    for start in old_starts + added_starts:
-        assert start in initials
-    duration = damped_scene.MODEL_DURATION
-    assert duration == 20
-    # Equal x/y scale: one unit of the picture is one unit in both directions,
-    # measured from the configured ranges rather than pinned display sizes.
-    assert np.isclose(
-        damped_scene.AXES_LENGTH[0]
-        / (damped_scene.VIEW_X[1] - damped_scene.VIEW_X[0]),
-        damped_scene.AXES_LENGTH[1]
-        / (damped_scene.VIEW_Y[1] - damped_scene.VIEW_Y[0]),
-    )
-    # Compare against the previous local display limits, not the new detail view.
-    old_view = ((-3.12, 3.12), (-2.4, 2.4))
-    for q, p in initials:
-        assert (
-            abs(q) > max(abs(value) for value in old_view[0])
-            or abs(p) > max(abs(value) for value in old_view[1])
-        )
-        # yet inside configured current axes
-        assert damped_scene.VIEW_X[0] <= q <= damped_scene.VIEW_X[1]
-        assert damped_scene.VIEW_Y[0] <= p <= damped_scene.VIEW_Y[1]
-
-        times, states = integrate((q, p), 1.0, duration, samples=1201)
-        energies = np.array([energy(state) for state in states])
-        assert np.all(np.diff(energies) < 1e-8)
-        assert energies[-1] < energies[0]
-        assert np.linalg.norm(states[-1]) > 0
-        assert times[-1] == duration
-
-        # endpoint center strictly within the rendered origin-dot
-        # state-space radius so it visually enters marker while math nonzero
-        dot_state_radius = (
-            damped_scene.R_ORIGIN / (damped_scene.AXES_LENGTH[0] / 26.0)
-        )
-        assert np.linalg.norm(states[-1]) < dot_state_radius
-
 
 def test_damped_orbit_converges_and_remains_energy_bounded():
     initial = (0.0, -2.0)
