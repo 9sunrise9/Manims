@@ -58,8 +58,8 @@ measured with `ffprobe`, never inferred from the command line.
 
 | File | SHA-256 |
 |---|---|
-| `pendulum/pendulum.mp4` | `664966aa64869c3f69ec06a8ee3e0e6804a3282d50ec2d63f1a124378f26390c` |
-| `pendulum.py` | `37077f9ca38261271383213fb675e0d5d861c174797bc1fc47692ddd4bb0c167` |
+| `pendulum/pendulum.mp4` | `b7e3bbc46ef9ffea7e5c88b42e8a721acfa580aefaceaeb5ffe3ca5ef09801dd` |
+| `pendulum.py` | `4aac61f66841141694bd69c853e9afb6e31540c699cf49c0fad854532ca18c8e` |
 | `test_pendulum.py` | `e4541eb6cbce8f064dd8e1e7626ac05b1cfb61b54b4f5aec4a3d29ea7fc3c771` |
 | `pendulum_design_calc.py` | `da6e069bdc9f8602e518a3573fa2f75fd03651c036d17e21c112c92cddd69d9a` |
 | `revised_design_result.json` | `94dc424ed6c2f811dbbedac46a653de0ca125bc678b09f03bc42fbc0152e8a99` |
@@ -76,8 +76,10 @@ measured with `ffprobe`, never inferred from the command line.
   per-frame integration, the video/model time mapping, and an independent
   physical-torque reference integration.
 - Whole-file decode of the final MP4 with `ffmpeg -xerror` — exit 0.
-- Eight keyframes from the final MP4 (`t=0.00, 2.90, 3.50, 5.80, 6.40, 8.50,
-  13.00, 34.70` s) inspected: the first two are the identical opening still,
+- Keyframes from the final MP4 (`t=0.50, 3.50, 5.80, 8.50, 13.00` s, plus the
+  earlier eight-frame pass) inspected: the residual dashed parallelogram lines
+  are gone; the velocity, gravity, centripetal and resultant arrows start on
+  the bob and follow it; the opening frames are the identical opening still,
   the capture and the shortened balance hold the top, the disturbance ring
   appears inside the pulse window, the pendulum then falls, damps, and ends at
   the computed resting state (`theta ~= 1.4101e-4 rad`,
@@ -121,7 +123,8 @@ measured with `ffprobe`, never inferred from the command line.
 ## Provenance
 
 `pendulum/pendulum.mp4` is the current rendered deliverable (re-rendered from
-`pendulum.py` `37077f9c…` via `tools/render_takes.py --only pendulum`). Earlier
+`pendulum.py` `4aac61f6…` via `tools/render_takes.py --only pendulum` after
+removing the residual `para_line_1..4` dashed-line objects). Earlier
 `media/final/`, `media/preview/`, and `media/vector-revision-*` paths referenced
 in `decisions.tsv` / `PROGRESS.md` are historical and were archived outside the
 working tree.

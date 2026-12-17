@@ -419,7 +419,6 @@ LOCUS_STROKE = 2.6
 REFERENCE_STROKE = 2.6
 VELOCITY_ARROW_STROKE = 4.0
 FORCE_ARROW_STROKE = 3.6
-PARALLELOGRAM_STROKE = 1.6
 DISTURBANCE_MARK_STROKE = 3.0
 BOB_RADIUS = 0.105
 PIVOT_DOT_RADIUS = 0.055
@@ -434,7 +433,6 @@ VELOCITY_ARROW_SCALE = 0.10
 FORCE_SCALE = 0.04
 DISTURBANCE_ARROW_SCALE = 0.624
 ARROW_LABEL_MIN_LENGTH = 0.18
-PARALLELOGRAM_STROKE = 1.6
 C_CENTRIPETAL = "#7B1FA2"
 C_NET_FORCE = "#FF0000"
 C_ROD = "#2B343B"
@@ -571,26 +569,6 @@ class PendulumScene(Scene):
             tip_length=0.09,
             max_tip_length_to_length_ratio=1.0,
         )
-        self.para_line_1 = DashedLine(
-            start, start + UP * 0.1,
-            color=C_GRAVITY,
-            stroke_width=PARALLELOGRAM_STROKE,
-        )
-        self.para_line_2 = DashedLine(
-            start, start + UP * 0.1,
-            color=C_FRICTION,
-            stroke_width=PARALLELOGRAM_STROKE,
-        )
-        self.para_line_3 = DashedLine(
-            start, start + UP * 0.1,
-            color=C_ROD,
-            stroke_width=PARALLELOGRAM_STROKE,
-        )
-        self.para_line_4 = DashedLine(
-            start, start + UP * 0.1,
-            color=C_NET_FORCE,
-            stroke_width=PARALLELOGRAM_STROKE,
-        )
         self.disturbance_arrow = Arrow(
             start,
             start + 0.5 * tangent,
@@ -641,8 +619,6 @@ class PendulumScene(Scene):
             self.gravity_arrow,
             self.centripetal_arrow,
             self.net_force_arrow,
-            self.para_line_1,
-            self.para_line_2,
             self.disturbance_mark,
             self.theta_arc,
             self.pivot_cue,
@@ -680,8 +656,6 @@ class PendulumScene(Scene):
         self.bob.move_to(bob)
         self.rod.put_start_and_end_on(PIVOT, bob)
 
-        gravity_tangent_vec = (-MODEL.m * MODEL.g * math.sin(theta)) * direction * FORCE_SCALE
-        friction_vec = (-MODEL.k * omega) * direction * FORCE_SCALE
         centripetal_vec = -MODEL.m * MODEL.l * omega**2 * radial * FORCE_SCALE
         net_force_vec = (
             tangential_resultant(MODEL, theta, omega, u, d) * direction * FORCE_SCALE
@@ -707,13 +681,6 @@ class PendulumScene(Scene):
             )
         else:
             self._set_arrow(self.net_force_arrow, bob, direction, 0.0)
-        gravity_tangent_end = bob + gravity_tangent_vec
-        friction_end = bob + friction_vec
-        net_end = bob + net_force_vec
-        mid_point = bob + gravity_tangent_vec + friction_vec
-        self.para_line_1.put_start_and_end_on(gravity_tangent_end, mid_point)
-        self.para_line_2.put_start_and_end_on(friction_end, mid_point)
-        self.para_line_3.put_start_and_end_on(mid_point, net_end)
         self.friction_label.set_opacity(
             1.0
             if abs(-MODEL.k * omega * FORCE_SCALE) >= ARROW_LABEL_MIN_LENGTH
@@ -723,8 +690,6 @@ class PendulumScene(Scene):
             self.disturbance_arrow, bob, direction, DISTURBANCE_ARROW_SCALE * d
         )
 
-        self.para_line_3.set_opacity(0.0)
-        self.para_line_4.set_opacity(0.0)
         self.friction_label.set_opacity(0.0)
         self.force_label.set_opacity(0.0)
 
