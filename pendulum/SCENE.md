@@ -28,51 +28,50 @@ disturbance pulse and a 26 s passive tail. The opening still now lasts 3 s.
 Run from this directory (`pendulum/`):
 
 ```bash
-/opt/miniconda3/bin/python -m pytest test_pendulum.py -v
-/opt/miniconda3/bin/python pendulum_design_calc.py
-PENDULUM_PREVIEW=1 /opt/miniconda3/bin/python -m manim render pendulum.py PendulumScene --media_dir ./media/vector-revision-preview
-/opt/miniconda3/bin/python -m manim render pendulum.py PendulumScene --media_dir ./media/vector-revision-final
+/opt/miniconda3/bin/python3 -B -m pytest test_pendulum.py -v
+/opt/miniconda3/bin/python3 -B pendulum_design_calc.py
+# from repo root:
+/opt/miniconda3/bin/python3 -B tools/render_takes.py --only pendulum --preview
+/opt/miniconda3/bin/python3 -B tools/render_takes.py --only pendulum
 ```
 
-`PENDULUM_PREVIEW=1` selects 720×540@15; otherwise the module sets
-1440×1080@30. A `-q`/`--quality` flag overrides the module settings, so the
-specs below were measured with `ffprobe`, never inferred from the command line.
+`PENDULUM_PREVIEW=1` selects 700×630@15 (`legacy/pendulum-preview`); otherwise
+the module sets 1400×1260@30 (`legacy/pendulum`, 10:9, frame 7.0×6.3). A
+`-q`/`--quality` flag overrides the module settings, so the specs below were
+measured with `ffprobe`, never inferred from the command line.
 
 ## Measured output
 
-`media/vector-revision-final/videos/pendulum/1080p30/PendulumScene.mp4` (historical render path; not in repo)
+`pendulum/pendulum.mp4`
 
 | Property | Measured value |
 |---|---|
 | Codec / profile | H.264 High, `yuv420p` |
-| Resolution | 1440 × 1080 (4:3) |
+| Resolution | 1400 × 1260 (10:9) |
 | Frame rate | 30 fps |
 | Frames | 1045 |
 | Duration | 34.833333 s |
 | Audio | none |
 | `ffmpeg -xerror -i … -f null -` | exit 0 (whole-file decode) |
 
-No regenerated preview for this render; media/vector-revision-preview/ is historical output from the previous force scales and frame height (540p15, 34.40 s) and is not current evidence.
 ## SHA-256
 
 | File | SHA-256 |
 |---|---|
-| final MP4 | `25855772bdc6ecf235ce14434fb5c484e4e5bee24e7a6c6f7ade6a4f54ed51ae` |
-| `pendulum.py` | `f6c94d94e81c23600d3e467352a9657e47047096e07bee623efe7237b3e04e4c` |
-| `test_pendulum.py` | `860545f887132199852e7c1438c2d88f06ad554ce8d1273e80755cad5a7171c4` |
+| `pendulum/pendulum.mp4` | `664966aa64869c3f69ec06a8ee3e0e6804a3282d50ec2d63f1a124378f26390c` |
+| `pendulum.py` | `37077f9ca38261271383213fb675e0d5d861c174797bc1fc47692ddd4bb0c167` |
+| `test_pendulum.py` | `e4541eb6cbce8f064dd8e1e7626ac05b1cfb61b54b4f5aec4a3d29ea7fc3c771` |
 | `pendulum_design_calc.py` | `da6e069bdc9f8602e518a3573fa2f75fd03651c036d17e21c112c92cddd69d9a` |
 | `revised_design_result.json` | `94dc424ed6c2f811dbbedac46a653de0ca125bc678b09f03bc42fbc0152e8a99` |
 
-`media/vector-revision-final/verification.json` (historical render path; not in repo) carries these hashes with the
-`ffprobe` output, the decode exit code, and the per-keyframe hashes.
-
 ## Verification performed
 
-- `pytest test_pendulum.py` — 16 passed. Covers the corrected page RHS with
+- `pytest test_pendulum.py` — 18 passed. Covers the corrected page RHS with
   non-unit length, the event-computed capture, the closed-form balance, release
   tolerances, the pulse window and passive-tail decay, the terminal state,
-  signed linear arrow lengths with bounded heads down to `1e-6` and whole-arrow
-  envelopes that never extend behind the origin, the label set (`l`, `theta`,
+  signed linear arrow lengths with fixed Manim `tip_length` heads (`0.07` /
+  `0.09`, which may extend up to `tip_length` behind the origin when the shaft
+  is shorter than the tip), the label set (`l`, `theta`,
   `mg` only), frame containment at the enlarged view, one clock with no
   per-frame integration, the video/model time mapping, and an independent
   physical-torque reference integration.
@@ -99,15 +98,16 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
 - The damping annotation sits next to the moving mass on the side away from the
   rod, the `mg` annotation on the opposite side, and the resultant annotation is
   pushed radially clear, so no two annotations overlap.
-- Velocity, resultant/damping, gravity and disturbance arrows use fixed per-kind
-  scales `0.16`, `0.104`, `0.052`, `0.624`. Each arrow is linear in its own
+- Velocity, resultant/damping/gravity/centripetal and disturbance arrows use
+  fixed scales (`VELOCITY_ARROW_SCALE = 0.10`, `FORCE_SCALE = 0.04`,
+  `DISTURBANCE_ARROW_SCALE = 0.624`). Each arrow is linear in its own
   quantity, so lengths track that quantity exactly, but lengths are **not**
   comparable across kinds and the figure is not a common-scale force diagram.
-  `F_t` is the tangential resultant (the right-hand side of the lecture
-  equation, including the control and disturbance inputs) and excludes the
-  radial rod constraint. There is no control-force arrow: the controller's
-  action is shown by the blue pivot cue and by the resulting motion.
-- The enlarged view (frame height `6.4`) keeps the display radius `2.3` so the
+  The net-force arrow shows `F_t * direction + centripetal` (`F_t` is the
+  tangential resultant including control and disturbance inputs). There is no
+  separate control-force arrow: the controller's action is shown by the blue
+  pivot cue, the resultant arrow, and the resulting motion.
+- The view (`FRAME_HEIGHT = 6.3`, width `7.0`) keeps the display radius `2.3` so the
   longer arrows fit; the circle therefore occupies less of the frame than in
   the previous render.
 - Only `l`, `theta` and `mg` are standalone variable labels; `m`, `k` and `g`
@@ -120,7 +120,8 @@ No regenerated preview for this render; media/vector-revision-preview/ is histor
 
 ## Provenance
 
-`media/final/` and `media/preview/` are **historical** outputs of the superseded
-pumped/force-arrow design. `media/vector-revision-preview/` is historical output
-from the previous force scales and frame height and is not linked as current
-evidence. The current evidence is `media/vector-revision-final/`.
+`pendulum/pendulum.mp4` is the current rendered deliverable (re-rendered from
+`pendulum.py` `37077f9c…` via `tools/render_takes.py --only pendulum`). Earlier
+`media/final/`, `media/preview/`, and `media/vector-revision-*` paths referenced
+in `decisions.tsv` / `PROGRESS.md` are historical and were archived outside the
+working tree.
