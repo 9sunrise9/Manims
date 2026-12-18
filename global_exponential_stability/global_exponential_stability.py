@@ -73,12 +73,6 @@ def _apply_pane_size(pixel_width: int, pixel_height: int) -> None:
     config.frame_height = FRAME_WIDTH * pixel_height / pixel_width
 
 
-def _pane_viewport(frame_height: float) -> tuple[float, float, float, float]:
-    """Readout placement viewport: the frame shrunk by the label margin."""
-    half_width, half_height = FRAME_WIDTH / 2, frame_height / 2
-    return (-half_width + 0.15, half_width - 0.15, -half_height + 0.15, half_height - 0.15)
-
-
 config.frame_width = FRAME_WIDTH
 config.frame_height = TOP_FRAME_HEIGHT
 config.background_color = WHITE
@@ -369,7 +363,7 @@ def _place_readout(slots: VGroup, point: np.ndarray, state: np.ndarray, leader: 
     """Place one horizontal label against all current-frame obstacles."""
     flow = _load_flow_helper()
     if viewport is None:
-        viewport = _pane_viewport(TOP_FRAME_HEIGHT)
+        viewport = film_utils.pane_viewport(TOP_FRAME_HEIGHT)
     text = f"({state[0]:+.{READOUT_DECIMALS}f},{state[1]:+.{READOUT_DECIMALS}f})".replace("-", "\u2212")
     text = text.ljust(16)
     slots.number_text = text.rstrip()
@@ -621,7 +615,7 @@ class GlobalExponentialStability(Scene):
         axes = _axes((0.0, 0.0), half_width - 0.28, half_height - 0.28)
         panel, panel_box = _panel(config.frame_height)
         templates = _readout_templates()
-        viewport = _pane_viewport(config.frame_height)
+        viewport = film_utils.pane_viewport(config.frame_height)
 
         items = [_new_readout(z0, axes, panel_box, templates, viewport=viewport, color=c)
                  for z0, c in zip(INITIAL_STATES, (STATE_COLOR, STATE_COLOR_B, STATE_COLOR))]

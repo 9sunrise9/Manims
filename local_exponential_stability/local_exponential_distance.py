@@ -33,7 +33,6 @@ from manim import (
     VGroup,
     VMobject,
     config,
-    linear,
 )
 
 _SOURCE = Path(__file__).with_name("local_exponential_stability.py")
@@ -193,12 +192,6 @@ def build_labels(static, dynamic, tau: ValueTracker) -> VGroup:
     return labels
 
 
-def _play_clock(scene: Scene, tau: ValueTracker) -> None:
-    scene.wait(T_STATIC)
-    scene.play(tau.animate.set_value(TAU_END), run_time=T_MOTION, rate_func=linear)
-    scene.wait(T_HOLD)
-
-
 class LocalExponentialDistance(Scene):
     """Actual norm and fixed exponential reference on a shared Tau clock.
 
@@ -218,4 +211,5 @@ class LocalExponentialDistance(Scene):
         static, dynamic = build_layers(tau)
         labels = build_labels(static, dynamic, tau)
         self.add(tau, static, dynamic, labels)
-        _play_clock(self, tau)
+        film_utils.play_clock(self, tau, wait_static=T_STATIC, run_time=T_MOTION,
+                              hold=T_HOLD, target=TAU_END)

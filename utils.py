@@ -407,3 +407,28 @@ def play_linear_update(scene, mobject, update, *, duration):
     """Play an updater-driven mobject with linear alpha over ``duration``."""
     from manim import UpdateFromAlphaFunc, linear
     scene.play(UpdateFromAlphaFunc(mobject, update), run_time=duration, rate_func=linear)
+
+
+def pane_viewport(frame_height, *, frame_width=PANE_FRAME_WIDTH, margin=0.15):
+    """Readout placement viewport: the frame shrunk by the label margin."""
+    half_width, half_height = frame_width / 2, frame_height / 2
+    return (-half_width + margin, half_width - margin,
+            -half_height + margin, half_height - margin)
+
+
+def play_clock(scene, tau, *, wait_static, run_time, hold, target):
+    """Play the shared static/motion/hold clock with a linear model-time ramp."""
+    from manim import linear
+    scene.wait(wait_static)
+    scene.play(tau.animate.set_value(target), run_time=run_time, rate_func=linear)
+    scene.wait(hold)
+
+
+def readout_row(variable, value, color, *, font_size, tex_template):
+    """``variable = value`` with a live two-decimal number."""
+    from manim import DecimalNumber, MathTex, VGroup, RIGHT
+    label = MathTex(variable, font_size=font_size, color=color,
+                    tex_template=tex_template)
+    number = DecimalNumber(value, num_decimal_places=2,
+                           font_size=font_size, color=color)
+    return VGroup(label, number).arrange(RIGHT, buff=0.08)

@@ -90,7 +90,6 @@ POSE_KNOTS = ((0.00, 0.00), (0.22, 0.00), (0.38, 0.66), (0.60, 1.00))
 X2_AXIS_SPAN = 40.0
 X2_SINGULAR = -0.5
 X2_FOLD = 1.5
-X2_AXIS_RANGE = (-X2_AXIS_SPAN, X2_AXIS_SPAN)
 X2_GRID_RANGE = (-0.45, 1.30)
 # Marker anchor: a fixed positive source parameter on the visible x2 stroke,
 # kept clear of the frame borders so the arrow and label cannot slide along an

@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from manim import (Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle,
                    ValueTracker, FadeOut, linear, smooth, config, WHITE,
-                   DashedVMobject, DecimalNumber, Line, MathTex,
+                   DashedVMobject, Line, MathTex,
                    DL, DOWN, LEFT, RIGHT)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -528,15 +528,6 @@ def make_legend(warp):
     return group
 
 
-def _readout(variable, value, color):
-    """``variable = value`` with a live two-decimal number."""
-    label = MathTex(variable, font_size=FORMULA_FONT_SIZE, color=color,
-                    tex_template=BOLD_TEX_TEMPLATE)
-    number = DecimalNumber(value, num_decimal_places=2,
-                           font_size=FORMULA_FONT_SIZE, color=color)
-    return VGroup(label, number).arrange(RIGHT, buff=0.08)
-
-
 def make_formula(clock, warp):
     """Top-left readout of the closed loop in the coordinates on screen.
 
@@ -551,8 +542,12 @@ def make_formula(clock, warp):
     legible.  It lives in the top-left corner, above the motion envelope, so
     it never covers a trajectory, a trail or a state dot.
     """
-    t_row = _readout("t=", clock.get_value(), TEXT_COLOR)
-    s_row = _readout("s=", warp.get_value(), Z_AXES_COLOR)
+    t_row = film_utils.readout_row("t=", clock.get_value(), TEXT_COLOR,
+                                   font_size=FORMULA_FONT_SIZE,
+                                   tex_template=BOLD_TEX_TEMPLATE)
+    s_row = film_utils.readout_row("s=", warp.get_value(), Z_AXES_COLOR,
+                                   font_size=FORMULA_FONT_SIZE,
+                                   tex_template=BOLD_TEX_TEMPLATE)
     # Shown next to the live (held) t during the homotopy only: the model
     # time is frozen while the chart, not the state, moves.
     t_const = MathTex(r"t=\text{const.}", font_size=FORMULA_FONT_SIZE,

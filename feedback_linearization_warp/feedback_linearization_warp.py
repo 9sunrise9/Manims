@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from manim import (
     Scene, Axes, VGroup, Dot, VMobject, Arrow, Rectangle, ValueTracker,
-    linear, smooth, config, WHITE, Text, DashedVMobject, DecimalNumber,
+    linear, smooth, config, WHITE, Text, DashedVMobject,
     Line, MathTex, DOWN, LEFT, RIGHT,
 )
 
@@ -367,15 +367,6 @@ def _stage_opacity(warp_value, stage):
     return 1.0 if 0.0 < s < 1.0 else 0.0
 
 
-def _readout(variable, value, color):
-    """``variable = value`` with a live two-decimal number."""
-    label = MathTex(variable, font_size=FORMULA_FONT_SIZE, color=color,
-                    tex_template=BOLD_TEX_TEMPLATE)
-    number = DecimalNumber(value, num_decimal_places=2,
-                           font_size=FORMULA_FONT_SIZE, color=color)
-    return VGroup(label, number).arrange(RIGHT, buff=0.08)
-
-
 def make_formula_panel(model_time, warp_s):
     """Fixed top-left card: parameters, current equations, colour key.
 
@@ -384,8 +375,12 @@ def make_formula_panel(model_time, warp_s):
     endpoints the card shows the intermediate-coordinate relations instead of
     either state system.
     """
-    t_row = _readout("t=", model_time.get_value(), TEXT_COLOR)
-    s_row = _readout("s=", warp_s.get_value(), Z_AXES_COLOR)
+    t_row = film_utils.readout_row("t=", model_time.get_value(), TEXT_COLOR,
+                                   font_size=FORMULA_FONT_SIZE,
+                                   tex_template=BOLD_TEX_TEMPLATE)
+    s_row = film_utils.readout_row("s=", warp_s.get_value(), Z_AXES_COLOR,
+                                   font_size=FORMULA_FONT_SIZE,
+                                   tex_template=BOLD_TEX_TEMPLATE)
     # Shown next to the live (held) t during the homotopy only: the model
     # time is frozen while the chart, not the state, moves.
     t_const = MathTex(r"t=\text{const.}", font_size=FORMULA_FONT_SIZE,

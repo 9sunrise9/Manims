@@ -72,7 +72,6 @@ from manim import (
     VGroup,
     VMobject,
     config,
-    linear,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1098,18 +1097,6 @@ def build_labels(static, dynamic, tau: ValueTracker) -> VGroup:
     return labels
 
 
-def pane_viewport(frame_height: float) -> tuple[float, float, float, float]:
-    """Readout placement viewport: the frame shrunk by the label margin."""
-    half_width, half_height = FRAME_WIDTH / 2, frame_height / 2
-    return (-half_width + 0.15, half_width - 0.15, -half_height + 0.15, half_height - 0.15)
-
-
-def _play_clock(scene: Scene, tau: ValueTracker) -> None:
-    scene.wait(T_STATIC)
-    scene.play(tau.animate.set_value(TAU_END), run_time=T_MOTION, rate_func=linear)
-    scene.wait(T_HOLD)
-
-
 def keepout_boxes(labels, panel, readouts):
     """Every text box the frozen field must avoid in the current frame.
 
@@ -1134,7 +1121,7 @@ def build_film(tau: ValueTracker):
     labels = build_labels(static, dynamic, tau)
     panel, panel_box = build_equation_panel()
     readouts = build_readouts(static, dynamic, tau, panel_box,
-                              pane_viewport(TOP_FRAME_HEIGHT), labels)
+                              film_utils.pane_viewport(TOP_FRAME_HEIGHT), labels)
 
     def cut_field(_mob) -> None:
         update_field(field, tau.get_value(),
@@ -1167,7 +1154,8 @@ class LocalExponentialStability(Scene):
         # labels, the panel and the readouts. The field keep-out is the
         # readout group's last updater, so it always runs last in the frame.
         self.add(tau, field, static, dynamic, labels, panel, readouts)
-        _play_clock(self, tau)
+        film_utils.play_clock(self, tau, wait_static=T_STATIC, run_time=T_MOTION,
+                              hold=T_HOLD, target=TAU_END)
 
 
 # ------------------------------------------------------------------ composite contract

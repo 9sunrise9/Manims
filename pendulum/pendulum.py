@@ -37,7 +37,6 @@ from manim import (
     MathTex,
     RIGHT,
     Scene,
-    UP,
     ValueTracker,
     VGroup,
     VMobject,
@@ -704,13 +703,6 @@ class PendulumScene(Scene):
         self.mg_label.move_to(targets["mg"])
 
         self._update_theta_arc(theta)
-
-    def _draw_arrow(self, arrow, label, origin, direction, signed_length, offset):
-        self._set_arrow(arrow, origin, direction, signed_length)
-        label.move_to(origin + signed_length * direction + offset)
-        label.set_opacity(
-            1.0 if abs(signed_length) >= ARROW_LABEL_MIN_LENGTH else 0.0
-        )
 
     def _update_theta_arc(self, theta: float) -> None:
         wrapped = wrapped_theta(theta)

@@ -723,7 +723,7 @@ def test_readout_values_match_actual_state_and_text_boxes_are_clear_of_panel():
 def test_live_labels_avoid_each_other_axes_and_viewport():
     templates = m._readout_templates()
     panel_box = m._panel()[1]
-    viewport = m._pane_viewport(m.TOP_FRAME_HEIGHT)
+    viewport = m.film_utils.pane_viewport(m.TOP_FRAME_HEIGHT)
     half_width, half_height = m.FRAME_WIDTH / 2 - 0.28, m.TOP_FRAME_HEIGHT / 2 - 0.28
     for center, seeds in [
         ((0, 0), m.INITIAL_STATES),
