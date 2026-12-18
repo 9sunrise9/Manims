@@ -59,7 +59,7 @@ measured with `ffprobe`, never inferred from the command line.
 | File | SHA-256 |
 |---|---|
 | `pendulum/pendulum.mp4` | `b7e3bbc46ef9ffea7e5c88b42e8a721acfa580aefaceaeb5ffe3ca5ef09801dd` |
-| `pendulum.py` | `4aac61f66841141694bd69c853e9afb6e31540c699cf49c0fad854532ca18c8e` |
+| `pendulum.py` | `a902085152bb53d20eac718ea318de35279ea4bca76c0b2f552b888b5faf4496` |
 | `test_pendulum.py` | `e4541eb6cbce8f064dd8e1e7626ac05b1cfb61b54b4f5aec4a3d29ea7fc3c771` |
 | `pendulum_design_calc.py` | `da6e069bdc9f8602e518a3573fa2f75fd03651c036d17e21c112c92cddd69d9a` |
 | `revised_design_result.json` | `94dc424ed6c2f811dbbedac46a653de0ca125bc678b09f03bc42fbc0152e8a99` |
@@ -95,12 +95,12 @@ measured with `ffprobe`, never inferred from the command line.
   `tip_length` (0.07 for velocity/gravity, 0.09 for the resultant), so the
   visible head keeps that extent even when the shaft is shorter.
 - Only the velocity, gravity, centripetal and resultant arrows are added to the
-  scene. `friction_arrow` and `disturbance_arrow` are still constructed and
-  updated in code (so the damping and disturbance laws remain unit-testable)
-  but are **not** in `self.dynamics`, so no damping or disturbance arrow is
-  drawn; the disturbance is shown only by the fading ring on the bob. The
-  tangential decomposition is not drawn (the dashed parallelogram objects were
-  removed; the unused `_draw_arrow` helper remains in code).
+  scene. `friction_arrow` is still constructed and updated in code (so the
+  damping law remains unit-testable) but is **not** in `self.dynamics`, so no
+  damping arrow is drawn. `disturbance_arrow` and all arrow/text annotation
+  objects (`friction_label`, `force_label`, `-k theta`, `F_t`) have been
+  removed, and no `_draw_arrow` helper remains. The disturbance is shown only
+  by the fading ring on the bob. The tangential decomposition is not drawn.
 - Visible arrow scales are fixed (`VELOCITY_ARROW_SCALE = 0.10`,
   `FORCE_SCALE = 0.04`). Each arrow is linear in its own quantity, so lengths
   track that quantity exactly, but lengths are **not** comparable across kinds
@@ -112,9 +112,8 @@ measured with `ffprobe`, never inferred from the command line.
 - The view (`FRAME_HEIGHT = 6.3`, width `7.0`) keeps the display radius `2.3` so the
   longer arrows fit; the circle therefore occupies less of the frame than in
   the previous render.
-- Only `l`, `theta` and `mg` are visible labels. The `friction_label` and
-  `force_label` objects (`-k theta`, `F_t`) remain in the dynamics group but
-  their opacity is forced to 0.0 every update, so they never appear on screen.
+- Only `l`, `theta` and `mg` are visible labels; the `friction_label` and
+  `force_label` objects (`-k theta`, `F_t`) have been removed.
 - The lecture page is internally inconsistent about damping: its governing
   equation implies `k/(m l) = 0.8`, while the state-space matrix at
   `slides.md:494-500` writes `-k/m` (= `1.2`). This scene follows the governing

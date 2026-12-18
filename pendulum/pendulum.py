@@ -411,7 +411,6 @@ def model_time_rate_func(progress: float) -> float:
 PIVOT = np.array([0.0, 0.0, 0.0])
 DISPLAY_LENGTH = 2.5
 ROD_LENGTH = DISPLAY_LENGTH
-ROD_LENGTH = DISPLAY_LENGTH
 
 ROD_STROKE_WIDTH = 5.0
 LOCUS_STROKE = 2.6
@@ -430,15 +429,12 @@ THETA_ARC_STEPS = 49
 
 VELOCITY_ARROW_SCALE = 0.10
 FORCE_SCALE = 0.04
-DISTURBANCE_ARROW_SCALE = 0.624
-ARROW_LABEL_MIN_LENGTH = 0.18
 C_CENTRIPETAL = "#7B1FA2"
 C_NET_FORCE = "#FF0000"
 C_ROD = "#2B343B"
 C_BOB = "#1B1F24"
 C_PIVOT = "#1B1F24"
 C_VELOCITY = "#1F6FD0"
-C_FORCE = "#1E7A5E"
 C_CONTROL = "#4A90E2"
 C_CUE_OFF = "#9AA3AB"
 C_DISTURBANCE = "#D2691E"
@@ -568,15 +564,6 @@ class PendulumScene(Scene):
             tip_length=0.09,
             max_tip_length_to_length_ratio=1.0,
         )
-        self.disturbance_arrow = Arrow(
-            start,
-            start + 0.5 * tangent,
-            buff=0.0,
-            color=C_DISTURBANCE,
-            stroke_width=FORCE_ARROW_STROKE,
-            tip_length=0.07,
-            max_tip_length_to_length_ratio=1.0,
-        )
         self.disturbance_mark = Circle(
             radius=0.12,
             color=C_DISTURBANCE,
@@ -600,11 +587,6 @@ class PendulumScene(Scene):
         ) = labels
         self.labels = labels
 
-        self.friction_label = MathTex(
-            r"-k\theta", font_size=24, color=C_FRICTION
-        )
-        self.force_label = MathTex(r"F_t", font_size=24, color=C_FORCE)
-
         self.theta_arc = VMobject(
             color=C_ROD, stroke_width=THETA_ARC_STROKE, fill_opacity=0.0
         )
@@ -626,8 +608,6 @@ class PendulumScene(Scene):
             self.l_label,
             self.theta_label,
             self.mg_label,
-            self.friction_label,
-            self.force_label,
         )
         self.dynamics.add_updater(lambda _m, dt: self.update_geometry(dt))
 
@@ -680,18 +660,6 @@ class PendulumScene(Scene):
             )
         else:
             self._set_arrow(self.net_force_arrow, bob, direction, 0.0)
-        self.friction_label.set_opacity(
-            1.0
-            if abs(-MODEL.k * omega * FORCE_SCALE) >= ARROW_LABEL_MIN_LENGTH
-            else 0.0
-        )
-        self._set_arrow(
-            self.disturbance_arrow, bob, direction, DISTURBANCE_ARROW_SCALE * d
-        )
-
-        self.friction_label.set_opacity(0.0)
-        self.force_label.set_opacity(0.0)
-
         self._update_disturbance_mark(bob, t)
         self.pivot_cue.set_stroke(
             color=C_CONTROL if TRAJECTORY.controller_enabled_at(t) else C_CUE_OFF

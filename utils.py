@@ -26,6 +26,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable, Iterable
+from datetime import datetime
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -232,6 +233,19 @@ def set_flat_media(config: Any, scene_dir: Path) -> None:
     config.tex_dir = str(media / "Tex")
     config.video_dir = str(media / "videos")
     config.images_dir = str(media / "images")
+
+
+def resolve_run_media_dir(selected, *, scene_dir):
+    """Resolve --media_dir to a run directory inside the scene's media root."""
+    scene_dir = Path(scene_dir)
+    media_root = scene_dir / "media"
+    path = Path(selected).expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    path = path.resolve()
+    if path == media_root or scene_dir not in path.parents:
+        return media_root / f"run-{datetime.now():%Y%m%d-%H%M%S-%f}-{os.getpid()}"
+    return path
 
 
 def ffprobe(path: Path | str) -> dict[str, Any]:

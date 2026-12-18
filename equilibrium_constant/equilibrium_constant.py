@@ -51,7 +51,6 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -92,21 +91,8 @@ config.background_color = WHITE
 # 也不会写到场景目录之外。这里只做“解析 + 收拢”，不改分辨率：
 # ``-ql`` / ``-r`` / ``--fps`` 仍然照常生效。
 _SCENE_DIR = Path(__file__).resolve().parent
-_MEDIA_ROOT = _SCENE_DIR / "media"
 
-
-def _resolve_run_media_dir(selected: str | Path) -> Path:
-    path = Path(selected).expanduser()
-    if not path.is_absolute():
-        path = Path.cwd() / path
-    path = path.resolve()
-    if path == _MEDIA_ROOT or _SCENE_DIR not in path.parents:
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-        return _MEDIA_ROOT / f"run-{stamp}-{os.getpid()}"
-    return path
-
-
-RUN_MEDIA_DIR = _resolve_run_media_dir(config.media_dir)
+RUN_MEDIA_DIR = film_utils.resolve_run_media_dir(config.media_dir, scene_dir=_SCENE_DIR)
 config.media_dir = str(RUN_MEDIA_DIR)
 config.tex_dir = str(RUN_MEDIA_DIR / "Tex")
 config.text_dir = str(RUN_MEDIA_DIR / "texts")
