@@ -13,11 +13,11 @@ Two Lorenz live-trail scenes with no on-screen explanatory text.
 ## Half-column reconstruction
 
 The half-column film is a reconstruction of the current Lorenz model in this
-repository with an independently solved camera (phi = 54.90647179866062°,
-theta = 74.9860929683677°, frame centre [0.00572755, 0.02265339, -0.01395663],
-frame height 8.944376833155163). It is **not** a reproduction of the
-historical Manim 0.20.1 source: that source is not recoverable from this
-repository or its history.
+repository. Its view follows the lecture figure (`hudie.png`: phi = 60°,
+theta = -60°, frame centre [-0.03443915, -0.01893328, 0.10941638], frame height
+9.88) and its initial conditions are (1, 2, 3) and (1.5, 2, 3).
+It is **not** a reproduction of the historical Manim 0.20.1 source: that
+source is not recoverable from this repository or its history.
 
 ## Render
 

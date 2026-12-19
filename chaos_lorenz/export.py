@@ -21,6 +21,6 @@ EXPORTS = {
         film_utils.SceneExport(
             source="lorenz_half_column.py",
             output="lorenz_chaos-half-column.mp4",
-            delivery=film_utils.ExportParams(pixels=(1116, 1020), fps=30, frame=(8.944376833155163*1116/1020, 8.944376833155163), background=film_utils.PAPER),
+            delivery=film_utils.ExportParams(pixels=(1116, 1020), fps=30, frame=(9.88 * 1116 / 1020, 9.88), background=film_utils.PAPER),
         ),
 }

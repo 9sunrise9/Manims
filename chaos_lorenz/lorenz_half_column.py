@@ -1,8 +1,9 @@
-"""Reconstructed half-column Lorenz scene (independent camera, no labels).
+"""Half-column Lorenz scene following the lecture figure (no labels).
 
 Fresh reconstruction of the current Lorenz model from
-chaos_lorenz/lorenz_chaos.py with a dedicated half-column camera solved
-against the historical reference composition.  Not a reproduction of the
+chaos_lorenz/lorenz_chaos.py with the lecture hudie.png viewpoint
+(phi = 60°, theta = -60°) and the slides' initial conditions
+(1, 2, 3) vs (1.5, 2, 3).  Not a reproduction of the
 historical source.
 """
 
@@ -25,13 +26,13 @@ C_RED  = "#C23B4A"
 C_GRAY = "#77828B"
 
 # ── Half-column format: export params live in export.py ─────────────────
-FRAME_HEIGHT = 8.944376833155163
+FRAME_HEIGHT = 9.88
 film_utils.apply_scene_export(Path(__file__), "LorenzHalfColumn")
 
-# Camera solved against the historical axis/trail composition.
-CAMERA_PHI = 54.90647179866062 * DEGREES
-CAMERA_THETA = 74.9860929683677 * DEGREES
-FRAME_CENTER = np.array([0.00572755, 0.02265339, -0.01395663])
+# Lecture hudie.png view; frame centre keeps the axis/trail composition centered.
+CAMERA_PHI = 60 * DEGREES
+CAMERA_THETA = -60 * DEGREES
+FRAME_CENTER = np.array([-0.03443915, -0.01893328, 0.10941638])
 
 
 def lorenz_deriv(s, sigma=10.0, R=28.0, B=8.0 / 3.0):
