@@ -81,6 +81,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "UniformStability")
+
 
 # --------------------------------------------------------------------------- #
 # The time-modulated conservative Duffing carrier.

@@ -559,38 +559,38 @@ M11-20261102-GRID / 2026-11-02：
 
 | 类别 | 归属 | 内容 |
 | --- | --- | --- |
-| 全局令牌 | `utils.py`（跨场景唯一来源） | `Spec`/`SPECS`/`resolve_spec`/`find_spec`、`PAPER`/`AXIS_INK`/`MAGENTA`/`SLATE`/`PHASE_FIELD`/`PHASE_GRID`/`STABILITY_GRID`、`H264_SLOW`、`bold_tex_template`、像素与画幅预设（`P1440_1080_30`、`FRAME_WIDE_4_3`、`FRAME_CLASSIC` 等） |
+| 全局令牌 | `utils.py`（跨场景唯一来源） | `ExportParams`/`SceneExport`、`apply_export`/`apply_scene_export`/`load_export`/`scene_export`、`render_command`/`encode_command`/`export_video`/`stack_videos`、`PAPER`/`AXIS_INK`/`MAGENTA`/`SLATE`/`PHASE_FIELD`/`PHASE_GRID`/`STABILITY_GRID`、`H264_SLOW`、`bold_tex_template`、像素与画幅预设（`P1440_1080_30`、`FRAME_WIDE_4_3`、`FRAME_CLASSIC` 等） |
 | 场景自有范围 | 各场景源码常量（按片校准） | 轴线宽 2.2–4.0、状态点半径 .035–.16、字号 24–56、箭头尺寸 .17–.35（指示范围，存在具名例外；均为源码 `stroke_width`/场景单位，不冒充编码后像素测量） |
 
-规则：**点必须实心/不透明；轴比网格粗、比强调元素细**。全局令牌只沉淀跨片契约，场景范围数值不升格为全局标准；新增/调整渲染契约先登记 `Spec`，再在 `render_takes.py` 的 `Take` 上写 `spec=`/`preview_spec=`。
+规则：**点必须实心/不透明；轴比网格粗、比强调元素细**。全局令牌只沉淀跨片契约，场景范围数值不升格为全局标准；新增/调整渲染契约写进场景目录的 `export.py`（`EXPORTS = {"<Class>": SceneExport(...)}`，交付与预览各一份 `ExportParams`，含像素、fps、画幅、背景、编码方式 `copy`/`streamcopy`/`reencode` 与 `H264_SLOW` 等编码选项），场景模块调用 `film_utils.apply_scene_export(Path(__file__), "<Class>")`，再在 `render_takes.py` 的 `TAKES` 里加 `Take("<name>", "<dir>", "<Class>")`；场景模块不再直接赋值 `config.pixel_*`/`frame_rate`/`video_encoder_options`。
 
 ## 交付检查清单
 
-1. 预览渲染（`<take>` 取自 `python3 -B tools/render_takes.py --list`）：
+1. 预览渲染（`<take>` 取自 `python3 -B tools/render_takes.py --list`；参数来自 `<dir>/export.py` 的 `SceneExport.preview`）：
    ```bash
    python3 -B tools/render_takes.py --only <take> --preview
    ```
 2. 预览交付校验（含全片解码）：
    ```bash
-   python3 -B tools/check_delivery.py <preview-mp4> --spec <preview-key> --role preview --decode
+   python3 -B tools/check_delivery.py <preview-mp4> --export <dir>/export.py --scene <Class> --preview --decode
    ```
 3. 人工审看分镜与数学签字（storyboard/数学契约核对，不以自动化校验代替）。
-4. 正式渲染；`pins_media` 的 take 必须显式加 `--allow-repo-media`，否则脚本拒绝写入仓库媒体目录：
+4. 正式渲染（输出到 `<out-dir>/<take>/<entry.output>`，默认 `/tmp/render-takes`）；要覆盖场景目录里的正式交付文件时加 `--deliver`：
    ```bash
    python3 -B tools/render_takes.py --only <take>
-   python3 -B tools/render_takes.py --only <take> --allow-repo-media
+   python3 -B tools/render_takes.py --only <take> --deliver
    ```
-5. 正式交付校验（`--spec` 必须与 `Take.spec` 一致；`--decode` 做全片 `ffmpeg -xerror`）：
+5. 正式交付校验（`--export`/`--scene` 指向该片 `export.py` 的 `SceneExport` 交付参数；`--decode` 做全片 `ffmpeg -xerror`）：
    ```bash
-   python3 -B tools/check_delivery.py <final-mp4> --spec <key> --decode
+   python3 -B tools/check_delivery.py <final-mp4> --export <dir>/export.py --scene <Class> --decode
    ```
 6. 需要粘贴 SCENE.md 表格行时追加 `--readme-block`：
    ```bash
-   python3 -B tools/check_delivery.py <final-mp4> --spec <key> --readme-block
+   python3 -B tools/check_delivery.py <final-mp4> --export <dir>/export.py --scene <Class> --readme-block
    ```
-7. 注册一致性检查：
+7. 注册一致性检查（`Take` ↔ `export.py`、场景类覆盖、输出路径唯一、无场景模块直接赋值 `config` 导出字段）：
    ```bash
    python3 -B tools/check_registry.py
    ```
 
-注意：`Spec.frame` 是场景单位下的画幅契约，编码文件不携带该信息、无法从视频反查；`check_delivery.py` 只验证像素与帧率，画幅靠 `--spec` 选中的登记项声明。
+注意：`ExportParams.frame` 是场景单位下的画幅契约，编码文件不携带该信息、无法从视频反查；`check_delivery.py` 只验证像素与帧率，画幅靠 `--export`/`--scene` 选中的 `SceneExport` 声明。

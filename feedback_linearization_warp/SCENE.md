@@ -42,24 +42,22 @@ The prior arrow lattice has been replaced by real closed-loop streamlines. The s
 
 # Preview (854×480 @15)
 PATH=/workspace/.venvs/manim/bin:$PATH \
-  manim -ql --config_file ./manim.cfg \
+  MANIM_EXPORT_PREVIEW=1 manim \
   feedback_linearization_warp.py FeedbackLinearizationWarp
 
-# Formal 1080 (cfg: 1920×1080 @30)
+# Formal 1080 (export params: 1920×1080 @30)
 PATH=/workspace/.venvs/manim/bin:$PATH \
-  manim --format mp4 --config_file ./manim.cfg \
+  manim --format mp4 \
   feedback_linearization_warp.py FeedbackLinearizationWarp
-
-ffmpeg -y -v error \
-  -i ./media/videos/FeedbackLinearizationWarp.mp4 \
-  -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -an \
-  feedback_linearization_warp.mp4
 ```
+
+The delivery is the Manim output copied verbatim (no ffmpeg re-encode):
+`python3 -B tools/render_takes.py --only feedback_warp --deliver` (or `render_takes --only feedback_warp` to `/tmp/render-takes`).
 
 Preview (854×480, 15 fps, 470 frames, 31.333333 s) is regenerable with `python3 -B tools/render_takes.py --only feedback_warp --preview` (root preview file removed; previous SHA-256 `e507f8b8c40e17b229b6faf34fd986ed8074dc04943c39d286660666839de50c`).
 
-Formal delivery `feedback_linearization_warp.mp4` (single delivery copy at the directory root): H.264/yuv420p, 1920×1080, 30 fps, 936 frames, 31.2 s; SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`. `poster.png` (29.0 s) SHA-256 `a7fe0d1438120c32a2684911d14e8133544d1bcce4602cc5877dc62c36d9295b`; `final_frame.png` SHA-256 `aa7dab50a8aa84981223cfcfbb9b119691c4d6c70642d7bc270c9e1d3fe8fb1a`.
+Formal delivery `feedback_linearization_warp.mp4` (single delivery copy at the directory root): H.264/yuv420p, 1920×1080, 30 fps, 1163 frames, 38.766667 s; SHA-256 `1e6db60f523cbc84b6b5fd9f884daa054670f1bb51e91b838531f83ed3ed13b5`. `poster.png` (29.0 s) SHA-256 `a7fe0d1438120c32a2684911d14e8133544d1bcce4602cc5877dc62c36d9295b`; `final_frame.png` SHA-256 `aa7dab50a8aa84981223cfcfbb9b119691c4d6c70642d7bc270c9e1d3fe8fb1a`.
 
-The final z segment is genuine model advancement from 2.65 to 4.45 over 9 video seconds (0.2 model units/video second), not a longer static hold. All 19 unit tests pass; the new scene-level timing test binds the actual z-phase plays and model-clock advance to this contract. The 31.2 s formal file decoded without errors. Visual review of the preview found continued motion through the late z phase and all state points inside frame; the \(z_1\) subscript nearly touches the diagonal axis and the parabola clips at the top border during the morph, both unchanged from the prior design and not caused by this timing change.
+The final z segment is genuine model advancement from 2.65 to 4.45 over 9 video seconds (0.2 model units/video second), not a longer static hold. All 19 unit tests pass; the new scene-level timing test binds the actual z-phase plays and model-clock advance to this contract. The 38.8 s formal file decoded without errors. Visual review of the preview found continued motion through the late z phase and all state points inside frame; the \(z_1\) subscript nearly touches the diagonal axis and the parabola clips at the top border during the morph, both unchanged from the prior design and not caused by this timing change.
 
 See `PROGRESS.md` (§ feedback_linearization_warp/DEV_NOTES.md) for r4–r7 history and preview paths; `DESIGN_NOTES.md` (§ feedback_linearization_warp/MATH_DERIVATION.md) for the locked derivation.

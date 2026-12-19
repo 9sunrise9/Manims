@@ -16,17 +16,10 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 WHITE_PAGE = film_utils.PAPER
-PREVIEW = os.environ.get("LIE_BRACKET_PREVIEW", "0") == "1"
-if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P960_540_30
-else:
-    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1920_1080_30
-
+# Export params (including the LIE_BRACKET_PREVIEW switch) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "LieBracketFourStepMotion")
 FRAME_WIDTH = 14.222222222222
-FRAME_HEIGHT = FRAME_WIDTH * config.pixel_height / config.pixel_width
-config.frame_width = FRAME_WIDTH
-config.frame_height = FRAME_HEIGHT
-config.background_color = WHITE_PAGE
+FRAME_HEIGHT = 14.222222222222 * 1080 / 1920
 CAMERA_CENTER = np.array([0.0, 0.0, 0.0])
 PX_PER_UNIT_X = config.pixel_width / FRAME_WIDTH
 PX_PER_UNIT_Y = config.pixel_height / FRAME_HEIGHT

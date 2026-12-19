@@ -90,11 +90,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-# Keep every render inside this topic directory.  The delivery copy lives in
-# the per-scene subdirectory FeedbackLinearization3DClosedLoop/1080p30/.
-here = Path(__file__).resolve().parent
-film_utils.set_flat_media(config, here)
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "FeedbackLinearization3DClosedLoop")
 
 # Model.
 # --------------------------------------------------------------------------- #

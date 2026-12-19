@@ -15,6 +15,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "Example82CoordinateWarp")
+
 INITIAL_Z_STATES = np.array([
     [-0.50, 0.25, -0.65],
     [0.95, -1.50, 0.55],

@@ -21,7 +21,6 @@ Pixel presets are ``(pixel_width, pixel_height, frame_rate)``; frame presets are
 from __future__ import annotations
 
 import json
-import math
 import os
 import subprocess
 import sys
@@ -51,157 +50,195 @@ FRAME_WIDE_4_3: Final[tuple[float, float]] = (14.222222222222221, 10.66666666666
 FRAME_STANDARD: Final[tuple[float, float]] = (14.4, 10.8)
 
 
-# --- Render spec registry ---
+# --- Export contract ---
 @dataclass(frozen=True)
-class Spec:
-    """One frozen render contract; the quadruple (role, pixels, fps, frame) is unique.
+class ExportParams:
+    """Complete render/encode contract for one export variant (delivery or preview)."""
 
-    frame 记录的是 Camera 初始化后的实际渲染范围（camera.frame_width/frame_height），
-    不是 config.frame_*；探测新 take 时不要改回 config 值。
-    ``legacy/*`` entries keep ``frame=None``: their frame is scene-owned and not
-    registered here (check_registry verifies their pinned pixels/fps by AST).
-    """
-
-    key: str
-    role: str
-    pixels: tuple[int, int]
+    pixels: tuple[int, int]  # (pixel_width, pixel_height)
     fps: int
-    frame: tuple[float, float] | None
+    frame: tuple[float, float] | None = None  # (frame_width, frame_height) scene units; None = Manim default
+    background: str | None = None  # applied to config.background_color when not None
+    encoder_options: tuple[tuple[str, str], ...] = ()  # manim config.video_encoder_options
+    delivery: str = "copy"  # "copy" | "streamcopy" | "reencode"
+    crf: str = "18"
+    preset: str = "slow"
+    pix_fmt: str = "yuv420p"
+    audio: bool = False
+    faststart: bool = True
+    isolate_media: bool = False  # bare run writes media/run-<time>-<pid> instead of media/
 
 
-SPECS: Final[tuple[Spec, ...]] = (
-    Spec("delivery/4:3-wide", "delivery", (1440, 1080), 30, FRAME_WIDE_4_3),
-    Spec("preview/4:3-wide", "preview", (960, 720), 15, FRAME_WIDE_4_3),
-    Spec("delivery/4:3-classic", "delivery", (1440, 1080), 30, FRAME_CLASSIC),
-    Spec("delivery/16:9", "delivery", (1920, 1080), 30, (14.222222222222221, 8.0)),
-    Spec("preview/16:9-sm", "preview", (960, 540), 15, (14.222222222222221, 8.0)),
-    # ``autonomous_coordinate_linearization_3d`` keeps manim's config frame and
-    # sets ``camera.frame_width/height`` to 18x12 inside ``construct``
-    # (PIXEL_WIDTH / 100), so this frame is the camera contract, not config.
-    Spec("delivery/3:2@1800x1200", "delivery", (1800, 1200), 30, (18.0, 12.0)),
-    # Shared scene contracts probed from the final recipes (see render_takes.py).
-    # delivery/4:3-standard: instability, continuous_dependence, ltv_counterexample,
-    # asymptotic_local, global_asymptotic_stability (manim.cfg 14.4x10.8).
-    Spec("delivery/4:3-standard", "delivery", (1440, 1080), 30, FRAME_STANDARD),
-    # delivery/1:1@6.9: center, saddle, stable_focus (FRAME_SQUARE_6_9).
-    Spec("delivery/1:1@6.9", "delivery", (1440, 1440), 30, FRAME_SQUARE_6_9),
-    # delivery/composite-top-16x12: local_es, global_es (top pane 1920x1440).
-    Spec("delivery/composite-top-16x12", "delivery", (1920, 1440), 30, (16.0, 12.0)),
-    # delivery/composite-bottom-16x6: local_es_distance, global_es_comparison.
-    Spec("delivery/composite-bottom-16x6", "delivery", (1920, 720), 30, (16.0, 6.0)),
-    # legacy/instability-preview: instability.py INSTABILITY_PREVIEW (720x540@30, scene-owned frame).
-    Spec("legacy/instability-preview", "preview", (720, 540), 30, None),
-    # preview/16:9-ql-854x480: -ql previews of feedback_closed_loop, feedback_warp,
-    # feedback_3d and the LYAPUNOV_SMOKE preview (camera height 14.2222*480/854).
-    Spec("preview/16:9-ql-854x480", "preview", (854, 480), 15, (14.222222222222221, 7.993754879000781)),
-    # preview/composite-top-16x12: local_es, global_es previews (960x720@15).
-    Spec("preview/composite-top-16x12", "preview", (960, 720), 15, (16.0, 12.0)),
-    # preview/composite-bottom-16x6: local_es_distance, global_es_comparison previews.
-    Spec("preview/composite-bottom-16x6", "preview", (960, 360), 15, (16.0, 6.0)),
-    # Single-take delivery contracts (probed from the take's own recipe).
-    # tangent_bundle/tangent_bundle.py: frame_width 4.8, scene-owned frame.
-    Spec("legacy/tangent_bundle", "delivery", (1440, 1080), 30, None),
-    # gradient_descent_loss_surface_3d.py: 1920x800 pinned, -ql supplies 15 fps.
-    Spec("legacy/gradient_descent", "delivery", (1920, 800), 15, None),
-    # equilibrium_constant.py: 1440x1080@30 (cfg-owned pixels/fps).
-    Spec("legacy/equilibrium_constant", "delivery", (1440, 1080), 30, None),
-    # linear_singular_point_portraits/stable_node/stable_node.py: CLI-owned 1440x1440@30.
-    Spec("legacy/stable_node", "delivery", (1440, 1440), 30, None),
-    # linear_singular_point_portraits/unstable_focus/unstable_focus.py: 1440x1440@30.
-    Spec("legacy/unstable_focus", "delivery", (1440, 1440), 30, None),
-    # linear_singular_point_portraits/unstable_node/unstable_node.py: CLI-owned 1440x1440@30.
-    Spec("legacy/unstable_node", "delivery", (1440, 1440), 30, None),
-    # lyapunov_level_surface_3d.py: 1920x1440@30.
-    Spec("legacy/lyapunov_level_surface_3d", "delivery", (1920, 1440), 30, None),
-    # pendulum.py: 1400x1260@30.
-    Spec("legacy/pendulum", "delivery", (1400, 1260), 30, None),
-    # chaos_lorenz/lorenz_chaos.py: 1200x800@30.
-    Spec("legacy/chaos_lorenz", "delivery", (1200, 800), 30, None),
-    # Single-take preview contracts (probed from the take's preview recipe).
-    # tangent_bundle.py TANGENT_BUNDLE_PREVIEW: 720x540@15.
-    Spec("legacy/tangent_bundle-preview", "preview", (720, 540), 15, None),
-    # equilibrium_constant.py EQUILIBRIUM_CONSTANT_PREVIEW: 960x720@15.
-    Spec("legacy/equilibrium_constant-preview", "preview", (960, 720), 15, None),
-    # moving_reference.py MOVING_REFERENCE_PREVIEW: 960x720@30.
-    Spec("legacy/moving_reference-preview", "preview", (960, 720), 30, None),
-    # Lyapunov_surface/lyapunov_2d_manim.py LYAPUNOV_PREVIEW: 720x540@15.
-    Spec("legacy/lyapunov_2d-preview", "preview", (720, 540), 15, None),
-    # Lie_bracket_four_step_motion.py LIE_BRACKET_PREVIEW: 960x540@30.
-    Spec("legacy/lie_bracket-preview", "preview", (960, 540), 30, None),
-    # pendulum.py PENDULUM_PREVIEW: 700x630@15.
-    Spec("legacy/pendulum-preview", "preview", (700, 630), 15, None),
-)
+@dataclass(frozen=True)
+class SceneExport:
+    """One scene's export declaration: source, delivery file, delivery and preview params."""
+
+    source: str  # .py file name relative to the export.py directory
+    output: str  # delivery file name relative to the export.py directory
+    delivery: ExportParams
+    preview: ExportParams | None = None
+    preview_env: str | None = None  # scene-specific env var (e.g. "M01_PREVIEW")
+    raw_name: str | None = None  # manim -o basename when the raw output must be named differently
+
+    def active(self) -> ExportParams:
+        """Preview when the preview env var (or MANIM_EXPORT_PREVIEW) is "1", else delivery."""
+        if self.preview is None:
+            return self.delivery
+        if preview_enabled("MANIM_EXPORT_PREVIEW"):
+            return self.preview
+        if self.preview_env is not None and preview_enabled(self.preview_env):
+            return self.preview
+        return self.delivery
 
 
-def find_spec(
-    role: str,
-    pixels: tuple[int, int],
-    fps: int,
-    frame: tuple[float, float] | None = None,
-) -> Spec:
-    """The registered Spec matching this quadruple; ``ValueError`` if none or ambiguous.
+def apply_export(params: ExportParams, *, scene_dir: Path | None = None, config: Any = None) -> None:
+    """Apply one ExportParams contract to ``manim.config`` (imported lazily when omitted)."""
+    if config is None:
+        from manim import config
+    config.pixel_width, config.pixel_height = params.pixels
+    config.frame_rate = params.fps
+    if params.frame is not None:
+        config.frame_width, config.frame_height = params.frame
+    if params.background is not None:
+        config.background_color = params.background
+    # Always set, even when empty, so a config file's encoder options cannot leak.
+    config.video_encoder_options = dict(params.encoder_options)
+    media_given = any(
+        arg == "--media_dir" or arg.startswith("--media_dir=") for arg in sys.argv
+    )
+    if scene_dir is not None and not media_given:
+        scene_dir = Path(scene_dir)
+        if params.isolate_media:
+            media_root = (scene_dir / "media").resolve()
+            current = Path(config.media_dir).resolve()
+            if not (current.parent == media_root and current.name.startswith("run-")):
+                config.media_dir = str(resolve_run_media_dir(config.media_dir, scene_dir=scene_dir))
+        else:
+            config.media_dir = str(scene_dir / "media")
+    config.log_to_file = False
 
-    Pixels, fps and role must match exactly; the scene frame is compared with
-    ``math.isclose`` (1e-9) because the same frame reaches the spec through
-    literals of different precision (module constant vs ``manim.cfg`` text).
-    An exact frame match wins over scene-owned ``legacy/*`` specs.  Only when no
-    exact match exists are ``frame=None`` legacy candidates considered, and the
-    result must be unique; several matching legacy specs raise ``ValueError``
-    naming them and pointing at ``resolve_spec(key)``.  A ``frame=None`` query
-    matches legacy specs only, with the same uniqueness rule.
-    """
-    want = (role, (int(pixels[0]), int(pixels[1])), int(fps))
-    wanted_frame = None if frame is None else (float(frame[0]), float(frame[1]))
-    candidates = [
-        spec for spec in SPECS
-        if (spec.role, spec.pixels, spec.fps) == want
+
+def load_export(source_path: Path) -> dict[str, SceneExport]:
+    """Load the ``export.py`` next to ``source_path`` and return its EXPORTS mapping."""
+    import importlib.util
+
+    source_path = Path(source_path)
+    export_path = source_path if source_path.name == "export.py" else source_path.resolve().parent / "export.py"
+    if not export_path.is_file():
+        raise FileNotFoundError(f"missing export.py: {export_path}")
+    module_name = f"_manims_export_{abs(hash(str(export_path.resolve())))}"
+    spec = importlib.util.spec_from_file_location(module_name, export_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {export_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return dict(module.EXPORTS)
+
+
+def scene_export(source_path: Path, scene: str) -> SceneExport:
+    """The SceneExport registered for ``scene`` next to ``source_path``."""
+    exports = load_export(source_path)
+    if scene not in exports:
+        raise KeyError(f"{source_path}: no export entry for scene {scene!r} (known: {', '.join(exports)})")
+    return exports[scene]
+
+
+def apply_scene_export(source_path: Path, scene: str) -> ExportParams:
+    """Apply the active (delivery or preview) export params for ``scene`` and return them."""
+    entry = scene_export(source_path, scene)
+    params = entry.active()
+    apply_export(params, scene_dir=Path(source_path).resolve().parent)
+    return params
+
+
+def render_command(
+    source: Path,
+    scene: str,
+    params: ExportParams,
+    *,
+    media_dir: Path,
+    raw_name: str | None = None,
+) -> list[str]:
+    """The ``manim render`` command for one scene under ``params``."""
+    width, height = params.pixels
+    return [
+        sys.executable, "-B", "-m", "manim", "render",
+        "--renderer", "cairo", "--format", "mp4", "--disable_caching",
+        "--media_dir", str(media_dir),
+        "-r", f"{width},{height}", "--fps", str(params.fps),
+        *(["-o", raw_name] if raw_name else []),
+        str(source), scene,
     ]
-    legacy = [spec for spec in candidates if spec.frame is None]
 
-    def ambiguous(matches: list[Spec], kind: str) -> ValueError:
-        keys = ", ".join(spec.key for spec in matches)
-        return ValueError(
-            f"ambiguous {kind} spec for role={want[0]!r} {want[1][0]}x{want[1][1]}@{want[2]}"
-            f" frame={wanted_frame}: {keys}; use resolve_spec(key) to choose one"
-        )
 
-    if wanted_frame is None:
-        if len(legacy) == 1:
-            return legacy[0]
-        if len(legacy) > 1:
-            raise ambiguous(legacy, "legacy")
+def encode_command(raw: Path, output: Path, params: ExportParams) -> list[str] | None:
+    """The ffmpeg delivery command for ``params.delivery``; None means byte-copy the raw file."""
+    if params.delivery == "copy":
+        return None
+    if params.delivery == "reencode":
+        codec = ["-c:v", "libx264", "-crf", params.crf, "-preset", params.preset, "-pix_fmt", params.pix_fmt]
+    elif params.delivery == "streamcopy":
+        codec = ["-c:v", "copy"]
     else:
-        exact = [
-            spec for spec in candidates
-            if spec.frame is not None
-            and all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(spec.frame, wanted_frame))
-        ]
-        if len(exact) == 1:
-            return exact[0]
-        if len(exact) > 1:
-            raise ambiguous(exact, "frame-matched")
-        if len(legacy) == 1:
-            return legacy[0]
-        if len(legacy) > 1:
-            raise ambiguous(legacy, "legacy")
-
-    listing = "\n".join(
-        f"  {spec.key}: {spec.role} {spec.pixels[0]}x{spec.pixels[1]}@{spec.fps} frame={spec.frame}"
-        for spec in SPECS
-    )
-    raise ValueError(
-        f"no spec matches role={want[0]!r} {want[1][0]}x{want[1][1]}@{want[2]} frame={wanted_frame};"
-        f" candidates:\n{listing}"
-    )
+        raise ValueError(f"unknown delivery {params.delivery!r}; expected copy, streamcopy or reencode")
+    return [
+        "ffmpeg", "-y", "-v", "error", "-i", str(raw),
+        *codec,
+        *([] if params.audio else ["-an"]),
+        *(["-movflags", "+faststart"] if params.faststart else []),
+        str(output),
+    ]
 
 
-def resolve_spec(key: str) -> Spec:
-    """The Spec registered under ``key``; ``KeyError`` naming the unknown key otherwise."""
-    for spec in SPECS:
-        if spec.key == key:
-            return spec
-    known = ", ".join(spec.key for spec in SPECS)
-    raise KeyError(f"unknown spec {key!r}; registered specs: {known}")
+def export_video(
+    source: Path,
+    scene: str,
+    params: ExportParams,
+    *,
+    output: Path,
+    cwd: Path,
+    media_dir: Path,
+    raw_name: str | None = None,
+    preview: bool = False,
+    env_key: str | None = None,
+    dry_run: bool = False,
+) -> list[list[str]]:
+    """Render ``scene`` with ``params``, then deliver the newest raw mp4 to ``output``."""
+    source, output, cwd, media_dir = Path(source), Path(output), Path(cwd), Path(media_dir)
+    command = render_command(source, scene, params, media_dir=media_dir, raw_name=raw_name)
+    commands = [command]
+    wanted = f"{raw_name or scene}.mp4"
+    if dry_run:
+        raw_placeholder = f"<newest {wanted} under {media_dir}>"
+        deliver = encode_command(Path(raw_placeholder), output, params)
+        commands.append(deliver if deliver is not None else ["cp", raw_placeholder, str(output)])
+        return commands
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    if preview:
+        env["MANIM_EXPORT_PREVIEW"] = "1"
+        if env_key:
+            env[env_key] = "1"
+    subprocess.run(command, cwd=str(cwd), env=env, check=True)
+    candidates = [
+        path for path in media_dir.rglob(wanted)
+        if path.is_file() and "partial_movie_files" not in path.parts
+    ]
+    if not candidates:
+        raise FileNotFoundError(f"{media_dir}: no rendered {wanted} under {media_dir}")
+    raw = max(candidates, key=lambda path: path.stat().st_mtime)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    deliver = encode_command(raw, output, params)
+    if deliver is None:
+        import shutil
+
+        shutil.copyfile(raw, output)
+        commands.append(["cp", str(raw), str(output)])
+    else:
+        subprocess.run(deliver, check=True)
+        commands.append(deliver)
+    return commands
 
 
 # --- Shared encoding ---
@@ -220,19 +257,6 @@ STABILITY_GRID: Final[str] = "#E4E9EC"
 def preview_enabled(key: str) -> bool:
     """True only when the environment variable ``key`` is exactly ``"1"``."""
     return os.environ.get(key) == "1"
-
-
-def set_flat_media(config: Any, scene_dir: Path) -> None:
-    """Point every Manim output directory at ``scene_dir/media``.
-
-    Keeps the movie, images, TeX and text caches of one scene inside its own
-    folder instead of wherever the process happened to start.
-    """
-    media = scene_dir / "media"
-    config.media_dir = str(media)
-    config.tex_dir = str(media / "Tex")
-    config.video_dir = str(media / "videos")
-    config.images_dir = str(media / "images")
 
 
 def resolve_run_media_dir(selected, *, scene_dir):
@@ -257,52 +281,19 @@ def ffprobe(path: Path | str) -> dict[str, Any]:
     return json.loads(output)
 
 
-def render_mp4(
-    source: Path | str,
-    scene: str,
-    *,
-    cwd: Path | str,
-    media_dir: Path | str,
-    env_key: str | None = None,
-    args: tuple[str, ...] = (),
-    dry_run: bool = False,
-) -> list[str]:
-    """Render one Manim scene into ``media_dir`` with the project recipe.
-
-    Runs the current interpreter as ``python -m manim render`` with the cairo
-    renderer, mp4 output and caching off.  ``args`` is inserted verbatim, so a
-    caller can pass ``--config_file``, ``-ql`` or explicit ``-r``/``--fps`` for a
-    scene that expects them.  ``env_key`` is set to ``"1"`` for the child only.
-    Returns the command; with ``dry_run`` nothing is executed.
-    """
-    command = [
-        sys.executable, "-B", "-m", "manim", "render",
-        "--renderer", "cairo", "--format", "mp4", "--disable_caching",
-        "--media_dir", str(media_dir),
-        *args, str(source), scene,
-    ]
-    if not dry_run:
-        env = os.environ.copy()
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        if env_key is not None:
-            env[env_key] = "1"
-        subprocess.run(command, cwd=str(cwd), env=env, check=True)
-    return command
-
-
-def stack_mp4(
+def stack_videos(
     top: Path | str,
     bottom: Path | str,
-    destination: Path | str,
+    output: Path | str,
     *,
-    fps: float | None = None,
+    params: ExportParams,
     dry_run: bool = False,
 ) -> list[str]:
     """Stack two films vertically into one H.264 file, without scaling either.
 
     Both inputs are rewound to their own start, then joined with ``vstack``.
-    ``fps`` sets the constant output rate; ``None`` leaves the encoder to infer
-    it.  Returns the command; with ``dry_run`` nothing is executed.
+    ``params.fps`` sets the constant output rate; encoder args come from ``params``.
+    Returns the command; with ``dry_run`` nothing is executed.
     """
     command = [
         "ffmpeg", "-y", "-v", "error",
@@ -312,11 +303,14 @@ def stack_mp4(
         "[top][bottom]vstack=inputs=2[v]",
         "-map", "[v]",
         "-c:v", "libx264",
-        *(flag for key, value in H264_SLOW for flag in (f"-{key}", value)),
-        "-pix_fmt", "yuv420p",
+        "-crf", params.crf,
+        "-preset", params.preset,
+        "-pix_fmt", params.pix_fmt,
         "-fps_mode", "cfr",
-        *(("-r", str(fps)) if fps is not None else ()),
-        "-an", "-movflags", "+faststart", str(destination),
+        "-r", str(params.fps),
+        *([] if params.audio else ["-an"]),
+        *(["-movflags", "+faststart"] if params.faststart else []),
+        str(output),
     ]
     if not dry_run:
         subprocess.run(command, check=True)

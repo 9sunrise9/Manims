@@ -46,6 +46,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "M03ContinuousDependence")
+
 # ── 数学契约常量 ────────────────────────────────────────────────────────────
 A = 0.2
 OMEGA = 1.0

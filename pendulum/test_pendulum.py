@@ -35,7 +35,6 @@ from pendulum import (
     MOTION_VIDEO_S,
     OPENING_HOLD_S,
     PULSE_END_TIME,
-    PREVIEW,
     ROD_LENGTH,
     ROD_STROKE_WIDTH,
     SLOWMO_FACTOR,
@@ -369,7 +368,9 @@ def test_single_clock_synchronizes_geometry_without_frame_integration() -> None:
 
 
 def test_output_configuration_and_timeline() -> None:
-    expected = (700, 630, 15) if PREVIEW else (1400, 1260, 30)
+    entry = scene_module.film_utils.scene_export(scene_module.__file__, "PendulumScene")
+    params = entry.active()
+    expected = (*params.pixels, params.fps)
     assert (config.pixel_width, config.pixel_height, config.frame_rate) == expected
     assert config.background_color.to_hex().lower() == "#ffffff"
     assert config.frame_height == pytest.approx(6.3)

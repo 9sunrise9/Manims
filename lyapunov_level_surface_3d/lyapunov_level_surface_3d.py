@@ -165,18 +165,11 @@ FRAME_HEIGHT = 8.0
 FRAME_WIDTH = FRAME_HEIGHT * PIXEL_WIDTH / PIXEL_HEIGHT
 
 # --------------------------------------------------------------------------- #
-# Render settings: the deliverable spec, not a CLI guess.
+# Render settings: declared in export.py (pixels/fps/frame, white background,
+# H264_SLOW for the thin gold wireframe).
 # --------------------------------------------------------------------------- #
 
-config.pixel_width, config.pixel_height, config.frame_rate = PIXEL_WIDTH, PIXEL_HEIGHT, FRAME_RATE
-config.frame_height, config.frame_width = FRAME_HEIGHT, FRAME_WIDTH
-config.background_color = WHITE
-# crisp, small H.264: the thin gold wireframe must not ring on the white canvas
-config.video_encoder_options = dict(film_utils.H264_SLOW)
-
-# Keep every render inside this topic directory.
-here = Path(__file__).resolve().parent
-film_utils.set_flat_media(config, here)
+film_utils.apply_scene_export(Path(__file__), "LyapunovLevelSurface3D")
 
 #: The margin, in scene units, kept between a drawn object and the edge of
 #: the camera frame.  The drawn streamlines are clipped to the viewport

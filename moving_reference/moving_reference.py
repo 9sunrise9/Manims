@@ -34,14 +34,8 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 WHITE_PAGE = film_utils.PAPER
-PREVIEW = film_utils.preview_enabled("MOVING_REFERENCE_PREVIEW")
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    film_utils.P960_720_30 if PREVIEW else film_utils.P1440_1080_30
-)
-config.background_color = WHITE_PAGE
-config.frame_width, config.frame_height = film_utils.FRAME_WIDE_4_3
-if Path(config.media_dir).resolve() == Path("media").resolve():
-    config.media_dir = str(Path(__file__).parent / "media")
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "MovingReference")
 FRAME_WIDTH, FRAME_HEIGHT = film_utils.FRAME_WIDE_4_3
 
 C_AXIS, C_REFERENCE, C_STATE, C_GRID = (

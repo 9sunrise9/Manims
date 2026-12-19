@@ -5,7 +5,7 @@ M11 (local exponential stability) stacks the phase plane over the distance
 plot; M13 (global exponential stability) stacks the phase plane over the
 launch-time comparison.  Both use the panes' own start times, ``vstack`` without
 scaling, CRF 18 / preset slow / yuv420p, and the pane fps (15 for the preview
-pair, 30 for the delivery pair).  The command comes from ``utils.stack_mp4``.
+pair, 30 for the delivery pair).  The command comes from ``utils.stack_videos``.
 
     python3 -B tools/compose_films.py --dry-run
     python3 -B tools/compose_films.py --film m11 --preview
@@ -59,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir)
     suffix = "_preview" if args.preview else ""
     fps = 15 if args.preview else 30
+    params = film_utils.ExportParams(pixels=film_utils.TOP_PANE_PIXELS, fps=fps, delivery="reencode")
 
     for film in films:
         scene_dir = ROOT / film.directory
@@ -71,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         if not args.dry_run:
             out_dir.mkdir(parents=True, exist_ok=True)
-        command = film_utils.stack_mp4(top, bottom, destination, fps=fps, dry_run=args.dry_run)
+        command = film_utils.stack_videos(top, bottom, destination, params=params, dry_run=args.dry_run)
         print(f"[{film.key}] {film.top}{suffix} + {film.bottom}{suffix} -> {destination} ({fps} fps)")
         print(f"  {' '.join(command)}")
     return 0

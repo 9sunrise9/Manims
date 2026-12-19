@@ -62,9 +62,9 @@ uv run --with 'manim>=0.18' --with 'numpy>=1.24' python -c \
 # 数学验证（不需 Manim）
 python3 verify_gradient_descent_loss_surface_3d.py
 
-# 最终渲染（源码固定 1920×800、15 fps；-ql 不决定输出尺寸）
+# 最终渲染（参数来自 export.py：1920×800、15 fps）
 uv run --with 'manim>=0.18' \
-  manim -ql --format mp4 -o gradient_descent_loss_surface_3d_final \
+  manim --format mp4 -o gradient_descent_loss_surface_3d_final \
   gradient_descent_loss_surface_3d.py GradientDescentLossSurface3D
 
 # 交付副本与末帧 PNG

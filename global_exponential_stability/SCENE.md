@@ -87,18 +87,18 @@ cd ~/Documents/Code.nosync/Manims/global_exponential_stability
 最终成片（30 fps）：
 
 ```bash
-manim --media_dir ./media/resize-release --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/resize-release --disable_caching --progress_bar none \
   global_exponential_stability.py GlobalExponentialStability
-manim --media_dir ./media/resize-release --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/resize-release --disable_caching --progress_bar none \
   global_exponential_stability.py ExponentialDistanceComparison
 ```
 
 显式重复规格（与上面等价）：
 
 ```bash
-manim --media_dir ./media/resize-release --fps 30 \
+manim --media_dir ./media/resize-release \
   global_exponential_stability.py GlobalExponentialStability
-manim --media_dir ./media/resize-release --fps 30 \
+manim --media_dir ./media/resize-release \
   global_exponential_stability.py ExponentialDistanceComparison
 ```
 
@@ -106,10 +106,10 @@ manim --media_dir ./media/resize-release --fps 30 \
 
 ```bash
 GLOBAL_EXPONENTIAL_STABILITY_PREVIEW=1 \
-manim --media_dir ./media/preview-20261101 --fps 30 \
+manim --media_dir ./media/preview-20261101 \
   global_exponential_stability.py GlobalExponentialStability
 GLOBAL_EXPONENTIAL_STABILITY_PREVIEW=1 \
-manim --media_dir ./media/preview-20261101 --fps 30 \
+manim --media_dir ./media/preview-20261101 \
   global_exponential_stability.py ExponentialDistanceComparison
 ```
 
@@ -127,9 +127,9 @@ python -m pytest -q -o cache_dir=./media/pytest-test test_global_exponential_sta
 
 ```bash
 # 1) 重渲染两片，输出到本轮渲染目录（两条命令：尺寸不同）
-manim --media_dir ./media/gridfont-release --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/gridfont-release --disable_caching --progress_bar none \
   global_exponential_stability.py GlobalExponentialStability
-manim --media_dir ./media/gridfont-release --fps 30 --disable_caching --progress_bar none \
+manim --media_dir ./media/gridfont-release --disable_caching --progress_bar none \
   global_exponential_stability.py ExponentialDistanceComparison
 
 # 2) 编码为标准 MP4（两片同编码参数）

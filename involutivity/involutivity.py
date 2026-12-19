@@ -44,14 +44,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-# --- Config: self-contained, local media, preview support (final never overridden) ---
-PREVIEW = film_utils.preview_enabled("INVOLUTIVITY_PREVIEW")
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    film_utils.P960_540_15 if PREVIEW else film_utils.P1920_1080_30
-)
-config.background_color = film_utils.PAPER
-# Keep generated assets inside target dir when cli allows; --media_dir takes precedence for master
-config.media_dir = str(Path(__file__).parent / "media")
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "Involutivity")
 config.flush_cache = False  # preserve caches across runs if any
 
 # --- Colors per frozen design + style (restrained, low sat) ---

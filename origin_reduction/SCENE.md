@@ -108,7 +108,7 @@ z(\tau)=e^{-0.3\tau}R(\tau)z_0.
 ### 最终修复构建实测结果
 
 - 渲染：`render-repaired.log`，Manim 全片 `--disable_caching` 1440×1080@30（4 个动画）；ffmpeg `crf 18` / `slow` / `yuv420p` / `faststart` / 无音轨转到 `origin_reduction/origin_reduction.mp4`。
-- ffprobe：H.264 High / yuv420p / 1440×1080 / 30 fps / 429 帧 / 14.300 s / **999,976 字节** / 单视频流无音轨；全片 `-xerror` 解码退出码 0。
+- ffprobe：H.264 High / yuv420p / 1440×1080 / 30 fps / 429 帧 / 14.300 s / **999,977 字节** / 单视频流无音轨；全片 `-xerror` 解码退出码 0。
 - 播放：`unified-20261101-final/playback.json`，headless Chromium 真实 1× 从 0 播到 14.3 自然结束（`currentTime=14.3`、`ended=true`、`error=null`、墙钟 14.3125 s）。**不是**原生播放器人工全片目视，也不声明零丢帧。
 - 帧提取（当前最终 MP4）：`unified-20261101-final/{000,071,072,084,090,099,129,159,189,219,309,316,317,399,428}.png`；预览取 309（10.3 s），终帧取 428（14.266667 s）。
 - 视觉复核：`M04Vision` **PASS**（`agent://M04Vision`），范围四项 + N1/N2 回归，明确**不**宣称全片无碰撞。关键读数：底轨区 y1000–1080 仅有竖直主轴墨迹、无刻度/进度点；网格 (199,199,199) 对白 1.7:1，方格 176×176 px 两轴等比，深轴 7.5:1、浅虚影 3.9:1；公式区纯白 255 来自裁切而非底板，网格墨迹到达四边（边缘外 60–149 px 空白是正常网格间距，不是未覆盖区）；x 箭尖顶点列 1404（距右 36 px）、y 顶点行 36（距上 36 px）、竖轴下端行 1045（距下 35 px），无裁切；`x_2` 墨迹右缘列 689、箭尖左界列 704（13–14 px），帧 219/309/428 为 12–13 px，下标完整、bar 正确；末段 f399 与 f428 均为真实终态、无白帧/淡出；幽灵虚线在采样帧 072/084/090/099/129/159/189/219 的公式带内零墨迹，并在其下干净续接。
@@ -120,7 +120,7 @@ z(\tau)=e^{-0.3\tau}R(\tau)z_0.
 
 | 文件/证据 | SHA-256 |
 |---|---|
-| `origin_reduction.mp4` | `d69bdfea9de3773d00f1f0dd3ef94130d64b6dfd7d0b64a9697f1c629f348e3c` |
+| `origin_reduction.mp4` | `6e6c5c3443962bd51ced0a4363ae2beb750a5042d41ff71459ff91d2db7dc79b` |
 | `origin_reduction.py` | `dd3a81b5241f5fc6f7f77cf0cbfa77eedc8c4024be1a36b5b64acdc6d9f7482a` |
 | `test_origin_reduction.py` | `9fdd6a037d32ec5552fe8b65a009e8881d6a5d9470aad3d6b2a74897c21c231b` |
 | 10.3 秒预览图（帧 309） | `d184c44a5f2a3d0cd71e417ab75d086ef5288f08af0d262685b79b36b6073599` |

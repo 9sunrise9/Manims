@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import utils as film_utils
+
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "FrobeniusIntegrability")
 from film_geometry import BLUE, GREEN, INK, ORANGE, ORIGIN, PLANE, RED, View, panel
 from math_cases import (
     candidate_surface_I, candidate_surface_II, candidate_tangent_vectors,

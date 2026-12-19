@@ -4,7 +4,7 @@
 
 ## 成片
 
-交付片 `FeedbackLinearization3DClosedLoop.mp4`（本目录根；原嵌套路径 `FeedbackLinearization3DClosedLoop/1080p30/` 已移除）：H.264/yuv420p，1920×1080，30 fps，975 帧，32.5 s，SHA-256 `9a047f2cd815798b85cd45c2872ab1d0eb2065a5f0254a5714b0909f63afce50`。`media/videos/FeedbackLinearization3DClosedLoop.mp4` 是旧渲染（960 帧，32.0 s，SHA-256 `7c3a09e1ecad4766395fe5f39697cc8d3e34345b8412f0c5e209cb393c34fb05`），与交付片不一致，保留为历史副本。`poster.png` 取自 6 s，`final_frame.png` 取自 32.4 s。
+交付片 `FeedbackLinearization3DClosedLoop.mp4`（本目录根；原嵌套路径 `FeedbackLinearization3DClosedLoop/1080p30/` 已移除）：H.264/yuv420p，1920×1080，30 fps，975 帧，32.5 s，SHA-256 `0a284c4297a9327754d7451d6a32d6a40e046a2bee204635164eb673bce8edcb`。`media/videos/FeedbackLinearization3DClosedLoop.mp4` 是同一次最新渲染的 975 帧副本（1920×1080，30 fps，32.5 s，SHA-256 `0a284c4297a9327754d7451d6a32d6a40e046a2bee204635164eb673bce8edcb`），与交付片一致，不再是旧的 960 帧渲染。`poster.png` 取自 6 s，`final_frame.png` 取自 32.4 s。
 
 ## 时间线
 

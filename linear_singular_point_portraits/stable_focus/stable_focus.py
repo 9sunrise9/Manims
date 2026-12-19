@@ -34,13 +34,11 @@ import utils as film_utils
 TEX_TEMPLATE = TexTemplate(tex_compiler="pdflatex", output_format=".pdf")
 
 # ---------------------------------------------------------------------------
-# Output and frame
+# Output and frame: export params live in export.py.
 # ---------------------------------------------------------------------------
-config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
+film_utils.apply_scene_export(Path(__file__), "StableFocus")
 # model units visible; data window 6 leaves 0.45 units per side
-config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
 FRAME = config.frame_width
-config.background_color = film_utils.PAPER
 
 # ---------------------------------------------------------------------------
 # Lesson identity palette (phase_plane/m02_phase_plane.py)

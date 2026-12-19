@@ -32,10 +32,8 @@ import utils as film_utils
 # ---------------------------------------------------------------------------
 # Delivery format and portrait geometry
 # ---------------------------------------------------------------------------
-config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
-config.background_color = WHITE
-config.frame_width = 11.8
-config.frame_height = 11.8
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "UnstableFocus")
 
 A = np.array([[-1.0, 2.0], [-4.0, 3.0]], dtype=float)
 WINDOW = 3.0

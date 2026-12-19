@@ -97,9 +97,8 @@ import stability_flow_field as flow
 
 import utils as film_utils
 
-_SMOKE = os.environ.get("LYAPUNOV_SMOKE", "") != ""
-config.pixel_width, config.pixel_height = (854, 480) if _SMOKE else (1440, 1080)
-config.frame_rate = 15 if _SMOKE else 30
+# Export params (delivery or LYAPUNOV_SMOKE preview) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "LyapunovStabilityAnimation")
 
 
 # --------------------------------------------------------------------------- #

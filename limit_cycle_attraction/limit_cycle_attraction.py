@@ -14,9 +14,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1080_30
-config.background_color = WHITE
-config.frame_width, config.frame_height = film_utils.FRAME_CLASSIC
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "LimitCycleAttraction")
 T_END = 40.0
 VIDEO_DURATION = 40.0
 FINAL_HOLD = 1.0

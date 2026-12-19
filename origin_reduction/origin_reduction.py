@@ -14,6 +14,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "OriginReduction")
+
 X_STAR = np.array([2.0, 1.0])
 DECAY = 0.3
 OMEGA = 1.0

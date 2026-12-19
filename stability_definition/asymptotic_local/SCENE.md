@@ -43,11 +43,11 @@ r_B(24)=0.7/\sqrt{24.52}=0.1413636685513534.
 | 文件 | SHA-256 |
 |---|---|
 | `lyapunov_asymptotic_local.py` | `0adeb6f26063f8e651ef519c9c621467f3f2282102e89ea75e65398605782fc6` |
-| `lyapunov_asymptotic_local.mp4` | `efd0e6dd729213a06410784cda8de3057d9fbe7bede8233b6c07ce3653012cf9` |
+| `lyapunov_asymptotic_local.mp4` | `b3f8ecd1bd8ad8238ced5efe82bab780bc85f524df43451feefe798f73b6ea4b` |
 | `test_lyapunov_asymptotic_local.py` | `529bbed0f3099cb8b83df78e720e54880cc8cbeaf67eec9c40fb2dbfce752b16` |
 | `manim.cfg` | `5dc28766f70392079aed0eaea1562dbe706248e933a4e0abafff57368afe8719` |
 
-实测 H.264 High / yuv420p，1440×1080，30fps，1059帧，35.300000秒，508480bytes。真实渲染成功，完整 `ffmpeg -xerror` 解码exit0。集中核心检查 **34 passed in 2.15s / exit0**（合并运行，不是每片34项）。
+实测 H.264 High / yuv420p，1440×1080，30fps，1059帧，35.300000秒，508481bytes。真实渲染成功，完整 `ffmpeg -xerror` 解码exit0。集中核心检查 **34 passed in 2.15s / exit0**（合并运行，不是每片34项）。
 
 Headless Chromium正常1×播放，自然`ended=true,error=null`，终点35.3秒，墙钟35310.8ms；浏览器丢帧0/1063。浏览器计数不同于编码帧数，不作普遍零丢帧保证。
 

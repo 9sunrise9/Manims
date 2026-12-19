@@ -1493,7 +1493,8 @@ class TimelineTests(unittest.TestCase):
         self.assertTrue(bool(np.all(held == scene.T_END)), "the final frame must be frozen")
 
     def test_delivery_spec(self) -> None:
-        if not scene.PREVIEW:
+        entry = scene.film_utils.scene_export(MODULE_PATH, "Lyapunov2D")
+        if entry.active() == entry.delivery:
             self.assertEqual((config.pixel_width, config.pixel_height, config.frame_rate),
                              (1440, 1080, 30))
             self.assertEqual(config.background_color.to_hex(), WHITE.to_hex())

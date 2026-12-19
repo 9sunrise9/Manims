@@ -11,6 +11,10 @@ Delete the flag. The scene's assignment is the output size. An assignment
 kept under ``if not resolution_requested():`` still overwrites flags that
 function does not check. ``pendulum/pendulum.py`` checks ``-q``, ``--quality``,
 and ``--fps``, and still overwrites ``-r`` / ``--resolution``.
+
+A module-level call to ``apply_scene_export(...)`` or ``apply_export(...)``
+(from ``utils``) is treated the same way: it sets pixel_width/pixel_height/
+frame_rate from the scene's ``export.py`` after manim parsed the flags.
 """
 
 from __future__ import annotations
@@ -270,7 +274,42 @@ def _policy_from_source(source: str) -> _Policy:
             policy.always |= fields
         else:
             policy.unless.append((fields, honored))
+    for node in _module_export_calls(tree):
+        fields = set(PINNED_FIELDS)
+        honored = _suppressing_guard(node, parents, funcs)
+        if honored is None:
+            policy.always |= fields
+        else:
+            policy.unless.append((fields, honored))
     return policy
+
+
+def _module_export_calls(tree: ast.AST) -> list[ast.Call]:
+    """Module-level (or import-guarded) calls to apply_scene_export/apply_export."""
+    found: list[ast.Call] = []
+
+    def visit(body: list[ast.stmt]) -> None:
+        for stmt in body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+                if _call_name(stmt.value.func) in {"apply_scene_export", "apply_export"}:
+                    found.append(stmt.value)
+            elif isinstance(stmt, ast.If):
+                visit(stmt.body)
+                visit(stmt.orelse)
+            elif isinstance(stmt, (ast.With, ast.Try)):
+                for child in ast.iter_child_nodes(stmt):
+                    if isinstance(child, ast.stmt):
+                        visit([child])
+                    elif isinstance(child, list):
+                        visit([item for item in child if isinstance(item, ast.stmt)])
+            elif isinstance(stmt, (ast.For, ast.While)):
+                visit(stmt.body)
+                visit(stmt.orelse)
+
+    visit(tree.body)
+    return found
 
 
 def scene_policies(root: Path) -> dict[str, _Policy]:

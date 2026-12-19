@@ -13,9 +13,9 @@ Slidev 接入目标：`Nonlinear_course/slidev/Lecture7/slides.md` 的既有 6.9
 
 ```sh
 python -m unittest -v frobenius_animations.test_math_cases
-python -m manim -r 1920,1080 --fps 30 --media_dir /tmp/involutivity-render \
+python -m manim --media_dir /tmp/involutivity-render \
   frobenius_animations/frobenius_involutivity.py FrobeniusInvolutivity
-python -m manim -r 1920,1080 --fps 30 --media_dir /tmp/integrability-render \
+python -m manim --media_dir /tmp/integrability-render \
   frobenius_animations/frobenius_integrability.py FrobeniusIntegrability
 ```
 

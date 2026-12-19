@@ -72,25 +72,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-# --- Config: self-contained, local media, preview support (final never overridden) ---
-# A preview swaps only the pixel size and frame rate; the 4:3 frame is kept so the
-# preview frames the scene exactly like the master.
-PREVIEW = film_utils.preview_enabled("M01_PREVIEW")
-# The quadruple below is only the registry lookup key; the values assigned to
-# ``config`` come from that registered Spec.
-SPEC = film_utils.find_spec(
-    "preview" if PREVIEW else "delivery",
-    (960, 720) if PREVIEW else (1440, 1080),
-    15 if PREVIEW else 30,
-    film_utils.FRAME_WIDE_4_3,
-)
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    SPEC.pixels[0], SPEC.pixels[1], SPEC.fps
-)
-# 4:3 view: 14.2222/10.6666 = 4/3, matching 1440x1080 pixels.
-config.frame_width, config.frame_height = SPEC.frame
-config.background_color = film_utils.PAPER
-config.media_dir = str(Path(__file__).parent / "media")
+# Export params (pixels, fps, 4:3 frame, paper background, preview switch) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "M01Hysteresis")
 
 # --- Identity colours (frozen r1.2 table) ---
 C_AXIS = film_utils.AXIS_INK  # axes

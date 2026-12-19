@@ -141,11 +141,11 @@ F_s(x_1,x_2)=(x_1,\ x_2+s x_1^2),\qquad s:1\to0 .
 ```bash
 python3 -m unittest test_feedback_linearization_closed_loop -v
 
-manim -ql --config_file ./manim.cfg \
+MANIM_EXPORT_PREVIEW=1 manim \
   feedback_linearization_closed_loop.py FeedbackLinearizationClosedLoop
 ```
 
-`-ql` 预览目标为 854×480、15 fps；正式规格为 1920×1080、30 fps。
+`MANIM_EXPORT_PREVIEW=1` 预览目标为 854×480、15 fps；正式规格为 1920×1080、30 fps。
 片头所有 updater 在显示前初始化，坐标网、坐标框、路径/状态点、向量场、轴标签与公式从第 1 帧起即完整可见；首个 `.75 s` 静止保持，无渐入。左上角首帧以大括号联立显示 \(z\) 系闭环方程；切至 \(x\) 坐标阶段时同步改为等价 \(x\) 系联立方程。
 
 | 角色 | 路径 | 说明 |

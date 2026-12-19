@@ -53,14 +53,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-# A preview swaps only the pixel size; the 4:3 frame and 30 fps keep the preview
-# identical in framing to the master.
-PREVIEW = film_utils.preview_enabled("INSTABILITY_PREVIEW")
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    film_utils.P720_540_30 if PREVIEW else film_utils.P1440_1080_30
-)
-config.frame_width, config.frame_height = film_utils.FRAME_STANDARD
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "Instability")
 
 A = 0.2
 OMEGA = 1.0

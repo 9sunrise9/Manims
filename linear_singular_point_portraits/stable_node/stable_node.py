@@ -10,8 +10,8 @@ Video clock (15.0 s):
     motion 0.5-14.0 s: linear model-time ramp t_min -> t_max
     hold  14.0-15.0 s: phase dots FadeOut 14.0-14.4 s (rate_func=linear), then still
 
-Render (CLI supplies pixel size and fps):
-    /workspace/.venvs/manim/bin/manim -r 1440,1440 --fps 30 --disable_caching \
+Render (export params come from export.py):
+    /workspace/.venvs/manim/bin/manim --disable_caching \
         stable_node.py StableNode -o stable_node.mp4 --media_dir /tmp/sn_media
 """
 from __future__ import annotations
@@ -50,10 +50,9 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 # --------------------------------------------------------------------------- spec
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "StableNode")
 FRAME_WIDTH = 7.8  # [-3.9, 3.9]^2; data window [-3,3]^2 at 1 model = 1 scene unit
-config.frame_width = FRAME_WIDTH
-config.frame_height = FRAME_WIDTH
-config.background_color = film_utils.PAPER
 
 # --------------------------------------------------------------------------- model
 A = np.array([[-4.0, -1.0], [-2.0, -5.0]])  # eigenvalues -3, -6

@@ -55,51 +55,13 @@ import utils as film_utils
 # Output configuration
 # ---------------------------------------------------------------------------
 
-PREVIEW = film_utils.preview_enabled("PENDULUM_PREVIEW")
-
-
-def _is_manim_cli() -> bool:
-    argv0 = Path(sys.argv[0])
-    return "manim" in argv0.name.lower() or argv0.parent.name == "manim"
-
-
-def _cli_flag_present(flags: tuple[str, ...]) -> bool:
-    if not _is_manim_cli():
-        return False
-    for arg in sys.argv[1:]:
-        for flag in flags:
-            if arg == flag or arg.startswith(flag + "="):
-                return True
-    return False
-
-
-def _cli_resolution_requested() -> bool:
-    if not _is_manim_cli():
-        return False
-    for arg in sys.argv[1:]:
-        if arg.startswith("-q"):
-            return True
-    return _cli_flag_present(
-        ("--quality", "--frame_rate", "--fps", "--pixel_width", "--pixel_height")
-    )
-
-
-if not _cli_resolution_requested():
-    if PREVIEW:
-        config.pixel_width, config.pixel_height, config.frame_rate = 700, 630, 15
-    else:
-        config.pixel_width, config.pixel_height, config.frame_rate = 1400, 1260, 30
-config.background_color = WHITE
+# Export params (including the PENDULUM_PREVIEW switch) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "PendulumScene")
 # Tight 10:9 composition.  Across the whole animation the ink spans
 # x in [-3.13, 2.94] and y in [-2.89, 2.72] scene units; this frame keeps at
 # least 0.34 units of clearance on every side at every swing phase.
 FRAME_HEIGHT = 6.3
-config.frame_height = FRAME_HEIGHT
-config.frame_width = FRAME_HEIGHT * config.pixel_width / config.pixel_height
 FRAME_CENTER = np.array([-0.09, -0.085, 0.0])
-
-if not _cli_flag_present(("--media_dir",)):
-    config.media_dir = str(Path(__file__).resolve().parent / "media")
 
 # ---------------------------------------------------------------------------
 # Model and pure input laws

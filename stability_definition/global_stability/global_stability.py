@@ -17,6 +17,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import utils as film_utils
+
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "GlobalStability")
 import stability_flow_field as flow
 from duffing_global import integrate, rhs
 

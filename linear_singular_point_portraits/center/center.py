@@ -11,8 +11,8 @@ Video clock (15.0 s / 450 frames @ 30 fps), one linear ValueTracker s:
     motion 0.5-14.0 s: t = (s - 0.5) / 13.5 * pi    (one full period, T = pi)
     hold  14.0-15.0 s: moving points fade out 14.0-14.4 s, then pure still
 
-Render (CLI supplies pixel size and fps):
-    /workspace/.venvs/manim/bin/manim -r 1440,1440 --fps 30 --disable_caching \
+Render (export params come from export.py):
+    /workspace/.venvs/manim/bin/manim --disable_caching \
         center.py CenterPortrait -o center.mp4 --media_dir /tmp/center_media
 """
 from __future__ import annotations
@@ -44,10 +44,9 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 # ---------------------------------------------------------------------------
-# Output frame (pixel size and fps come from the CLI)
+# Export params live in export.py.
 # ---------------------------------------------------------------------------
-config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
-config.background_color = film_utils.PAPER
+film_utils.apply_scene_export(Path(__file__), "CenterPortrait")
 
 # ---------------------------------------------------------------------------
 # Palette (M02 course style)

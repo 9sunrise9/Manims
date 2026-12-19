@@ -57,7 +57,7 @@ manim render \
 全局稳定但非吸引（保守 Duffing，`GlobalStability`）：
 
 ```bash
-manim render -q h --resolution 1440,1080 --frame_rate 30 \
+manim render \
   --media_dir 'stability_definition/global_stability' \
   'stability_definition/global_stability/global_stability.py' GlobalStability
 ```

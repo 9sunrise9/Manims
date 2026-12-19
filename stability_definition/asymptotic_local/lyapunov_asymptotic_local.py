@@ -32,11 +32,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "LyapunovAsymptoticLocal")
 FRAME_WIDTH, FRAME_HEIGHT = film_utils.FRAME_STANDARD
-config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1080_30
-config.frame_width = FRAME_WIDTH
-config.frame_height = FRAME_HEIGHT
-config.background_color = WHITE
 
 EPSILON = 1.3
 DELTA = 0.6

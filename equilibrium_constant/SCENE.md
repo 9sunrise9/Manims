@@ -105,9 +105,9 @@ f₂ =  ω(t)·y₁ − a·y₂
 ```bash
 cd equilibrium_constant
 python3 -m pytest test_equilibrium_constant.py -q -p no:cacheprovider
-/opt/miniconda3/bin/manim -r 960,720 --fps 30 --format mp4 \
+EQUILIBRIUM_CONSTANT_PREVIEW=1 /opt/miniconda3/bin/manim --format mp4 \
   --media_dir ./media/unified-preview-fixed-1101 equilibrium_constant.py EquilibriumConstant
-/opt/miniconda3/bin/manim -r 1440,1080 --fps 30 \
+/opt/miniconda3/bin/manim \
   --media_dir ./media/unified-final-1101 --format mp4 equilibrium_constant.py EquilibriumConstant
 ```
 

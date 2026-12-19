@@ -103,20 +103,9 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 # ---------------------------------------------------------------------------
-# Render settings -- the deliverable spec, not a CLI guess
+# Render settings -- declared in export.py (H264_SLOW, frame 11.8 x 8.85, preview)
 # ---------------------------------------------------------------------------
-PREVIEW = film_utils.preview_enabled("LYAPUNOV_PREVIEW")
-if PREVIEW:
-    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P720_540_15
-else:
-    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1080_30
-config.background_color = WHITE
-# crisp, small H.264: the thin gold contour must not ring on the white background
-config.video_encoder_options = dict(film_utils.H264_SLOW)
-# Pin the visible scene width; the camera derives the height from the 4:3 pixel
-# aspect.  This makes one scene unit a fixed 1440/11.8 = 122.0 px at delivery
-# resolution, independently of any CLI quality flag.
-config.frame_width = 11.8
+film_utils.apply_scene_export(Path(__file__), "Lyapunov2D")
 
 # ---------------------------------------------------------------------------
 # Model parameters -- single source of truth for the analytic demo

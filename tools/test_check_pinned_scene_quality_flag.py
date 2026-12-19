@@ -211,6 +211,20 @@ class PinnedSceneQualityFlagTest(unittest.TestCase):
             self.assertEqual(len(errors), 1)
             self.assertIn("-r 1920,1440", errors[0])
 
+    def test_apply_scene_export_counts_as_a_pin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(
+                root,
+                "scene.py",
+                "import utils as film_utils\n"
+                "film_utils.apply_scene_export(Path(__file__), 'Scene')\n",
+            )
+            _write(root, "SCENE.md", "manim -qh scene.py Scene\n")
+            errors = CHECK.scan(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("-qh", errors[0])
+
     def test_repository_commands_do_not_target_a_pinned_scene(self) -> None:
         self.assertEqual(CHECK.scan(ROOT), [])
 

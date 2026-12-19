@@ -25,9 +25,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-here = Path(__file__).resolve().parent
-film_utils.set_flat_media(config, here)
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "FeedbackLinearizationClosedLoop")
 
 A = np.array([[0.0, 1.0], [-1.0, -0.8]])
 X_MIN, X_MAX = -3.1, 3.1

@@ -51,9 +51,8 @@ import utils as film_utils
 # ---------------------------------------------------------------------------
 # Locked frame and style
 # ---------------------------------------------------------------------------
-config.frame_width = 6.8
-config.frame_height = 6.8
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "UnstableNode")
 
 A = np.array([[4.0, 1.0], [2.0, 5.0]], dtype=float)
 WINDOW = 3.0

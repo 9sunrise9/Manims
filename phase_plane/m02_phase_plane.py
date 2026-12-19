@@ -49,12 +49,8 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 # ---------------------------------------------------------------- 成片规格
-SPEC = film_utils.find_spec("delivery", (1440, 1080), 30, film_utils.FRAME_CLASSIC)
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    SPEC.pixels[0], SPEC.pixels[1], SPEC.fps
-)
-config.frame_width, config.frame_height = SPEC.frame
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "M02PhasePlane")
 
 # ---------------------------------------------------------------- 身份色
 AXIS_COLOR = film_utils.AXIS_INK  # 轴 / 平衡点 / 轴名 / 系统方程

@@ -11,11 +11,8 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-config.pixel_width = 1920
-config.pixel_height = 800
-config.frame_width = 28.8
-config.frame_height = 12.0
-config.background_color = WHITE
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "GradientDescentLossSurface3D")
 
 
 THETA0 = np.array([3.0, 2.0])

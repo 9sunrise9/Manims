@@ -10,7 +10,7 @@ Closed conservative orbits that stay inside every epsilon-neighbourhood, drawn a
 
 ## Render
 
-`LYAPUNOV_SMOKE` is a non-empty switch: any value other than the empty string selects the 854x480 / 15 fps draft.
+`LYAPUNOV_SMOKE=1` selects the 854x480 / 15 fps draft; any other value (or unset) renders the delivery spec.
 
 ```bash
 # preview (sets LYAPUNOV_SMOKE=1)
@@ -20,7 +20,7 @@ python3 -B tools/render_takes.py --only lyapunov_stability
 ```
 
 Output: `media/videos/lyapunov_stability_animation/<tag>/LyapunovStabilityAnimation.mp4`.
-The module does not pin the frame size, so a passing `-r`/`--fps` still wins over the switch.
+Export params come from `export.py` via `apply_scene_export`, so `-r`/`--fps` flags do not change the output.
 The delivery render takes about five minutes; the preview about three.
 
 ## Verification

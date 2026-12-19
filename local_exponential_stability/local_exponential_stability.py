@@ -53,7 +53,6 @@ size; see SCENE.md for the approved contract.
 from __future__ import annotations
 
 import math
-import os
 import sys
 from pathlib import Path
 
@@ -80,8 +79,6 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
-_PREVIEW = os.environ.get("LOCAL_ES_PREVIEW", "") not in ("", "0")
-
 # ------------------------------------------------------------------ panes
 FRAME_WIDTH = film_utils.PANE_FRAME_WIDTH
 TOP_PANE_PIXELS = film_utils.TOP_PANE_PIXELS
@@ -90,22 +87,9 @@ TOP_FRAME_HEIGHT = FRAME_WIDTH * TOP_PANE_PIXELS[1] / TOP_PANE_PIXELS[0]  # 12.0
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * BOTTOM_PANE_PIXELS[1] / BOTTOM_PANE_PIXELS[0]  # 6.0
 
 
-def _apply_pane_size(pixel_width: int, pixel_height: int) -> None:
-    """Fix the pixel size, frame size and frame rate of one composite pane."""
-    if _PREVIEW:
-        pixel_width, pixel_height = pixel_width // 2, pixel_height // 2
-    config.pixel_width, config.pixel_height = pixel_width, pixel_height
-    config.frame_rate = 15 if _PREVIEW else 30
-    config.frame_width = FRAME_WIDTH
-    config.frame_height = FRAME_WIDTH * pixel_height / pixel_width
-
-
-# Module import happens before any Scene is built, so the module default frame
-# is the top pane; every Scene also re-applies its own pane in __init__.
-config.frame_width = FRAME_WIDTH
-config.frame_height = TOP_FRAME_HEIGHT
-config.frame_rate = 15 if _PREVIEW else 30
-config.pixel_width, config.pixel_height = TOP_PANE_PIXELS
+# Module import happens before any Scene is built: apply the top-pane export
+# params from export.py; the Scene also re-applies its own pane in __init__.
+film_utils.apply_scene_export(Path(__file__), "LocalExponentialStability")
 
 # ------------------------------------------------------------------ model
 C_RADIUS = 0.5
@@ -1141,11 +1125,11 @@ class LocalExponentialStability(Scene):
     PANE_PIXELS = TOP_PANE_PIXELS
 
     def __init__(self, *args, **kwargs) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "LocalExponentialStability")
         super().__init__(*args, **kwargs)
 
     def construct(self) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "LocalExponentialStability")
         self.camera.background_color = WHITE
         tau = ValueTracker(0.0)
         static, dynamic, labels, panel, readouts, field = build_film(tau)

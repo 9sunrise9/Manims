@@ -26,6 +26,9 @@ if str(ROOT) not in sys.path:
 
 import utils as film_utils
 
+# Export params live in export.py (pixels/fps/background; camera frame is set in construct).
+film_utils.apply_scene_export(Path(__file__), "AutonomousCoordinateLinearization3D")
+
 try:
     from .model import (
         H_s,

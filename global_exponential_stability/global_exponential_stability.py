@@ -18,7 +18,6 @@ size across the two panes and nothing is stretched by the stack.
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -53,35 +52,10 @@ TOP_PANE_PIXELS = film_utils.TOP_PANE_PIXELS
 BOTTOM_PANE_PIXELS = film_utils.BOTTOM_PANE_PIXELS
 TOP_FRAME_HEIGHT = FRAME_WIDTH * TOP_PANE_PIXELS[1] / TOP_PANE_PIXELS[0]        # 12.0
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * BOTTOM_PANE_PIXELS[1] / BOTTOM_PANE_PIXELS[0]  # 6.0
-PREVIEW = os.environ.get("GLOBAL_EXPONENTIAL_STABILITY_PREVIEW") == "1"
-
-
-def _apply_pane_size(pixel_width: int, pixel_height: int) -> None:
-    """Fix the pixel and model frame size of one composite pane.
-
-    The camera and the video encoder are both built from ``config`` inside
-    ``Scene.__init__``, so each Scene calls this at the top of its own
-    ``__init__`` (before ``super().__init__()``) to get its own pane size.
-    The model width stays FRAME_WIDTH, so every pane keeps 120 px per unit.
-    """
-    if PREVIEW:
-        pixel_width, pixel_height = pixel_width // 2, pixel_height // 2
-        config.frame_rate = 15
-    config.pixel_width, config.pixel_height = pixel_width, pixel_height
-    config.frame_width = FRAME_WIDTH
-    config.frame_height = FRAME_WIDTH * pixel_height / pixel_width
-
-
-config.frame_width = FRAME_WIDTH
-config.frame_height = TOP_FRAME_HEIGHT
-config.background_color = WHITE
 _SCENE_DIR = Path(__file__).resolve().parent
-
-RUN_MEDIA_DIR = film_utils.resolve_run_media_dir(config.media_dir, scene_dir=_SCENE_DIR)
-config.media_dir = str(RUN_MEDIA_DIR)
-config.tex_dir = str(RUN_MEDIA_DIR / "Tex")
-config.text_dir = str(RUN_MEDIA_DIR / "texts")
-config.log_dir = str(RUN_MEDIA_DIR / "logs")
+# Export params (top pane default) live in export.py; the bottom class
+# ExponentialDistanceComparison re-applies its own pane size in __init__.
+film_utils.apply_scene_export(Path(__file__), "GlobalExponentialStability")
 
 # ------------------------------------------------------------------ model
 DECAY_RATE = 0.3
@@ -591,11 +565,11 @@ class GlobalExponentialStability(Scene):
     PANE_PIXELS = TOP_PANE_PIXELS
 
     def __init__(self, *args, **kwargs) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "GlobalExponentialStability")
         super().__init__(*args, **kwargs)
 
     def construct(self) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "GlobalExponentialStability")
         half_width = FRAME_WIDTH / 2
         half_height = config.frame_height / 2
 
@@ -650,11 +624,11 @@ class ExponentialDistanceComparison(Scene):
     PANE_PIXELS = BOTTOM_PANE_PIXELS
 
     def __init__(self, *args, **kwargs) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "ExponentialDistanceComparison")
         super().__init__(*args, **kwargs)
 
     def construct(self) -> None:
-        _apply_pane_size(*self.PANE_PIXELS)
+        film_utils.apply_scene_export(Path(__file__), "ExponentialDistanceComparison")
         clock = ValueTracker(0.0)
         plot_x0, plot_x1 = -PLOT_HALF_WIDTH, PLOT_HALF_WIDTH
         # Vertical span keeps the share of the frame it had in the 16×9 pane.

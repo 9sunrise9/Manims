@@ -21,14 +21,8 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 
-# Render settings (delivery spec). Preview via env var.
-PREVIEW = film_utils.preview_enabled("TANGENT_BUNDLE_PREVIEW")
-config.pixel_width, config.pixel_height, config.frame_rate = (
-    film_utils.P720_540_15 if PREVIEW else film_utils.P1440_1080_30
-)
-config.background_color = WHITE
-config.video_encoder_options = dict(film_utils.H264_SLOW)
-config.frame_width = 4.8
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "TangentBundle")
 
 
 # Timing (video seconds). Exact per storyboard.

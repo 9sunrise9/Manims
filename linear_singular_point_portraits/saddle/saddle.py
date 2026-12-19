@@ -49,8 +49,8 @@ import utils as film_utils
 # scene units, so the model -> scene map is the identity and each side keeps
 # (6.9 - 6) / 2 = 0.45 scene units of margin for ticks and axis labels.
 # ---------------------------------------------------------------------------
-config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P1440_1440_30
-config.frame_width, config.frame_height = film_utils.FRAME_SQUARE_6_9
+# Export params live in export.py.
+film_utils.apply_scene_export(Path(__file__), "SaddlePortrait")
 
 WHITE = film_utils.PAPER
 AXIS = film_utils.AXIS_INK  # axes, axis names, ticks, origin

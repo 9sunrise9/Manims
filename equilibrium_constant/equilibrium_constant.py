@@ -77,28 +77,10 @@ if str(ROOT) not in sys.path:
 import utils as film_utils
 
 # ---------------------------------------------------------------- 成片规格
+# Export params (including the EQUILIBRIUM_CONSTANT_PREVIEW switch) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "EquilibriumConstant")
 FRAME_WIDTH = 10.8
 FRAME_HEIGHT = 8.1  # 4:3，与 1440 × 1080 一致
-config.frame_width = FRAME_WIDTH
-config.frame_height = FRAME_HEIGHT
-config.background_color = WHITE
-# 预览只在显式设置环境变量时缩放像素/帧率；不在模块层覆写分辨率，
-# 否则 `manim -ql / -qh / -r` 等 CLI 选项（模块导入前解析）会被静默吞掉。
-# 运行目录：取 CLI ``--media_dir``（或 manim.cfg / 默认值）选中的目录并解析为绝对路径。
-# 选中的目录必须是本场景目录 ``equilibrium_constant/`` 内的**子目录**，否则（以及选中
-# 本场景 media 根本身时）退回到一个按时间戳+进程号命名的独立目录 ``media/run-<...>``。
-# 视频、图片、Tex 与 text 缓存全部由这一个运行目录派生，因此每次渲染互不共享、
-# 也不会写到场景目录之外。这里只做“解析 + 收拢”，不改分辨率：
-# ``-ql`` / ``-r`` / ``--fps`` 仍然照常生效。
-_SCENE_DIR = Path(__file__).resolve().parent
-
-RUN_MEDIA_DIR = film_utils.resolve_run_media_dir(config.media_dir, scene_dir=_SCENE_DIR)
-config.media_dir = str(RUN_MEDIA_DIR)
-config.tex_dir = str(RUN_MEDIA_DIR / "Tex")
-config.text_dir = str(RUN_MEDIA_DIR / "texts")
-
-if os.environ.get("EQUILIBRIUM_CONSTANT_PREVIEW") == "1":
-    config.pixel_width, config.pixel_height, config.frame_rate = film_utils.P960_720_15
 
 # ---------------------------------------------------------------- 身份色
 AXIS_COLOR = film_utils.AXIS_INK  # 轴 / 轴名 / 平衡点

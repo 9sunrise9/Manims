@@ -62,18 +62,8 @@ FRAME_WIDTH = _MODEL.FRAME_WIDTH
 BOTTOM_FRAME_HEIGHT = FRAME_WIDTH * PANE_PIXELS[1] / PANE_PIXELS[0]  # 6.0
 
 
-def apply_pane_size(pixel_width: int, pixel_height: int, preview: bool = False) -> float:
-    """Fix the pixel size and model frame of the pane; return its frame height."""
-    if preview:
-        pixel_width, pixel_height = pixel_width // 2, pixel_height // 2
-    config.pixel_width, config.pixel_height = pixel_width, pixel_height
-    config.frame_rate = 15 if preview else 30
-    config.frame_width = FRAME_WIDTH
-    config.frame_height = FRAME_WIDTH * pixel_height / pixel_width
-    return config.frame_height
-
-
-apply_pane_size(*PANE_PIXELS, preview=_MODEL._PREVIEW)
+# Export params (bottom pane) live in export.py.
+film_utils.apply_scene_export(Path(__file__), "LocalExponentialDistance")
 
 TAU_MIN, TAU_MAX = 0.0, TAU_END
 R_MIN, R_MAX = 0.0, 0.52
@@ -201,11 +191,11 @@ class LocalExponentialDistance(Scene):
     PANE_PIXELS = PANE_PIXELS
 
     def __init__(self, *args, **kwargs) -> None:
-        apply_pane_size(*self.PANE_PIXELS, preview=_MODEL._PREVIEW)
+        film_utils.apply_scene_export(Path(__file__), "LocalExponentialDistance")
         super().__init__(*args, **kwargs)
 
     def construct(self) -> None:
-        apply_pane_size(*self.PANE_PIXELS, preview=_MODEL._PREVIEW)
+        film_utils.apply_scene_export(Path(__file__), "LocalExponentialDistance")
         self.camera.background_color = WHITE
         tau = ValueTracker(0.0)
         static, dynamic = build_layers(tau)
