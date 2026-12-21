@@ -186,7 +186,12 @@ python3 tools/clean_media.py --dry-run
 
 ## 许可
 
-本仓库暂未附带开源许可证。如需在课程或项目中复用，请先联系维护者。
+本仓库采用双许可证：
+
+- **代码**（Python 源码、测试、`tools/`、`utils.py` 等）：MIT License，见 [`LICENSE`](LICENSE)。
+- **非代码内容**（文档、`SCENE.md`、图片、动画成片 MP4 等）：Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International（CC BY-NC-SA 4.0），见 [`LICENSE-CONTENT`](LICENSE-CONTENT)。
+
+如需商业使用或超出上述许可范围的授权，请联系维护者。
 
 ---
 
