@@ -1,43 +1,191 @@
-# Manims animation source collection
+# Manims
 
-This private repository is a curated copy of the current `Manims/` tree from the Nonlinear_course project. The course checkout retains its original sources and media; this repository is an independent copy, not a move. At the initial snapshot commit, Slidev assets had not been migrated or changed; that describes the initial-commit state only.
+**非线性控制课程的 Manim 教学动画源码库**
 
-## Provenance
+Manims 使用 [Manim Community](https://www.manim.community/) 制作面向「非线性控制系统」课程的数学动画，覆盖李雅普诺夫稳定性、各类稳定性定义、相平面与极限环、线性奇点分类、反馈线性化、微分几何与 Frobenius 定理、混沌等主题。
 
-- Source checkout HEAD: `7a75e347e62781c40cb532168ea74a53d2009d0b` (dirty checkout; source `Manims/` contains unstaged changes).
-- Full post-render recovery snapshot: `~/Movies/Manims-review-20261015/source-snapshot/manims-20261015-0515/Manims`
-- Snapshot SHA-256 manifest: `~/Movies/Manims-review-20261015/source-snapshot/manims-20261015-0515/SHA256SUMS.txt`
-- Manifest SHA-256: `23ee24468ca7c7aabef17e80ce806b560cbc537775f121cc6c75aed88fa82fbf`
-- Snapshot caveat: captured after rendering; does not certify source bytes used for the 26 previews.
-- Initial snapshot counts: 136 source/media/doc/test files plus this README; 158 regular files in the complete source-tree snapshot (2026-10-15 snapshot only; later additions are excluded).
-- GitHub repository: `https://github.com/9sunrise9/Manims` (private).
-- Initial snapshot commit: `538298b898cf7625bdb5404aeda41a528551e4f1`.
+仓库共收录 **40 个已注册镜头**（分布在 28 个场景目录中）。每个镜头都包含可重复渲染的场景源码、固定的导出参数、记录数学模型与视觉规格的 `SCENE.md`、自动化测试，以及已交付的 MP4 成片。成片按讲次用于配套的 Slidev 课件与 LaTeX 讲义。
 
-## Repository boundary and video handoff
+## 内容一览
 
-This GitHub repository is the intended working home for Manim source, render scripts, tests, design/prompt documents, and review artifacts. The original `Nonlinear_course/Manims/` remains intentionally present as a separate copy during the transition. The copies are not automatically synced: while the course copy is retained, make this private repository the source for edits and explicitly mirror a change only when the retained course copy still needs updating; do not edit both copies independently.
+### 稳定性与李雅普诺夫方法
 
-The course deck retains reviewed and approved finished MP4 deliverables under `slidev/<lecture>/figures/`, referenced by deck tags with local relative paths such as `./figures/<file>.mp4`. Slidev builds must not depend on private GitHub URLs, authentication, submodules, or external fetches.
+| 场景目录 | 内容 |
+|---|---|
+| `stability_definition/` | 李雅普诺夫稳定性的 ε-δ 定义（`lyapunov_stability`）、局部渐近稳定（`asymptotic_local`）、全局稳定（`global_stability`）、全局渐近稳定（`global_asymptotic_stability`） |
+| `uniform_stability/` | 一致稳定：时变保守 Duffing 系统 |
+| `instability/` | 不稳定性：任意小的初值仍会离开给定容差圆盘 |
+| `ltv_counterexample/` | 时变线性系统反例：四个精确解的对照 |
+| `local_exponential_stability/` | 局部指数稳定及真实距离衰减 |
+| `global_exponential_stability/` | 全局指数稳定（GES）与距离衰减对照 |
+| `hysteresis/` | M01 滞环 / 硬非线性：输入本身不能决定输出，需要内部记忆 |
+| `phase_plane/` | M02 相平面方法示意：无阻尼硬弹簧 Duffing 系统 |
+| `limit_cycle_attraction/` | Van der Pol 极限环的吸引性 |
+| `linear_singular_point_portraits/` | 六类线性奇点：中心、鞍点、稳定焦点、稳定结点、不稳定焦点、不稳定结点 |
+| `Lyapunov_surface/` | 二维 Lyapunov 直接方法相平面动画与水平集 |
+| `lyapunov_level_surface_3d/` | 三维 Lyapunov 水平曲面动画 |
+| `pendulum/` | 倒立摆的受控竖直平衡与被动回摆 |
+| `chaos_lorenz/` | Lorenz 混沌吸引子（全幅与半栏两个版本） |
+| `gradient_descent_loss_surface_3d/` | 二次损失曲面上的梯度下降 |
 
-For each approved video handoff, render and review it in this repository, copy the final MP4 into the target lecture's `figures/` folder in Nonlinear_course, compare SHA-256 hashes, and build the affected deck. Keep Manim source and working files here. Do not delete the course source copy without a separate later user decision. There is no automatic cross-repository sync; no sync automation or other mechanism is introduced here.
+基础概念短片：`equilibrium_constant/`（M06 常值平衡点）、`moving_reference/`（M07 将动参考解化为零平衡点）、`origin_reduction/`（M04 原点归约）、`continuous_dependence/`（M03 有限时域连续依赖，三遍同窗对照）。
 
-## Current animation sources
+### 反馈线性化与微分几何
 
-- `limit_cycle_attraction/SCENE.md` — seven-state Van der Pol limit-cycle source, 13 scene contract tests and independent verifier. The updated 41-second MP4 uses 16 fixed-geometry streamlines initially and 64 from scene time 30; markers retain their staggered schedule and one-second stationary holds.
-The updated 41-second Van der Pol render is integrated at `Nonlinear_course/slidev/Lecture1/figures/limit_cycle_attraction.mp4`, referenced by `Nonlinear_course/slidev/Lecture1/slides.md:1152`. The destination is a silent H.264, 1440×1080, 30 fps, 41-second file (3,068,064 bytes); its SHA-256 is `9b6cc0434cea73eeb22d9497be041c3518e17aff1643346743c434f79c507b9c`, matching the source render. The deck was not built and browser playback was not verified. The LaSalle preview remains an unapproved working render (its folder is now `achieve/lasalle_invariance/`).
+| 场景目录 | 内容 |
+|---|---|
+| `feedback_linearization_warp/` | 反馈线性化：闭环坐标变换 |
+| `feedback_linearization_closed_loop/` | 闭环反馈线性化：扭曲坐标下的运动、还原与再运动 |
+| `feedback_linearization_3d/` | 三阶系统的完全线性化 |
+| `feedback_linearization_example_8_2/` | 例 8.2 的坐标变换动画 |
+| `Lie_bracket_four_step_motion/` | 李括号的四步流 |
+| `frobenius_animations/` | 对合性与 Frobenius 可积性 |
+| `involutivity/` | R³ 中秩 2 分布的对合性 |
+| `tangent_bundle/` | 切丛可视化 |
+| `autonomous_coordinate_linearization_3d/` | 三维自治系统的坐标线性化 |
 
-## Archived black-background sources (`achieve/`)
+### 归档动画
 
-`achieve/` holds the older graphics-only teaching clips that render on a **black** background, kept as whole, self-contained topic folders (source, MP4s, media cache, README/verifier where present). They are archive material, not the active white-background pipeline; nothing was deleted, renamed, or retyped during the move.
+`achieve/` 保存早期以黑色为背景的图形动画归档（`phase_plane`、`lyapunov`、`smc_reaching`、`lie_geometry`、`feedback_linearization`、`io_stability`、`backstepping`、`statistics`、`lasalle_invariance` 以及 manim-slides 产物）。这些主题按完整目录原样保留，不再属于当前的白底动画管线，详见 [`achieve/README.md`](achieve/README.md)。
 
-Archived topics: `phase_plane`, `lyapunov` (incl. `Laypnuov.py` / `LyapunovGuidance2DVideo`), `smc_reaching`, `lie_geometry`, `feedback_linearization`, `io_stability`, `backstepping`, `statistics`, `lasalle_invariance`, plus the manim-slides artifacts `slides/`, `slides_assets/`, and `slides.html`.
+## 目录结构
 
-Background classification was measured, not assumed: multiple mid/late frames of every named final MP4 were sampled with ffmpeg and the corner/margin pixel statistics were checked, with a visual contact sheet reviewed. White-background topics (`limit_cycle_attraction`, `stability_definition`, `lyapunov_level_surface_3d`, `chaos_lorenz`, `Lyapunov_surface`, `tangent_bundle`, `involutivity`, `Lie_bracket_four_step_motion`, `autonomous_coordinate_linearization_3d`, `feedback_linearization_3d`, `feedback_linearization_closed_loop`, `feedback_linearization_warp`) intentionally stay at the repository root.
+```text
+Manims/
+├── <scene>/                  # 一个动画主题目录
+│   ├── *.py                  # Manim 场景源码
+│   ├── export.py             # 导出契约：镜头 → 成片文件名、交付/预览参数
+│   ├── SCENE.md              # 该场景的模型、时钟、视觉与验收规格
+│   ├── *.mp4                 # 已交付成片
+│   ├── poster.png / final_frame.png  # 预览图或末帧
+│   ├── test_*.py / verify_*.py       # 场景测试与独立验证脚本
+│   └── media/                # 渲染缓存（git 忽略）
+├── stability_definition/     # 多场景主题目录：共享代码（_shared）+ 多个子场景
+├── linear_singular_point_portraits/  # 六类线性奇点子场景
+├── achieve/                  # 早期黑底动画归档
+├── docs/                     # 设计文档、动画计划、Slidev 集成记录
+├── tools/                    # 渲染、注册表检查、成片核验、缓存清理等工具
+├── utils.py                  # 共享的导出/编码/画幅/颜色/时钟/读数工具
+├── ANIMATION_STYLE_GUIDE.md  # 动画风格、数学与视觉规范、验收清单
+├── DESIGN_NOTES.md           # 设计提示词与分镜稿
+├── PROGRESS.md               # 开发进展与决策记录
+├── LESSONS.md                # 踩坑与经验记录
+├── requirements.txt
+├── pytest.ini / conftest.py
+└── media/                    # 仓库级渲染缓存目录（git 忽略）
+```
 
-See `achieve/README.md` for the exact folder list, the per-file move manifest, the measured background evidence, and post-archive render commands.
+每个场景目录都是自包含的：源码、`SCENE.md`、`export.py`、测试和成片放在一起，便于单独查阅和修改。
 
-## Snapshot curation
+## 快速开始
 
-The repository copy was created from the full snapshot. Only regenerable cache/system noise was excluded: files under `__pycache__/`, `.pytest_cache/`, and `.DS_Store` entries. In total 22 regular files and their containing cache directories were excluded; the complete matching-path inventory is in `EXCLUSIONS.txt` in the full snapshot package. Every excluded file remains present in the recovery snapshot. No review-pack low-resolution preview files were copied; only files already in the source tree are present.
+### 环境要求
 
-All animation code, completed MP4s, posters/keyframes, tests/verification scripts, and design/prompt/documentation files present in the source tree were retained. No tests/builds/linters were run for this repository creation.
+- Python 3（当前验证环境：Python 3.14 + Manim Community 0.22）
+- [Manim Community](https://www.manim.community/) 及其依赖
+- `ffmpeg` / `ffprobe`：用于成片编码、合成与核验
+- LaTeX：使用 `MathTex` / `Tex` 的场景需要本机可用的 LaTeX 发行版（如 TeX Live 或 MiKTeX）；只使用 `Text` 的场景不需要 LaTeX
+- 运行测试需额外安装 `pytest`
+
+### 安装
+
+```bash
+git clone https://github.com/9sunrise9/Manims.git
+cd Manims
+python3 -m venv .venv && source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+`requirements.txt` 中的 `manim-slides` 仅用于 `achieve/` 中归档的交互式幻灯片，版本注意事项见 [`docs/README_SLIDES.md`](docs/README_SLIDES.md)。
+
+## 渲染与导出
+
+所有正式镜头统一登记在 `tools/render_takes.py` 的 `TAKES` 中；每个镜头的分辨率、帧率、画幅、背景色、编码方式等参数声明在对应目录的 `export.py` 里（`utils.SceneExport` / `ExportParams`）。场景源码通过 `apply_scene_export()` 应用这些参数，因此不需要手动传 `-ql` / `-qh`（命令行质量参数会被模块级配置覆盖，见 [`LESSONS.md`](LESSONS.md)）。
+
+```bash
+# 查看全部已注册镜头
+python3 -B tools/render_takes.py --list
+
+# 只打印渲染命令，不执行
+python3 -B tools/render_takes.py --dry-run --only hysteresis
+
+# 低分辨率预览（输出到 /tmp/render-takes/<take>/，不覆盖正式成片）
+python3 -B tools/render_takes.py --only hysteresis --preview
+
+# 正式渲染并写回场景目录中的成片文件
+python3 -B tools/render_takes.py --only hysteresis --deliver
+```
+
+常用参数：
+
+- `--only <文本>`：按镜头名或场景目录筛选
+- `--preview`：使用 `export.py` 中声明的预览参数（分辨率或帧率更低）
+- `--out-dir <目录>`：修改默认输出根目录（默认 `/tmp/render-takes`）
+- `--deliver`：把结果写到场景目录的正式成片路径，而不是临时输出目录
+
+如需直接调用 Manim，请以 `--dry-run` 打印出的命令为准，例如：
+
+```bash
+cd hysteresis
+python3 -B -m manim render --renderer cairo --format mp4 --disable_caching \
+  --media_dir ./media -r 1440,1080 --fps 30 m01_hysteresis.py M01Hysteresis
+```
+
+### 新增场景
+
+```bash
+python3 tools/new_scene.py my_scene \
+  --class MyScene --pixels 1440x1080 --fps 30
+```
+
+该命令会生成目录骨架（`export.py`、`scene.py`、测试与 `SCENE.md`）。随后把 `Take(...)` 条目加入 `tools/render_takes.py`，并运行 `python3 -B tools/check_registry.py` 检查一致性。
+
+## 测试与质量检查
+
+```bash
+# 安装测试依赖
+python3 -m pip install pytest
+
+# 所有场景测试：每个目录在独立 pytest 进程中运行
+python3 -B tools/test_all.py
+python3 -B tools/test_all.py --list          # 列出测试目录
+python3 -B tools/test_all.py --dir phase_plane   # 只跑匹配目录
+
+# 检查导出注册表与参数一致性
+python3 -B tools/check_registry.py
+
+# 核验一个成片的分辨率、帧率与解码完整性
+python3 tools/check_delivery.py hysteresis/m01_hysteresis.mp4 \
+  --export hysteresis/export.py --scene M01Hysteresis --decode
+
+# 查看/归档可再生的渲染缓存
+python3 tools/clean_media.py --dry-run
+```
+
+说明：
+
+- Manim 的 `config` 是进程级全局状态，多个场景在同一进程内测试会互相污染，所以 `tools/test_all.py` 按目录拆分进程；`conftest.py` 会拒绝一次跨目录的 pytest 收集。
+- 单个场景测试也可以直接在该目录下运行，例如 `cd hysteresis && python3 -m pytest -q`。
+- 仓库的 GitHub Actions（`.github/workflows/pinned-scene-quality-flag.yml`）会运行质量旗标检查、注册表一致性检查及其自测。
+- 成片检查只验证编码事实（宽高、帧率、可解码性）；画幅是场景单位契约，需结合 `export.py` / `SCENE.md` 核对。
+
+## 设计与写作规范
+
+- [`ANIMATION_STYLE_GUIDE.md`](ANIMATION_STYLE_GUIDE.md)：动画风格、配色令牌、时间语法、版式与交付验收规范。
+- 各场景的 `SCENE.md`：该镜头的核心契约，包括数学模型、时钟映射（视频时间 ↔ 模型时间）、颜色与线宽、精确渲染命令、已知的有意取舍。
+- [`DESIGN_NOTES.md`](DESIGN_NOTES.md)：早期设计提示词、分镜稿与视觉设计。
+- [`PROGRESS.md`](PROGRESS.md)：开发过程、验证证据与决策记录。
+- [`LESSONS.md`](LESSONS.md)：经验教训与易踩陷阱。
+- `docs/`：动画计划、数学设计、视觉设计合并稿与 Slidev 集成记录。
+
+## 归档：`achieve/`
+
+`achieve/` 是早期黑底动画的只读归档区，按主题目录整体保存源码、成片、缓存与各自的 README/验证脚本；移动前后非缓存文件字节保持不变，背景分类经过帧级测量而非目测。详见 [`achieve/README.md`](achieve/README.md)。
+
+## 许可
+
+本仓库暂未附带开源许可证。如需在课程或项目中复用，请先联系维护者。
+
+---
+
+相关项目：本仓库的成片用于配套的《非线性控制系统》Slidev 课件与 LaTeX 讲义。
