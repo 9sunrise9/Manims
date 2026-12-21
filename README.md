@@ -125,12 +125,12 @@ python3 -B tools/render_takes.py --only hysteresis --deliver
 
  示例 `hysteresis/` 只使用 Pango `Text`（无公式），因此不依赖 LaTeX；使用 `MathTex` / `Tex` 的场景（例如 `pendulum`、`chaos_lorenz`、`Lyapunov_surface`）需要先安装 LaTeX。
 
-如需直接调用 Manim，请以 `--dry-run` 打印出的命令为准，例如：
+如需直接调用 Manim，不要附加 `-r` / `--fps`（以及 `-ql` / `-qh`）：场景导入时 `apply_scene_export()` 会覆盖这些旗标。正式命令以对应场景的 `SCENE.md` 为准，例如：
 
 ```bash
 cd hysteresis
 python3 -B -m manim render --renderer cairo --format mp4 --disable_caching \
-  --media_dir ./media -r 1440,1080 --fps 30 m01_hysteresis.py M01Hysteresis
+  --media_dir ./media m01_hysteresis.py M01Hysteresis
 ```
 
 ### 新增场景
