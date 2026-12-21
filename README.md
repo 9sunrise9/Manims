@@ -118,10 +118,12 @@ python3 -B tools/render_takes.py --only hysteresis --deliver
 
 常用参数：
 
-- `--only <文本>`：按镜头名或场景目录筛选
+- `--only <文本>`：按镜头名或场景目录做子串匹配
 - `--preview`：使用 `export.py` 中声明的预览参数（分辨率或帧率更低）
-- `--out-dir <目录>`：修改默认输出根目录（默认 `/tmp/render-takes`）
-- `--deliver`：把结果写到场景目录的正式成片路径，而不是临时输出目录
+- `--out-dir <目录>`：修改默认输出根目录（默认 `/tmp/render-takes`，不会写入仓库）
+- `--deliver`：把结果写到场景目录的正式成片路径，覆盖已提交的同名 MP4
+
+ 示例 `hysteresis/` 只使用 Pango `Text`（无公式），因此不依赖 LaTeX；使用 `MathTex` / `Tex` 的场景（例如 `pendulum`、`chaos_lorenz`、`Lyapunov_surface`）需要先安装 LaTeX。
 
 如需直接调用 Manim，请以 `--dry-run` 打印出的命令为准，例如：
 
